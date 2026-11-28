@@ -5,6 +5,11 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from backend.app.api.intelligence import router as intelligence_router
+from backend.app.api.static_analysis import router as static_analysis_router
+from backend.app.api.test_discovery import router as test_discovery_router
+from backend.app.api.test_impact import router as test_impact_router
+from backend.app.api.evaluation import router as evaluation_router
 from backend.app.api.uploads import router as uploads_router
 from backend.app.api.health import router as health_router
 from backend.app.core.config import Settings, get_settings
@@ -80,6 +85,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.include_router(uploads_router, prefix="/api/v1")
+    app.include_router(intelligence_router, prefix="/api/v1")
+    app.include_router(static_analysis_router, prefix="/api/v1")
+    app.include_router(test_discovery_router, prefix="/api/v1")
+    app.include_router(test_impact_router, prefix="/api/v1")
+    app.include_router(evaluation_router, prefix="/api/v1")
 
     return app
 
