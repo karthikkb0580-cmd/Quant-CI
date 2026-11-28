@@ -1,0 +1,2205 @@
+{
+    "projects": [
+        "karaf",
+        "hbase"
+    ],
+    "training_rows": 356797,
+    "training_failures": 449,
+    "validation_rows": 120251,
+    "validation_failures": 88,
+    "test_rows": 196729,
+    "test_failures": 108,
+    "feature_count": 726,
+    "training_prevalence": 0.0012584186526232004,
+    "configurations_trained": 4,
+    "selected_model": "rf_100_depth8",
+    "selected_parameters": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 5,
+        "class_weight": "balanced"
+    },
+    "selection_partition": "validation",
+    "selection_metric": "macro_average_precision",
+    "selected_validation_macro_ap": 0.09310797902466005,
+    "global_temporal_split": true,
+    "shared_preprocessor": true,
+    "model_retrained_after_selection": false,
+    "probability_calibration": "not_performed",
+    "evaluation_mode": "walk_forward",
+    "validation_results": {
+        "lr_c01_balanced": {
+            "macro_average_precision": 0.030395656080909075,
+            "macro_roc_auc": 0.8833570782197164,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.032362581627344705,
+                "roc_auc": 0.8932730484274013,
+                "brier_score": 0.06106523218415258,
+                "mean_score": 0.12106177297264502,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 69,
+                    "recall": 0.7840909090909091,
+                    "precision": 0.005700123915737299,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 38,
+                    "failure_run_detection_rate": 0.8085106382978723
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 76,
+                    "recall": 0.8636363636363636,
+                    "precision": 0.003153919575050836,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 40,
+                    "failure_run_detection_rate": 0.851063829787234
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 84,
+                    "recall": 0.9545454545454546,
+                    "precision": 0.0013957661759330033,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 45,
+                    "failure_run_detection_rate": 0.9574468085106383
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.023583962121917976,
+                    "roc_auc": 0.8725385329140676,
+                    "brier_score": 0.09053732537929426,
+                    "mean_score": 0.16037712198205253,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 13,
+                        "recall": 0.6842105263157895,
+                        "precision": 0.007779772591262717,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 9,
+                        "failure_run_detection_rate": 0.8181818181818182
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 17,
+                        "recall": 0.8947368421052632,
+                        "precision": 0.005190839694656489,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 19,
+                        "recall": 1.0,
+                        "precision": 0.0023145328298209283,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 11,
+                        "failure_run_detection_rate": 1.0
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.037207350039900174,
+                    "roc_auc": 0.8941756235253654,
+                    "brier_score": 0.05642582273425514,
+                    "mean_score": 0.11487286740314416,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 56,
+                        "recall": 0.8115942028985508,
+                        "precision": 0.005367069196856431,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 29,
+                        "failure_run_detection_rate": 0.8055555555555556
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 59,
+                        "recall": 0.855072463768116,
+                        "precision": 0.0028335414465469216,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 30,
+                        "failure_run_detection_rate": 0.8333333333333334
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 65,
+                        "recall": 0.9420289855072463,
+                        "precision": 0.0012506493756373502,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 34,
+                        "failure_run_detection_rate": 0.9444444444444444
+                    }
+                }
+            }
+        },
+        "lr_c10_balanced": {
+            "macro_average_precision": 0.024853499212296352,
+            "macro_roc_auc": 0.8101297838551588,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.01591636927911376,
+                "roc_auc": 0.8064688930112355,
+                "brier_score": 0.12434853523529596,
+                "mean_score": 0.1569850232648728,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 69,
+                    "recall": 0.7840909090909091,
+                    "precision": 0.005700123915737299,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 38,
+                    "failure_run_detection_rate": 0.8085106382978723
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 73,
+                    "recall": 0.8295454545454546,
+                    "precision": 0.003029422749719882,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 39,
+                    "failure_run_detection_rate": 0.8297872340425532
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 83,
+                    "recall": 0.9431818181818182,
+                    "precision": 0.001379149911933801,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 45,
+                    "failure_run_detection_rate": 0.9574468085106383
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.03507489508780246,
+                    "roc_auc": 0.8110308521057786,
+                    "brier_score": 0.09053181018251787,
+                    "mean_score": 0.12137640072033179,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.009575104727707959,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 18,
+                        "recall": 0.9473684210526315,
+                        "precision": 0.00549618320610687,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 18,
+                        "recall": 0.9473684210526315,
+                        "precision": 0.0021927153124619322,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.014632103336790242,
+                    "roc_auc": 0.8092287156045389,
+                    "brier_score": 0.12967186373916698,
+                    "mean_score": 0.1625904269542927,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 53,
+                        "recall": 0.7681159420289855,
+                        "precision": 0.005079547632739122,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 28,
+                        "failure_run_detection_rate": 0.7777777777777778
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 55,
+                        "recall": 0.7971014492753623,
+                        "precision": 0.0026414369416962826,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 29,
+                        "failure_run_detection_rate": 0.8055555555555556
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 65,
+                        "recall": 0.9420289855072463,
+                        "precision": 0.0012506493756373502,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 35,
+                        "failure_run_detection_rate": 0.9722222222222222
+                    }
+                }
+            }
+        },
+        "rf_100_depth8": {
+            "macro_average_precision": 0.09310797902466005,
+            "macro_roc_auc": 0.9036816572328172,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.0468118389848851,
+                "roc_auc": 0.9032104024608998,
+                "brier_score": 0.06633315647972914,
+                "mean_score": 0.2257693038171935,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 72,
+                    "recall": 0.8181818181818182,
+                    "precision": 0.005947955390334572,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 38,
+                    "failure_run_detection_rate": 0.8085106382978723
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 73,
+                    "recall": 0.8295454545454546,
+                    "precision": 0.003029422749719882,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 39,
+                    "failure_run_detection_rate": 0.8297872340425532
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 84,
+                    "recall": 0.9545454545454546,
+                    "precision": 0.0013957661759330033,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 45,
+                    "failure_run_detection_rate": 0.9574468085106383
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.03099089508354074,
+                    "roc_auc": 0.9056378550440745,
+                    "brier_score": 0.10781992422369703,
+                    "mean_score": 0.24880749629832066,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 15,
+                        "recall": 0.7894736842105263,
+                        "precision": 0.008976660682226212,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.004885496183206107,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 11,
+                        "failure_run_detection_rate": 1.0
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 19,
+                        "recall": 1.0,
+                        "precision": 0.0023145328298209283,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 11,
+                        "failure_run_detection_rate": 1.0
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.15522506296577934,
+                    "roc_auc": 0.90172545942156,
+                    "brier_score": 0.059802432616899034,
+                    "mean_score": 0.22214269992456215,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 57,
+                        "recall": 0.8260869565217391,
+                        "precision": 0.005462909718228867,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 28,
+                        "failure_run_detection_rate": 0.7777777777777778
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 57,
+                        "recall": 0.8260869565217391,
+                        "precision": 0.002737489194121602,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 28,
+                        "failure_run_detection_rate": 0.7777777777777778
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 65,
+                        "recall": 0.9420289855072463,
+                        "precision": 0.0012506493756373502,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 34,
+                        "failure_run_detection_rate": 0.9444444444444444
+                    }
+                }
+            }
+        },
+        "rf_150_depth16": {
+            "macro_average_precision": 0.08085321679429473,
+            "macro_roc_auc": 0.8998769835838669,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.07522376043368596,
+                "roc_auc": 0.8907016832438968,
+                "brier_score": 0.0007268529682294981,
+                "mean_score": 0.0027988159625339046,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 67,
+                    "recall": 0.7613636363636364,
+                    "precision": 0.005534902932672449,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 37,
+                    "failure_run_detection_rate": 0.7872340425531915
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 73,
+                    "recall": 0.8295454545454546,
+                    "precision": 0.003029422749719882,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 40,
+                    "failure_run_detection_rate": 0.851063829787234
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 83,
+                    "recall": 0.9431818181818182,
+                    "precision": 0.001379149911933801,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 46,
+                    "failure_run_detection_rate": 0.9787234042553191
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.08719503192875738,
+                    "roc_auc": 0.9155723233156348,
+                    "brier_score": 0.0011270528517899597,
+                    "mean_score": 0.002861259197119258,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 14,
+                        "recall": 0.7368421052631579,
+                        "precision": 0.008378216636744464,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.004885496183206107,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 18,
+                        "recall": 0.9473684210526315,
+                        "precision": 0.0021927153124619322,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.07451140165983208,
+                    "roc_auc": 0.8841816438520991,
+                    "brier_score": 0.0006638546901857684,
+                    "mean_score": 0.002788986333850958,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 53,
+                        "recall": 0.7681159420289855,
+                        "precision": 0.005079547632739122,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 27,
+                        "failure_run_detection_rate": 0.75
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 57,
+                        "recall": 0.8260869565217391,
+                        "precision": 0.002737489194121602,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 30,
+                        "failure_run_detection_rate": 0.8333333333333334
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 65,
+                        "recall": 0.9420289855072463,
+                        "precision": 0.0012506493756373502,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 36,
+                        "failure_run_detection_rate": 1.0
+                    }
+                }
+            }
+        },
+        "global_prevalence": {
+            "macro_average_precision": 0.0009129249537381608,
+            "macro_roc_auc": 0.5,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.0007318026461318409,
+                "roc_auc": 0.5,
+                "brier_score": 0.0007315444354372481,
+                "mean_score": 0.0012584186526232006,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 5,
+                    "recall": 0.056818181818181816,
+                    "precision": 0.0004130524576621231,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 5,
+                    "failure_run_detection_rate": 0.10638297872340426
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 7,
+                    "recall": 0.07954545454545454,
+                    "precision": 0.0002904925924388928,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 7,
+                    "failure_run_detection_rate": 0.14893617021276595
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 41,
+                    "recall": 0.4659090909090909,
+                    "precision": 0.0006812668239672992,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 31,
+                    "failure_run_detection_rate": 0.6595744680851063
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.0011617242433506574,
+                    "roc_auc": 0.5,
+                    "brier_score": 0.001160383989941853,
+                    "mean_score": 0.0012584186526232006,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 1,
+                        "recall": 0.05263157894736842,
+                        "precision": 0.0005984440454817474,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 1,
+                        "failure_run_detection_rate": 0.09090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 1,
+                        "recall": 0.05263157894736842,
+                        "precision": 0.0003053435114503817,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 1,
+                        "failure_run_detection_rate": 0.09090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.0019490802777439396,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.0006641256641256641,
+                    "roc_auc": 0.5,
+                    "brier_score": 0.000664037785384091,
+                    "mean_score": 0.0012584186526232008,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 4,
+                        "recall": 0.057971014492753624,
+                        "precision": 0.00038336208548974505,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 4,
+                        "failure_run_detection_rate": 0.1111111111111111
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 6,
+                        "recall": 0.08695652173913043,
+                        "precision": 0.0002881567572759581,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 6,
+                        "failure_run_detection_rate": 0.16666666666666666
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 25,
+                        "recall": 0.36231884057971014,
+                        "precision": 0.00048101899062975005,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 21,
+                        "failure_run_detection_rate": 0.5833333333333334
+                    }
+                }
+            }
+        },
+        "historical_failure_rate": {
+            "macro_average_precision": 0.0637121280309326,
+            "macro_roc_auc": 0.8422839603019561,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.04896157921744609,
+                "roc_auc": 0.8242855537894359,
+                "brier_score": 0.000735517066946614,
+                "mean_score": 0.0010163802840667138,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 63,
+                    "recall": 0.7159090909090909,
+                    "precision": 0.0052044609665427505,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 37,
+                    "failure_run_detection_rate": 0.7872340425531915
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 65,
+                    "recall": 0.7386363636363636,
+                    "precision": 0.0026974312155040045,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 38,
+                    "failure_run_detection_rate": 0.8085106382978723
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 71,
+                    "recall": 0.8068181818181818,
+                    "precision": 0.0011797547439433718,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 41,
+                    "failure_run_detection_rate": 0.8723404255319149
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.0843372373273744,
+                    "roc_auc": 0.8771634491468632,
+                    "brier_score": 0.0011547600271564532,
+                    "mean_score": 0.002567455404820399,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 15,
+                        "recall": 0.7894736842105263,
+                        "precision": 0.008976660682226212,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.004885496183206107,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 17,
+                        "recall": 0.8947368421052632,
+                        "precision": 0.0020708977951029357,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.043087018734490785,
+                    "roc_auc": 0.807404471457049,
+                    "brier_score": 0.0006695210842886493,
+                    "mean_score": 0.0007722146415017786,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 48,
+                        "recall": 0.6956521739130435,
+                        "precision": 0.004600345025876941,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 27,
+                        "failure_run_detection_rate": 0.75
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 49,
+                        "recall": 0.7101449275362319,
+                        "precision": 0.0023532801844203246,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 28,
+                        "failure_run_detection_rate": 0.7777777777777778
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 54,
+                        "recall": 0.782608695652174,
+                        "precision": 0.0010390010197602602,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 31,
+                        "failure_run_detection_rate": 0.8611111111111112
+                    }
+                }
+            }
+        },
+        "smoothed_historical_probability": {
+            "macro_average_precision": 0.02938225447574164,
+            "macro_roc_auc": 0.8654205402366885,
+            "pooled": {
+                "rows": 120251,
+                "failures": 88,
+                "average_precision": 0.025484826024540837,
+                "roc_auc": 0.8591198659699362,
+                "brier_score": 0.0007391451128085823,
+                "mean_score": 0.0049571584146309135,
+                "observed_failure_rate": 0.0007318026461318409,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 120251,
+                    "selected_tests": 12105,
+                    "total_failures": 88,
+                    "detected_failures": 69,
+                    "recall": 0.7840909090909091,
+                    "precision": 0.005700123915737299,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 41,
+                    "failure_run_detection_rate": 0.8723404255319149
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 120251,
+                    "selected_tests": 24097,
+                    "total_failures": 88,
+                    "detected_failures": 73,
+                    "recall": 0.8295454545454546,
+                    "precision": 0.003029422749719882,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 41,
+                    "failure_run_detection_rate": 0.8723404255319149
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 120251,
+                    "selected_tests": 60182,
+                    "total_failures": 88,
+                    "detected_failures": 82,
+                    "recall": 0.9318181818181818,
+                    "precision": 0.0013625336479345983,
+                    "failure_runs": 47,
+                    "detected_failure_runs": 46,
+                    "failure_run_detection_rate": 0.9787234042553191
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 16355,
+                    "failures": 19,
+                    "average_precision": 0.02714509509529915,
+                    "roc_auc": 0.8610060441259858,
+                    "brier_score": 0.0011475043771252968,
+                    "mean_score": 0.0035389338539667647,
+                    "observed_failure_rate": 0.0011617242433506574,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 16355,
+                        "selected_tests": 1671,
+                        "total_failures": 19,
+                        "detected_failures": 14,
+                        "recall": 0.7368421052631579,
+                        "precision": 0.008378216636744464,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 16355,
+                        "selected_tests": 3275,
+                        "total_failures": 19,
+                        "detected_failures": 16,
+                        "recall": 0.8421052631578947,
+                        "precision": 0.004885496183206107,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 10,
+                        "failure_run_detection_rate": 0.9090909090909091
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 16355,
+                        "selected_tests": 8209,
+                        "total_failures": 19,
+                        "detected_failures": 19,
+                        "recall": 1.0,
+                        "precision": 0.0023145328298209283,
+                        "failure_runs": 11,
+                        "detected_failure_runs": 11,
+                        "failure_run_detection_rate": 1.0
+                    }
+                },
+                "hbase": {
+                    "rows": 103896,
+                    "failures": 69,
+                    "average_precision": 0.03161941385618413,
+                    "roc_auc": 0.8698350363473911,
+                    "brier_score": 0.0006748624092598426,
+                    "mean_score": 0.005180411116271615,
+                    "observed_failure_rate": 0.0006641256641256641,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 103896,
+                        "selected_tests": 10434,
+                        "total_failures": 69,
+                        "detected_failures": 55,
+                        "recall": 0.7971014492753623,
+                        "precision": 0.0052712286754839945,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 31,
+                        "failure_run_detection_rate": 0.8611111111111112
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 103896,
+                        "selected_tests": 20822,
+                        "total_failures": 69,
+                        "detected_failures": 57,
+                        "recall": 0.8260869565217391,
+                        "precision": 0.002737489194121602,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 31,
+                        "failure_run_detection_rate": 0.8611111111111112
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 103896,
+                        "selected_tests": 51973,
+                        "total_failures": 69,
+                        "detected_failures": 63,
+                        "recall": 0.9130434782608695,
+                        "precision": 0.0012121678563869701,
+                        "failure_runs": 36,
+                        "detected_failure_runs": 35,
+                        "failure_run_detection_rate": 0.9722222222222222
+                    }
+                }
+            }
+        }
+    },
+    "test_results": {
+        "global_prevalence": {
+            "macro_average_precision": 0.001671185584058639,
+            "macro_roc_auc": 0.5,
+            "pooled": {
+                "rows": 196729,
+                "failures": 108,
+                "average_precision": 0.0005489785440885686,
+                "roc_auc": 0.5,
+                "brier_score": 0.0005491804719142965,
+                "mean_score": 0.0012584186526232004,
+                "observed_failure_rate": 0.0005489785440885686,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 196729,
+                    "selected_tests": 19770,
+                    "total_failures": 108,
+                    "detected_failures": 8,
+                    "recall": 0.07407407407407407,
+                    "precision": 0.00040465351542741526,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 8,
+                    "failure_run_detection_rate": 0.1038961038961039
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 196729,
+                    "selected_tests": 39437,
+                    "total_failures": 108,
+                    "detected_failures": 13,
+                    "recall": 0.12037037037037036,
+                    "precision": 0.000329639678474529,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 13,
+                    "failure_run_detection_rate": 0.16883116883116883
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 196729,
+                    "selected_tests": 98414,
+                    "total_failures": 108,
+                    "detected_failures": 55,
+                    "recall": 0.5092592592592593,
+                    "precision": 0.0005588635763204423,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 49,
+                    "failure_run_detection_rate": 0.6363636363636364
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 9606,
+                    "failures": 28,
+                    "average_precision": 0.0029148448886112846,
+                    "roc_auc": 0.5,
+                    "brier_score": 0.0029090923157618904,
+                    "mean_score": 0.0012584186526232006,
+                    "observed_failure_rate": 0.0029148448886112846,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 9606,
+                        "selected_tests": 979,
+                        "total_failures": 28,
+                        "detected_failures": 2,
+                        "recall": 0.07142857142857142,
+                        "precision": 0.0020429009193054137,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 2,
+                        "failure_run_detection_rate": 0.1111111111111111
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 9606,
+                        "selected_tests": 1942,
+                        "total_failures": 28,
+                        "detected_failures": 2,
+                        "recall": 0.07142857142857142,
+                        "precision": 0.0010298661174047373,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 2,
+                        "failure_run_detection_rate": 0.1111111111111111
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 9606,
+                        "selected_tests": 4812,
+                        "total_failures": 28,
+                        "detected_failures": 16,
+                        "recall": 0.5714285714285714,
+                        "precision": 0.0033250207813798837,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 14,
+                        "failure_run_detection_rate": 0.7777777777777778
+                    }
+                },
+                "hbase": {
+                    "rows": 187123,
+                    "failures": 80,
+                    "average_precision": 0.0004275262795059934,
+                    "roc_auc": 0.5,
+                    "brier_score": 0.0004280338829220294,
+                    "mean_score": 0.0012584186526232006,
+                    "observed_failure_rate": 0.0004275262795059934,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 187123,
+                        "selected_tests": 18791,
+                        "total_failures": 80,
+                        "detected_failures": 6,
+                        "recall": 0.075,
+                        "precision": 0.00031930179341173965,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 6,
+                        "failure_run_detection_rate": 0.1016949152542373
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 187123,
+                        "selected_tests": 37495,
+                        "total_failures": 80,
+                        "detected_failures": 11,
+                        "recall": 0.1375,
+                        "precision": 0.00029337244965995464,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 11,
+                        "failure_run_detection_rate": 0.1864406779661017
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 187123,
+                        "selected_tests": 93602,
+                        "total_failures": 80,
+                        "detected_failures": 39,
+                        "recall": 0.4875,
+                        "precision": 0.00041665776372299735,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 35,
+                        "failure_run_detection_rate": 0.5932203389830508
+                    }
+                }
+            }
+        },
+        "historical_failure_rate": {
+            "macro_average_precision": 0.0627435168813667,
+            "macro_roc_auc": 0.826728431760257,
+            "pooled": {
+                "rows": 196729,
+                "failures": 108,
+                "average_precision": 0.03161180484258289,
+                "roc_auc": 0.7994045980921748,
+                "brier_score": 0.0005907944565873301,
+                "mean_score": 0.0009764200888588995,
+                "observed_failure_rate": 0.0005489785440885686,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 196729,
+                    "selected_tests": 19770,
+                    "total_failures": 108,
+                    "detected_failures": 69,
+                    "recall": 0.6388888888888888,
+                    "precision": 0.0034901365705614566,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 51,
+                    "failure_run_detection_rate": 0.6623376623376623
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 196729,
+                    "selected_tests": 39437,
+                    "total_failures": 108,
+                    "detected_failures": 77,
+                    "recall": 0.7129629629629629,
+                    "precision": 0.0019524811725029794,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 55,
+                    "failure_run_detection_rate": 0.7142857142857143
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 196729,
+                    "selected_tests": 98414,
+                    "total_failures": 108,
+                    "detected_failures": 86,
+                    "recall": 0.7962962962962963,
+                    "precision": 0.0008738594102465097,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 64,
+                    "failure_run_detection_rate": 0.8311688311688312
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 9606,
+                    "failures": 28,
+                    "average_precision": 0.10524753660099151,
+                    "roc_auc": 0.901181651403514,
+                    "brier_score": 0.0026708930840984597,
+                    "mean_score": 0.0022809237701501657,
+                    "observed_failure_rate": 0.0029148448886112846,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 9606,
+                        "selected_tests": 979,
+                        "total_failures": 28,
+                        "detected_failures": 21,
+                        "recall": 0.75,
+                        "precision": 0.021450459652706845,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 15,
+                        "failure_run_detection_rate": 0.8333333333333334
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 9606,
+                        "selected_tests": 1942,
+                        "total_failures": 28,
+                        "detected_failures": 26,
+                        "recall": 0.9285714285714286,
+                        "precision": 0.013388259526261586,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 17,
+                        "failure_run_detection_rate": 0.9444444444444444
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 9606,
+                        "selected_tests": 4812,
+                        "total_failures": 28,
+                        "detected_failures": 26,
+                        "recall": 0.9285714285714286,
+                        "precision": 0.005403158769742311,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 17,
+                        "failure_run_detection_rate": 0.9444444444444444
+                    }
+                },
+                "hbase": {
+                    "rows": 187123,
+                    "failures": 80,
+                    "average_precision": 0.02023949716174188,
+                    "roc_auc": 0.752275212117,
+                    "brier_score": 0.0004840121400582454,
+                    "mean_score": 0.0009094531079827706,
+                    "observed_failure_rate": 0.0004275262795059934,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 187123,
+                        "selected_tests": 18791,
+                        "total_failures": 80,
+                        "detected_failures": 48,
+                        "recall": 0.6,
+                        "precision": 0.0025544143472939172,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 36,
+                        "failure_run_detection_rate": 0.6101694915254238
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 187123,
+                        "selected_tests": 37495,
+                        "total_failures": 80,
+                        "detected_failures": 51,
+                        "recall": 0.6375,
+                        "precision": 0.0013601813575143352,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 38,
+                        "failure_run_detection_rate": 0.6440677966101694
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 187123,
+                        "selected_tests": 93602,
+                        "total_failures": 80,
+                        "detected_failures": 60,
+                        "recall": 0.75,
+                        "precision": 0.0006410119441892267,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 47,
+                        "failure_run_detection_rate": 0.7966101694915254
+                    }
+                }
+            }
+        },
+        "smoothed_historical_probability": {
+            "macro_average_precision": 0.026220506959113876,
+            "macro_roc_auc": 0.8786687427060806,
+            "pooled": {
+                "rows": 196729,
+                "failures": 108,
+                "average_precision": 0.01682824610127705,
+                "roc_auc": 0.8472005363957394,
+                "brier_score": 0.0005616007680585392,
+                "mean_score": 0.004585188468970228,
+                "observed_failure_rate": 0.0005489785440885686,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 196729,
+                    "selected_tests": 19770,
+                    "total_failures": 108,
+                    "detected_failures": 77,
+                    "recall": 0.7129629629629629,
+                    "precision": 0.0038947900859888722,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 58,
+                    "failure_run_detection_rate": 0.7532467532467533
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 196729,
+                    "selected_tests": 39437,
+                    "total_failures": 108,
+                    "detected_failures": 90,
+                    "recall": 0.8333333333333334,
+                    "precision": 0.0022821208509775084,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 64,
+                    "failure_run_detection_rate": 0.8311688311688312
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 196729,
+                    "selected_tests": 98414,
+                    "total_failures": 108,
+                    "detected_failures": 97,
+                    "recall": 0.8981481481481481,
+                    "precision": 0.0009856321255105982,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 70,
+                    "failure_run_detection_rate": 0.9090909090909091
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 9606,
+                    "failures": 28,
+                    "average_precision": 0.03899653004622053,
+                    "roc_auc": 0.8986125197625512,
+                    "brier_score": 0.0028437951690963533,
+                    "mean_score": 0.003245707743334502,
+                    "observed_failure_rate": 0.0029148448886112846,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 9606,
+                        "selected_tests": 979,
+                        "total_failures": 28,
+                        "detected_failures": 21,
+                        "recall": 0.75,
+                        "precision": 0.021450459652706845,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 15,
+                        "failure_run_detection_rate": 0.8333333333333334
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 9606,
+                        "selected_tests": 1942,
+                        "total_failures": 28,
+                        "detected_failures": 25,
+                        "recall": 0.8928571428571429,
+                        "precision": 0.012873326467559218,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 16,
+                        "failure_run_detection_rate": 0.8888888888888888
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 9606,
+                        "selected_tests": 4812,
+                        "total_failures": 28,
+                        "detected_failures": 28,
+                        "recall": 1.0,
+                        "precision": 0.005818786367414797,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 18,
+                        "failure_run_detection_rate": 1.0
+                    }
+                },
+                "hbase": {
+                    "rows": 187123,
+                    "failures": 80,
+                    "average_precision": 0.013444483872007224,
+                    "roc_auc": 0.85872496564961,
+                    "brier_score": 0.00044444382093622263,
+                    "mean_score": 0.004653951004043184,
+                    "observed_failure_rate": 0.0004275262795059934,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 187123,
+                        "selected_tests": 18791,
+                        "total_failures": 80,
+                        "detected_failures": 56,
+                        "recall": 0.7,
+                        "precision": 0.0029801500718429036,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 43,
+                        "failure_run_detection_rate": 0.7288135593220338
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 187123,
+                        "selected_tests": 37495,
+                        "total_failures": 80,
+                        "detected_failures": 65,
+                        "recall": 0.8125,
+                        "precision": 0.0017335644752633685,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 48,
+                        "failure_run_detection_rate": 0.8135593220338984
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 187123,
+                        "selected_tests": 93602,
+                        "total_failures": 80,
+                        "detected_failures": 69,
+                        "recall": 0.8625,
+                        "precision": 0.0007371637358176107,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 52,
+                        "failure_run_detection_rate": 0.8813559322033898
+                    }
+                }
+            }
+        },
+        "selected_combined_model": {
+            "macro_average_precision": 0.04081018893746765,
+            "macro_roc_auc": 0.8540782796281182,
+            "pooled": {
+                "rows": 196729,
+                "failures": 108,
+                "average_precision": 0.02324057126647914,
+                "roc_auc": 0.8417093837420253,
+                "brier_score": 0.07343554280932078,
+                "mean_score": 0.2460834818558991,
+                "observed_failure_rate": 0.0005489785440885686,
+                "top_10": {
+                    "fraction": 0.1,
+                    "total_tests": 196729,
+                    "selected_tests": 19770,
+                    "total_failures": 108,
+                    "detected_failures": 74,
+                    "recall": 0.6851851851851852,
+                    "precision": 0.003743045017703591,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 56,
+                    "failure_run_detection_rate": 0.7272727272727273
+                },
+                "top_20": {
+                    "fraction": 0.2,
+                    "total_tests": 196729,
+                    "selected_tests": 39437,
+                    "total_failures": 108,
+                    "detected_failures": 82,
+                    "recall": 0.7592592592592593,
+                    "precision": 0.002079265664223952,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 58,
+                    "failure_run_detection_rate": 0.7532467532467533
+                },
+                "top_50": {
+                    "fraction": 0.5,
+                    "total_tests": 196729,
+                    "selected_tests": 98414,
+                    "total_failures": 108,
+                    "detected_failures": 98,
+                    "recall": 0.9074074074074074,
+                    "precision": 0.000995793281443697,
+                    "failure_runs": 77,
+                    "detected_failure_runs": 68,
+                    "failure_run_detection_rate": 0.8831168831168831
+                }
+            },
+            "repositories": {
+                "karaf": {
+                    "rows": 9606,
+                    "failures": 28,
+                    "average_precision": 0.0427242724416517,
+                    "roc_auc": 0.9051621274945559,
+                    "brier_score": 0.10683063716471133,
+                    "mean_score": 0.24676757535097774,
+                    "observed_failure_rate": 0.0029148448886112846,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 9606,
+                        "selected_tests": 979,
+                        "total_failures": 28,
+                        "detected_failures": 22,
+                        "recall": 0.7857142857142857,
+                        "precision": 0.02247191011235955,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 15,
+                        "failure_run_detection_rate": 0.8333333333333334
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 9606,
+                        "selected_tests": 1942,
+                        "total_failures": 28,
+                        "detected_failures": 24,
+                        "recall": 0.8571428571428571,
+                        "precision": 0.012358393408856848,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 16,
+                        "failure_run_detection_rate": 0.8888888888888888
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 9606,
+                        "selected_tests": 4812,
+                        "total_failures": 28,
+                        "detected_failures": 28,
+                        "recall": 1.0,
+                        "precision": 0.005818786367414797,
+                        "failure_runs": 18,
+                        "detected_failure_runs": 18,
+                        "failure_run_detection_rate": 1.0
+                    }
+                },
+                "hbase": {
+                    "rows": 187123,
+                    "failures": 80,
+                    "average_precision": 0.0388961054332836,
+                    "roc_auc": 0.8029944317616805,
+                    "brier_score": 0.07172119836006612,
+                    "mean_score": 0.2460483637671889,
+                    "observed_failure_rate": 0.0004275262795059934,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 187123,
+                        "selected_tests": 18791,
+                        "total_failures": 80,
+                        "detected_failures": 52,
+                        "recall": 0.65,
+                        "precision": 0.0027672822095684106,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 41,
+                        "failure_run_detection_rate": 0.6949152542372882
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 187123,
+                        "selected_tests": 37495,
+                        "total_failures": 80,
+                        "detected_failures": 58,
+                        "recall": 0.725,
+                        "precision": 0.0015468729163888519,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 42,
+                        "failure_run_detection_rate": 0.711864406779661
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 187123,
+                        "selected_tests": 93602,
+                        "total_failures": 80,
+                        "detected_failures": 70,
+                        "recall": 0.875,
+                        "precision": 0.0007478472682207646,
+                        "failure_runs": 59,
+                        "detected_failure_runs": 50,
+                        "failure_run_detection_rate": 0.847457627118644
+                    }
+                }
+            }
+        }
+    },
+    "training_configurations": [
+        {
+            "name": "lr_c01_balanced",
+            "algorithm": "logistic_regression",
+            "parameters": {
+                "C": 0.1,
+                "class_weight": "balanced"
+            },
+            "macro_average_precision": 0.030395656080909075,
+            "macro_roc_auc": 0.8833570782197164,
+            "training_seconds": 41.85478649986908,
+            "prediction_seconds": 0.02864550007507205,
+            "metrics": {
+                "macro_average_precision": 0.030395656080909075,
+                "macro_roc_auc": 0.8833570782197164,
+                "pooled": {
+                    "rows": 120251,
+                    "failures": 88,
+                    "average_precision": 0.032362581627344705,
+                    "roc_auc": 0.8932730484274013,
+                    "brier_score": 0.06106523218415258,
+                    "mean_score": 0.12106177297264502,
+                    "observed_failure_rate": 0.0007318026461318409,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 120251,
+                        "selected_tests": 12105,
+                        "total_failures": 88,
+                        "detected_failures": 69,
+                        "recall": 0.7840909090909091,
+                        "precision": 0.005700123915737299,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 38,
+                        "failure_run_detection_rate": 0.8085106382978723
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 120251,
+                        "selected_tests": 24097,
+                        "total_failures": 88,
+                        "detected_failures": 76,
+                        "recall": 0.8636363636363636,
+                        "precision": 0.003153919575050836,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 40,
+                        "failure_run_detection_rate": 0.851063829787234
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 120251,
+                        "selected_tests": 60182,
+                        "total_failures": 88,
+                        "detected_failures": 84,
+                        "recall": 0.9545454545454546,
+                        "precision": 0.0013957661759330033,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 45,
+                        "failure_run_detection_rate": 0.9574468085106383
+                    }
+                },
+                "repositories": {
+                    "karaf": {
+                        "rows": 16355,
+                        "failures": 19,
+                        "average_precision": 0.023583962121917976,
+                        "roc_auc": 0.8725385329140676,
+                        "brier_score": 0.09053732537929426,
+                        "mean_score": 0.16037712198205253,
+                        "observed_failure_rate": 0.0011617242433506574,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 16355,
+                            "selected_tests": 1671,
+                            "total_failures": 19,
+                            "detected_failures": 13,
+                            "recall": 0.6842105263157895,
+                            "precision": 0.007779772591262717,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 9,
+                            "failure_run_detection_rate": 0.8181818181818182
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 16355,
+                            "selected_tests": 3275,
+                            "total_failures": 19,
+                            "detected_failures": 17,
+                            "recall": 0.8947368421052632,
+                            "precision": 0.005190839694656489,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 16355,
+                            "selected_tests": 8209,
+                            "total_failures": 19,
+                            "detected_failures": 19,
+                            "recall": 1.0,
+                            "precision": 0.0023145328298209283,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 11,
+                            "failure_run_detection_rate": 1.0
+                        }
+                    },
+                    "hbase": {
+                        "rows": 103896,
+                        "failures": 69,
+                        "average_precision": 0.037207350039900174,
+                        "roc_auc": 0.8941756235253654,
+                        "brier_score": 0.05642582273425514,
+                        "mean_score": 0.11487286740314416,
+                        "observed_failure_rate": 0.0006641256641256641,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 103896,
+                            "selected_tests": 10434,
+                            "total_failures": 69,
+                            "detected_failures": 56,
+                            "recall": 0.8115942028985508,
+                            "precision": 0.005367069196856431,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 29,
+                            "failure_run_detection_rate": 0.8055555555555556
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 103896,
+                            "selected_tests": 20822,
+                            "total_failures": 69,
+                            "detected_failures": 59,
+                            "recall": 0.855072463768116,
+                            "precision": 0.0028335414465469216,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 30,
+                            "failure_run_detection_rate": 0.8333333333333334
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 103896,
+                            "selected_tests": 51973,
+                            "total_failures": 69,
+                            "detected_failures": 65,
+                            "recall": 0.9420289855072463,
+                            "precision": 0.0012506493756373502,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 34,
+                            "failure_run_detection_rate": 0.9444444444444444
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "lr_c10_balanced",
+            "algorithm": "logistic_regression",
+            "parameters": {
+                "C": 10.0,
+                "class_weight": "balanced"
+            },
+            "macro_average_precision": 0.024853499212296352,
+            "macro_roc_auc": 0.8101297838551588,
+            "training_seconds": 185.19261609995738,
+            "prediction_seconds": 0.0318376999348402,
+            "metrics": {
+                "macro_average_precision": 0.024853499212296352,
+                "macro_roc_auc": 0.8101297838551588,
+                "pooled": {
+                    "rows": 120251,
+                    "failures": 88,
+                    "average_precision": 0.01591636927911376,
+                    "roc_auc": 0.8064688930112355,
+                    "brier_score": 0.12434853523529596,
+                    "mean_score": 0.1569850232648728,
+                    "observed_failure_rate": 0.0007318026461318409,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 120251,
+                        "selected_tests": 12105,
+                        "total_failures": 88,
+                        "detected_failures": 69,
+                        "recall": 0.7840909090909091,
+                        "precision": 0.005700123915737299,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 38,
+                        "failure_run_detection_rate": 0.8085106382978723
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 120251,
+                        "selected_tests": 24097,
+                        "total_failures": 88,
+                        "detected_failures": 73,
+                        "recall": 0.8295454545454546,
+                        "precision": 0.003029422749719882,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 39,
+                        "failure_run_detection_rate": 0.8297872340425532
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 120251,
+                        "selected_tests": 60182,
+                        "total_failures": 88,
+                        "detected_failures": 83,
+                        "recall": 0.9431818181818182,
+                        "precision": 0.001379149911933801,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 45,
+                        "failure_run_detection_rate": 0.9574468085106383
+                    }
+                },
+                "repositories": {
+                    "karaf": {
+                        "rows": 16355,
+                        "failures": 19,
+                        "average_precision": 0.03507489508780246,
+                        "roc_auc": 0.8110308521057786,
+                        "brier_score": 0.09053181018251787,
+                        "mean_score": 0.12137640072033179,
+                        "observed_failure_rate": 0.0011617242433506574,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 16355,
+                            "selected_tests": 1671,
+                            "total_failures": 19,
+                            "detected_failures": 16,
+                            "recall": 0.8421052631578947,
+                            "precision": 0.009575104727707959,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 16355,
+                            "selected_tests": 3275,
+                            "total_failures": 19,
+                            "detected_failures": 18,
+                            "recall": 0.9473684210526315,
+                            "precision": 0.00549618320610687,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 16355,
+                            "selected_tests": 8209,
+                            "total_failures": 19,
+                            "detected_failures": 18,
+                            "recall": 0.9473684210526315,
+                            "precision": 0.0021927153124619322,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        }
+                    },
+                    "hbase": {
+                        "rows": 103896,
+                        "failures": 69,
+                        "average_precision": 0.014632103336790242,
+                        "roc_auc": 0.8092287156045389,
+                        "brier_score": 0.12967186373916698,
+                        "mean_score": 0.1625904269542927,
+                        "observed_failure_rate": 0.0006641256641256641,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 103896,
+                            "selected_tests": 10434,
+                            "total_failures": 69,
+                            "detected_failures": 53,
+                            "recall": 0.7681159420289855,
+                            "precision": 0.005079547632739122,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 28,
+                            "failure_run_detection_rate": 0.7777777777777778
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 103896,
+                            "selected_tests": 20822,
+                            "total_failures": 69,
+                            "detected_failures": 55,
+                            "recall": 0.7971014492753623,
+                            "precision": 0.0026414369416962826,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 29,
+                            "failure_run_detection_rate": 0.8055555555555556
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 103896,
+                            "selected_tests": 51973,
+                            "total_failures": 69,
+                            "detected_failures": 65,
+                            "recall": 0.9420289855072463,
+                            "precision": 0.0012506493756373502,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 35,
+                            "failure_run_detection_rate": 0.9722222222222222
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "rf_100_depth8",
+            "algorithm": "random_forest",
+            "parameters": {
+                "n_estimators": 100,
+                "max_depth": 8,
+                "min_samples_leaf": 5,
+                "class_weight": "balanced"
+            },
+            "macro_average_precision": 0.09310797902466005,
+            "macro_roc_auc": 0.9036816572328172,
+            "training_seconds": 17.390229600016028,
+            "prediction_seconds": 0.8177931997925043,
+            "metrics": {
+                "macro_average_precision": 0.09310797902466005,
+                "macro_roc_auc": 0.9036816572328172,
+                "pooled": {
+                    "rows": 120251,
+                    "failures": 88,
+                    "average_precision": 0.0468118389848851,
+                    "roc_auc": 0.9032104024608998,
+                    "brier_score": 0.06633315647972914,
+                    "mean_score": 0.2257693038171935,
+                    "observed_failure_rate": 0.0007318026461318409,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 120251,
+                        "selected_tests": 12105,
+                        "total_failures": 88,
+                        "detected_failures": 72,
+                        "recall": 0.8181818181818182,
+                        "precision": 0.005947955390334572,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 38,
+                        "failure_run_detection_rate": 0.8085106382978723
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 120251,
+                        "selected_tests": 24097,
+                        "total_failures": 88,
+                        "detected_failures": 73,
+                        "recall": 0.8295454545454546,
+                        "precision": 0.003029422749719882,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 39,
+                        "failure_run_detection_rate": 0.8297872340425532
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 120251,
+                        "selected_tests": 60182,
+                        "total_failures": 88,
+                        "detected_failures": 84,
+                        "recall": 0.9545454545454546,
+                        "precision": 0.0013957661759330033,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 45,
+                        "failure_run_detection_rate": 0.9574468085106383
+                    }
+                },
+                "repositories": {
+                    "karaf": {
+                        "rows": 16355,
+                        "failures": 19,
+                        "average_precision": 0.03099089508354074,
+                        "roc_auc": 0.9056378550440745,
+                        "brier_score": 0.10781992422369703,
+                        "mean_score": 0.24880749629832066,
+                        "observed_failure_rate": 0.0011617242433506574,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 16355,
+                            "selected_tests": 1671,
+                            "total_failures": 19,
+                            "detected_failures": 15,
+                            "recall": 0.7894736842105263,
+                            "precision": 0.008976660682226212,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 16355,
+                            "selected_tests": 3275,
+                            "total_failures": 19,
+                            "detected_failures": 16,
+                            "recall": 0.8421052631578947,
+                            "precision": 0.004885496183206107,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 11,
+                            "failure_run_detection_rate": 1.0
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 16355,
+                            "selected_tests": 8209,
+                            "total_failures": 19,
+                            "detected_failures": 19,
+                            "recall": 1.0,
+                            "precision": 0.0023145328298209283,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 11,
+                            "failure_run_detection_rate": 1.0
+                        }
+                    },
+                    "hbase": {
+                        "rows": 103896,
+                        "failures": 69,
+                        "average_precision": 0.15522506296577934,
+                        "roc_auc": 0.90172545942156,
+                        "brier_score": 0.059802432616899034,
+                        "mean_score": 0.22214269992456215,
+                        "observed_failure_rate": 0.0006641256641256641,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 103896,
+                            "selected_tests": 10434,
+                            "total_failures": 69,
+                            "detected_failures": 57,
+                            "recall": 0.8260869565217391,
+                            "precision": 0.005462909718228867,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 28,
+                            "failure_run_detection_rate": 0.7777777777777778
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 103896,
+                            "selected_tests": 20822,
+                            "total_failures": 69,
+                            "detected_failures": 57,
+                            "recall": 0.8260869565217391,
+                            "precision": 0.002737489194121602,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 28,
+                            "failure_run_detection_rate": 0.7777777777777778
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 103896,
+                            "selected_tests": 51973,
+                            "total_failures": 69,
+                            "detected_failures": 65,
+                            "recall": 0.9420289855072463,
+                            "precision": 0.0012506493756373502,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 34,
+                            "failure_run_detection_rate": 0.9444444444444444
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "rf_150_depth16",
+            "algorithm": "random_forest",
+            "parameters": {
+                "n_estimators": 150,
+                "max_depth": 16,
+                "min_samples_leaf": 5,
+                "class_weight": null
+            },
+            "macro_average_precision": 0.08085321679429473,
+            "macro_roc_auc": 0.8998769835838669,
+            "training_seconds": 47.562642300035805,
+            "prediction_seconds": 1.701101099839434,
+            "metrics": {
+                "macro_average_precision": 0.08085321679429473,
+                "macro_roc_auc": 0.8998769835838669,
+                "pooled": {
+                    "rows": 120251,
+                    "failures": 88,
+                    "average_precision": 0.07522376043368596,
+                    "roc_auc": 0.8907016832438968,
+                    "brier_score": 0.0007268529682294981,
+                    "mean_score": 0.0027988159625339046,
+                    "observed_failure_rate": 0.0007318026461318409,
+                    "top_10": {
+                        "fraction": 0.1,
+                        "total_tests": 120251,
+                        "selected_tests": 12105,
+                        "total_failures": 88,
+                        "detected_failures": 67,
+                        "recall": 0.7613636363636364,
+                        "precision": 0.005534902932672449,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 37,
+                        "failure_run_detection_rate": 0.7872340425531915
+                    },
+                    "top_20": {
+                        "fraction": 0.2,
+                        "total_tests": 120251,
+                        "selected_tests": 24097,
+                        "total_failures": 88,
+                        "detected_failures": 73,
+                        "recall": 0.8295454545454546,
+                        "precision": 0.003029422749719882,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 40,
+                        "failure_run_detection_rate": 0.851063829787234
+                    },
+                    "top_50": {
+                        "fraction": 0.5,
+                        "total_tests": 120251,
+                        "selected_tests": 60182,
+                        "total_failures": 88,
+                        "detected_failures": 83,
+                        "recall": 0.9431818181818182,
+                        "precision": 0.001379149911933801,
+                        "failure_runs": 47,
+                        "detected_failure_runs": 46,
+                        "failure_run_detection_rate": 0.9787234042553191
+                    }
+                },
+                "repositories": {
+                    "karaf": {
+                        "rows": 16355,
+                        "failures": 19,
+                        "average_precision": 0.08719503192875738,
+                        "roc_auc": 0.9155723233156348,
+                        "brier_score": 0.0011270528517899597,
+                        "mean_score": 0.002861259197119258,
+                        "observed_failure_rate": 0.0011617242433506574,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 16355,
+                            "selected_tests": 1671,
+                            "total_failures": 19,
+                            "detected_failures": 14,
+                            "recall": 0.7368421052631579,
+                            "precision": 0.008378216636744464,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 16355,
+                            "selected_tests": 3275,
+                            "total_failures": 19,
+                            "detected_failures": 16,
+                            "recall": 0.8421052631578947,
+                            "precision": 0.004885496183206107,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 16355,
+                            "selected_tests": 8209,
+                            "total_failures": 19,
+                            "detected_failures": 18,
+                            "recall": 0.9473684210526315,
+                            "precision": 0.0021927153124619322,
+                            "failure_runs": 11,
+                            "detected_failure_runs": 10,
+                            "failure_run_detection_rate": 0.9090909090909091
+                        }
+                    },
+                    "hbase": {
+                        "rows": 103896,
+                        "failures": 69,
+                        "average_precision": 0.07451140165983208,
+                        "roc_auc": 0.8841816438520991,
+                        "brier_score": 0.0006638546901857684,
+                        "mean_score": 0.002788986333850958,
+                        "observed_failure_rate": 0.0006641256641256641,
+                        "top_10": {
+                            "fraction": 0.1,
+                            "total_tests": 103896,
+                            "selected_tests": 10434,
+                            "total_failures": 69,
+                            "detected_failures": 53,
+                            "recall": 0.7681159420289855,
+                            "precision": 0.005079547632739122,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 27,
+                            "failure_run_detection_rate": 0.75
+                        },
+                        "top_20": {
+                            "fraction": 0.2,
+                            "total_tests": 103896,
+                            "selected_tests": 20822,
+                            "total_failures": 69,
+                            "detected_failures": 57,
+                            "recall": 0.8260869565217391,
+                            "precision": 0.002737489194121602,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 30,
+                            "failure_run_detection_rate": 0.8333333333333334
+                        },
+                        "top_50": {
+                            "fraction": 0.5,
+                            "total_tests": 103896,
+                            "selected_tests": 51973,
+                            "total_failures": 69,
+                            "detected_failures": 65,
+                            "recall": 0.9420289855072463,
+                            "precision": 0.0012506493756373502,
+                            "failure_runs": 36,
+                            "detected_failure_runs": 36,
+                            "failure_run_detection_rate": 1.0
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "test_prediction_seconds": 1.516131800133735,
+    "elapsed_seconds": 317.5386604999658
+}

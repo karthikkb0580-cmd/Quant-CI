@@ -135,7 +135,7 @@ The application is available at:
 http://localhost:8501
 ```
 
-The verified development environment is Python 3.14.10 on Windows. Other environments and fresh-clone execution have not yet been independently validated.
+The project has been verified on Windows 11 with Python 3.14.10. A fresh GitHub clone successfully installed its dependencies, passed environment verification, and completed 405 automated tests. The Streamlit dashboard started successfully, and all six research pages were visually verified. Python 3.12 compatibility has not yet been verified.
 
 ## Dataset
 
@@ -431,7 +431,8 @@ python -m pytest tests --junitxml=results/test_report.xml
 Latest verified local result:
 
 ```text
-238 passed in 10.25s
+405 passed in 41.83s (fresh GitHub clone)
+466 passed in 12.88s (original local development environment)
 ```
 
 The test suite covers data validation, feature engineering, model evaluation, optimization constraints, quantum formulations, and benchmark evaluation.

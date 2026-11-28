@@ -2,6 +2,10 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
+from src.demo.views.multi_repository import (
+    render as render_multi_repository,
+)
+
 from src.demo.components.ui import (
     load_theme,
     brand,
@@ -873,6 +877,7 @@ with st.sidebar:
             "Test Optimizer",
             "Quantum Laboratory",
             "Research Analytics",
+            "Multi-Repository Intelligence",
         ],
         label_visibility="collapsed",
     )
@@ -909,6 +914,7 @@ PAGES = {
     "Test Optimizer": test_optimizer,
     "Quantum Laboratory": quantum_laboratory,
     "Research Analytics": research_analytics,
+    "Multi-Repository Intelligence": render_multi_repository,
 }
 
 PAGES[page]()
