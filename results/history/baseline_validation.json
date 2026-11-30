@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "evaluation_mode": "frozen_training",
+  "test_partition_evaluated": false,
+  "repositories": {
+    "activemq": {
+      "training_executions": 100602,
+      "validation": {
+        "executions": 9243,
+        "failures": 6,
+        "failure_rate": 0.0006491398896462187,
+        "mean_prediction": 0.013446400453857919,
+        "mean_failed_prediction": 0.0650703996192912,
+        "mean_success_prediction": 0.01341286748915155
+      },
+      "prediction_count": 9243
+    },
+    "hbase": {
+      "training_executions": 368728,
+      "validation": {
+        "executions": 89796,
+        "failures": 52,
+        "failure_rate": 0.0005790903826451067,
+        "mean_prediction": 0.009482844696999788,
+        "mean_failed_prediction": 0.0913245367053329,
+        "mean_success_prediction": 0.009435423499098743
+      },
+      "prediction_count": 89796
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "source": "data\\processed\\multi_repository\\hbase_normalized.csv",
+  "rows_scanned": 547289,
+  "valid_rows": 547289,
+  "invalid_rows": 0,
+  "failure_labels": {
+    "0": 546911,
+    "1": 378
+  },
+  "issues": {},
+  "sample_errors": [],
+  "execution_performed": false
+}

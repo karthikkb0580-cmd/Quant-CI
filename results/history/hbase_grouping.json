@@ -1,0 +1,10 @@
+{
+  "source": "data\\processed\\multi_repository\\hbase_normalized.csv",
+  "rows_scanned": 547289,
+  "execution_groups": 553,
+  "groups_with_multiple_commits": 0,
+  "groups_with_multiple_timestamps": 0,
+  "groups_with_multiple_changed_file_values": 0,
+  "duplicate_execution_keys": 0,
+  "execution_performed": false
+}

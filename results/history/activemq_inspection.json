@@ -1,0 +1,13 @@
+{
+  "source": "data\\processed\\activemq_normalized.csv",
+  "rows_scanned": 159402,
+  "valid_rows": 159402,
+  "invalid_rows": 0,
+  "failure_labels": {
+    "0": 159045,
+    "1": 357
+  },
+  "issues": {},
+  "sample_errors": [],
+  "execution_performed": false
+}

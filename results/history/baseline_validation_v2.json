@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "evaluation_mode": "frozen_training",
+  "test_partition_evaluated": false,
+  "repositories": {
+    "activemq": {
+      "training_executions": 100602,
+      "validation": {
+        "executions": 9243,
+        "failures": 6,
+        "failure_rate": 0.0006491398896462187,
+        "mean_prediction": 0.013446400453856852,
+        "mean_failed_prediction": 0.0650703996192912,
+        "mean_success_prediction": 0.013412867489150496,
+        "average_precision": 0.015639194181258042,
+        "roc_auc": 0.8746977734473674,
+        "per_run_budget": {
+          "0.1": {
+            "selected_tests": 930,
+            "expected_detected_failures": 4.0,
+            "total_failures": 6,
+            "expected_recall": 0.6666666666666666,
+            "run_count": 11
+          },
+          "0.2": {
+            "selected_tests": 1853,
+            "expected_detected_failures": 5.0,
+            "total_failures": 6,
+            "expected_recall": 0.8333333333333334,
+            "run_count": 11
+          },
+          "0.5": {
+            "selected_tests": 4624,
+            "expected_detected_failures": 6.0,
+            "total_failures": 6,
+            "expected_recall": 1.0,
+            "run_count": 11
+          }
+        }
+      },
+      "prediction_count": 9243
+    },
+    "hbase": {
+      "training_executions": 368728,
+      "validation": {
+        "executions": 89796,
+        "failures": 52,
+        "failure_rate": 0.0005790903826451067,
+        "mean_prediction": 0.009482844697000286,
+        "mean_failed_prediction": 0.09132453670533289,
+        "mean_success_prediction": 0.00943542349909922,
+        "average_precision": 0.007154920449258013,
+        "roc_auc": 0.8393440915698671,
+        "per_run_budget": {
+          "0.1": {
+            "selected_tests": 9020,
+            "expected_detected_failures": 34.125,
+            "total_failures": 52,
+            "expected_recall": 0.65625,
+            "run_count": 90
+          },
+          "0.2": {
+            "selected_tests": 17994,
+            "expected_detected_failures": 41.26440507058485,
+            "total_failures": 52,
+            "expected_recall": 0.793546251357401,
+            "run_count": 90
+          },
+          "0.5": {
+            "selected_tests": 44919,
+            "expected_detected_failures": 46.20819563780568,
+            "total_failures": 52,
+            "expected_recall": 0.8886191468808785,
+            "run_count": 90
+          }
+        }
+      },
+      "prediction_count": 89796
+    }
+  }
+}

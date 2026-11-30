@@ -1,3 +1,4 @@
+from backend.app.api.optimization import router as optimization_router
 import asyncio
 from contextlib import asynccontextmanager
 from uuid import uuid4
@@ -95,3 +96,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 app = create_app()
+
+app.include_router(optimization_router)

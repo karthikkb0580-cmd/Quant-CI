@@ -141,6 +141,31 @@ def analyze_test_impact(root, changed_files):
             "No test dependency established for changed Python module"
         )
 
+    from backend.app.intelligence.dynamic_dependencies import (
+        detect_dynamic_dependencies,
+    )
+
+    dynamic_dependency_uncertainty = []
+
+    if changed_modules:
+        for test in sorted(tests):
+            result = detect_dynamic_dependencies(root / test)
+
+            if result["dynamic"]:
+                dynamic_dependency_uncertainty.append(
+                    f"{test}: {', '.join(result['signals'])}"
+                )
+
+                selected.setdefault(
+                    test,
+                    {
+                        "reason": "dynamic_dependency_uncertainty",
+                        "dependency_chain": [],
+                    },
+                )
+
+    if dynamic_dependency_uncertainty:
+        uncertainty.extend(dynamic_dependency_uncertainty)
     fallback = bool(uncertainty)
 
     if fallback:

@@ -1,0 +1,345 @@
+import React, { useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Activity,
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  Cpu,
+  GitBranch,
+  Layers3,
+  Play,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Zap
+} from "lucide-react";
+import "./style.css";
+
+const initialCandidates = [
+  { test_id: "test_authentication", risk_score: 0.92, estimated_duration: 12 },
+  { test_id: "test_database_connection", risk_score: 0.78, estimated_duration: 18 },
+  { test_id: "test_payment_flow", risk_score: 0.85, estimated_duration: 25 },
+  { test_id: "test_api_response", risk_score: 0.64, estimated_duration: 8 },
+  { test_id: "test_user_profile", risk_score: 0.42, estimated_duration: 15 },
+  { test_id: "test_notifications", risk_score: 0.28, estimated_duration: 10 },
+  { test_id: "test_file_upload", risk_score: 0.73, estimated_duration: 20 },
+  { test_id: "test_search", risk_score: 0.31, estimated_duration: 9 }
+];
+
+function App() {
+  const [candidates, setCandidates] = useState(initialCandidates);
+  const [budgetPercent, setBudgetPercent] = useState(50);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const totalDuration = useMemo(
+    () => candidates.reduce((sum, item) => sum + Number(item.estimated_duration || 0), 0),
+    [candidates]
+  );
+
+  const budgetSeconds = Math.round(totalDuration * budgetPercent / 100);
+
+  const selected = new Set(result?.selected_tests || []);
+
+  function updateCandidate(index, field, value) {
+    setCandidates(current =>
+      current.map((candidate, position) =>
+        position === index
+          ? { ...candidate, [field]: field === "test_id" ? value : Number(value) }
+          : candidate
+      )
+    );
+    setResult(null);
+  }
+
+  function addCandidate() {
+    setCandidates(current => [
+      ...current,
+      { test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }
+    ]);
+    setResult(null);
+  }
+
+  function removeCandidate(index) {
+    setCandidates(current => current.filter((_, position) => position !== index));
+    setResult(null);
+  }
+
+  async function optimize() {
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const response = await fetch("/api/optimization/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          budget_seconds: budgetSeconds,
+          candidates
+        })
+      });
+
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          typeof payload.detail === "string"
+            ? payload.detail
+            : JSON.stringify(payload.detail || "Optimization failed")
+        );
+      }
+
+      setResult(payload);
+    } catch (err) {
+      setError(err.message || "Unable to connect to the backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const savedPercent = result && totalDuration
+    ? Math.max(0, (1 - result.estimated_duration_seconds / totalDuration) * 100)
+    : 0;
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-icon"><Zap size={22} fill="currentColor" /></div>
+          <div>
+            <strong>QuantCI</strong>
+            <span>INTELLIGENT CI</span>
+          </div>
+        </div>
+
+        <div className="nav-label">WORKSPACE</div>
+        <div className="nav-item active"><Layers3 size={18} /> Optimization</div>
+        <div className="nav-item"><Activity size={18} /> Test Analytics</div>
+        <div className="nav-item"><GitBranch size={18} /> CI Pipelines</div>
+
+        <div className="sidebar-bottom">
+          <div className="status-dot" />
+          <div>
+            <strong>Local Workspace</strong>
+            <span>Backend connection checked on run</span>
+          </div>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <div className="breadcrumb">Workspace <span>/</span> Optimization</div>
+          <div className="topbadge"><ShieldCheck size={15} /> Local-first</div>
+        </header>
+
+        <div className="content">
+          <div className="heading">
+            <div>
+              <div className="eyebrow"><span /> INTELLIGENT TEST SELECTION</div>
+              <h1>Optimize your CI pipeline<span>.</span></h1>
+              <p>Prioritize test execution using risk scores and estimated runtime budgets.</p>
+            </div>
+            <div className="version">QUANTCI / V2.0</div>
+          </div>
+
+          <div className="stats">
+            <div className="stat-card">
+              <div className="stat-title"><Layers3 size={17} /> Test Candidates</div>
+              <div className="stat-value">{candidates.length}<span> tests</span></div>
+              <div className="stat-sub">Available for optimization</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-title"><Clock3 size={17} /> Full Suite Duration</div>
+              <div className="stat-value">{totalDuration.toFixed(1)}<span> sec</span></div>
+              <div className="stat-sub">Sum of supplied estimates</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-title"><Cpu size={17} /> Execution Budget</div>
+              <div className="stat-value">{budgetSeconds}<span> sec</span></div>
+              <div className="stat-sub">{budgetPercent}% of estimated full suite</div>
+            </div>
+            <div className="stat-card highlight">
+              <div className="stat-title"><Zap size={17} /> Estimated Savings</div>
+              <div className="stat-value">{result ? savedPercent.toFixed(1) : "—"}<span>{result ? "%" : ""}</span></div>
+              <div className="stat-sub">Calculated after optimization</div>
+            </div>
+          </div>
+
+          <div className="grid">
+            <section className="panel configuration">
+              <div className="panel-head">
+                <div>
+                  <div className="section-label">01 / CONFIGURATION</div>
+                  <h2>Runtime budget</h2>
+                </div>
+                <div className="panel-icon"><Clock3 size={19} /></div>
+              </div>
+
+              <p className="panel-description">
+                Set the fraction of the estimated full-suite execution time available for selected tests.
+              </p>
+
+              <div className="budget-display">
+                <span>Budget allocation</span>
+                <strong>{budgetPercent}%</strong>
+              </div>
+
+              <input
+                className="slider"
+                type="range"
+                min="5"
+                max="100"
+                step="5"
+                value={budgetPercent}
+                onChange={event => {
+                  setBudgetPercent(Number(event.target.value));
+                  setResult(null);
+                }}
+              />
+
+              <div className="slider-labels"><span>5%</span><span>50%</span><span>100%</span></div>
+
+              <div className="budget-note">
+                <Clock3 size={17} />
+                <span>{budgetSeconds} seconds available from {totalDuration.toFixed(1)} estimated seconds.</span>
+              </div>
+
+              <button
+                className="optimize-button"
+                onClick={optimize}
+                disabled={loading || candidates.length === 0}
+              >
+                <Play size={17} fill="currentColor" />
+                {loading ? "Optimizing..." : "Run Optimization"}
+                <ArrowRight size={17} />
+              </button>
+
+              {error && <div className="error">{error}</div>}
+            </section>
+
+            <section className="panel results">
+              <div className="panel-head">
+                <div>
+                  <div className="section-label">02 / RESULTS</div>
+                  <h2>Optimization summary</h2>
+                </div>
+                <div className="panel-icon"><Activity size={19} /></div>
+              </div>
+
+              {!result ? (
+                <div className="empty-state">
+                  <div className="empty-icon"><Zap size={28} /></div>
+                  <h3>Ready to optimize</h3>
+                  <p>Configure your budget and run optimization to view selected tests and estimated savings.</p>
+                </div>
+              ) : (
+                <div className="result-body">
+                  <div className="result-top">
+                    <div><span>Selected tests</span><strong>{result.selected_count} / {result.total_candidates}</strong></div>
+                    <div><span>Estimated execution</span><strong>{result.estimated_duration_seconds.toFixed(1)}s</strong></div>
+                  </div>
+                  <div className="progress-track">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${totalDuration ? result.estimated_duration_seconds / totalDuration * 100 : 0}%` }}
+                    />
+                  </div>
+                  <div className="result-success">
+                    <CheckCircle2 size={18} />
+                    Estimated runtime reduction: {savedPercent.toFixed(1)}%
+                  </div>
+                  <p className="disclaimer">
+                    Greedy risk-per-second selection. Savings are estimates, not measured CI wall-clock performance.
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <section className="panel table-panel">
+            <div className="table-heading">
+              <div>
+                <div className="section-label">03 / TEST INVENTORY</div>
+                <h2>Test candidates</h2>
+                <p>Edit the supplied test scores and duration estimates before optimization.</p>
+              </div>
+              <button className="add-button" onClick={addCandidate}>
+                <Plus size={17} /> Add test
+              </button>
+            </div>
+
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TEST IDENTIFIER</th>
+                    <th>RISK SCORE</th>
+                    <th>EST. DURATION (SEC)</th>
+                    <th>SELECTION</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {candidates.map((candidate, index) => (
+                    <tr key={index}>
+                      <td>
+                        <input
+                          className="table-input name-input"
+                          value={candidate.test_id}
+                          onChange={event => updateCandidate(index, "test_id", event.target.value)}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          className="table-input numeric-input"
+                          type="number"
+                          min="0"
+                          max="1"
+                          step="0.01"
+                          value={candidate.risk_score}
+                          onChange={event => updateCandidate(index, "risk_score", event.target.value)}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          className="table-input numeric-input"
+                          type="number"
+                          min="0.01"
+                          step="0.1"
+                          value={candidate.estimated_duration}
+                          onChange={event => updateCandidate(index, "estimated_duration", event.target.value)}
+                        />
+                      </td>
+                      <td>
+                        {!result
+                          ? <span className="status pending">Not evaluated</span>
+                          : selected.has(candidate.test_id)
+                            ? <span className="status selected"><CheckCircle2 size={13} /> Selected</span>
+                            : <span className="status skipped">Skipped</span>}
+                      </td>
+                      <td>
+                        <button className="delete-button" onClick={() => removeCandidate(index)}>
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer>
+            <span>QUANTCI · INTELLIGENT TEST OPTIMIZATION</span>
+            <span>LOCAL EXPERIMENTAL WORKSPACE</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);

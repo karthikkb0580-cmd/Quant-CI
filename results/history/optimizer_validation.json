@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "evaluation_mode": "training_duration_validation_outcomes",
+  "test_partition_evaluated": false,
+  "budget_fractions": [
+    0.1,
+    0.2,
+    0.5
+  ],
+  "repositories": {
+    "activemq": {
+      "training_executions": 100602,
+      "validation_executions": 9243,
+      "validation_failures": 6,
+      "duration_fallback_seconds": 3.54,
+      "results": {
+        "ml": {
+          "0.1": {
+            "runs": 11,
+            "selected_tests": 6478,
+            "total_tests": 9243,
+            "detected_failures": 3,
+            "total_failures": 6,
+            "estimated_selected_seconds": 20177.223713330874,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.5,
+            "test_selection_rate": 0.7008547008547008,
+            "estimated_runtime_reduction": 0.9001703293207229
+          },
+          "0.2": {
+            "runs": 11,
+            "selected_tests": 7601,
+            "total_tests": 9243,
+            "detected_failures": 3,
+            "total_failures": 6,
+            "estimated_selected_seconds": 40388.75404563109,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.5,
+            "test_selection_rate": 0.8223520502001515,
+            "estimated_runtime_reduction": 0.8001709217875315
+          },
+          "0.5": {
+            "runs": 11,
+            "selected_tests": 8798,
+            "total_tests": 9243,
+            "detected_failures": 4,
+            "total_failures": 6,
+            "estimated_selected_seconds": 100778.79134711169,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.6666666666666666,
+            "test_selection_rate": 0.9518554581845721,
+            "estimated_runtime_reduction": 0.5013826632159147
+          }
+        },
+        "historical_baseline": {
+          "0.1": {
+            "runs": 11,
+            "selected_tests": 6332,
+            "total_tests": 9243,
+            "detected_failures": 3,
+            "total_failures": 6,
+            "estimated_selected_seconds": 20186.613986265613,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.5,
+            "test_selection_rate": 0.6850589635399762,
+            "estimated_runtime_reduction": 0.9001238696160588
+          },
+          "0.2": {
+            "runs": 11,
+            "selected_tests": 7325,
+            "total_tests": 9243,
+            "detected_failures": 4,
+            "total_failures": 6,
+            "estimated_selected_seconds": 40380.718282394555,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.6666666666666666,
+            "test_selection_rate": 0.7924916152764254,
+            "estimated_runtime_reduction": 0.8002106798637147
+          },
+          "0.5": {
+            "runs": 11,
+            "selected_tests": 8745,
+            "total_tests": 9243,
+            "detected_failures": 5,
+            "total_failures": 6,
+            "estimated_selected_seconds": 100817.88454097492,
+            "estimated_full_seconds": 202116.50079618394,
+            "failure_recall": 0.8333333333333334,
+            "test_selection_rate": 0.9461213891593638,
+            "estimated_runtime_reduction": 0.5011892441051087
+          }
+        }
+      }
+    },
+    "hbase": {
+      "training_executions": 368728,
+      "validation_executions": 89796,
+      "validation_failures": 52,
+      "duration_fallback_seconds": 7.184,
+      "results": {
+        "ml": {
+          "0.1": {
+            "runs": 90,
+            "selected_tests": 57099,
+            "total_tests": 89796,
+            "detected_failures": 23,
+            "total_failures": 52,
+            "estimated_selected_seconds": 263754.66852338536,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.4423076923076923,
+            "test_selection_rate": 0.6358746492048644,
+            "estimated_runtime_reduction": 0.9001926015591977
+          },
+          "0.2": {
+            "runs": 90,
+            "selected_tests": 68041,
+            "total_tests": 89796,
+            "detected_failures": 26,
+            "total_failures": 52,
+            "estimated_selected_seconds": 527532.4815777143,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.5,
+            "test_selection_rate": 0.7577286293376096,
+            "estimated_runtime_reduction": 0.8003764449969388
+          },
+          "0.5": {
+            "runs": 90,
+            "selected_tests": 81435,
+            "total_tests": 89796,
+            "detected_failures": 44,
+            "total_failures": 52,
+            "estimated_selected_seconds": 1318934.0465146196,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.8461538461538461,
+            "test_selection_rate": 0.9068889482827743,
+            "estimated_runtime_reduction": 0.5009021958375199
+          }
+        },
+        "historical_baseline": {
+          "0.1": {
+            "runs": 90,
+            "selected_tests": 54063,
+            "total_tests": 89796,
+            "detected_failures": 30,
+            "total_failures": 52,
+            "estimated_selected_seconds": 263831.34332936234,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.5769230769230769,
+            "test_selection_rate": 0.6020646799412,
+            "estimated_runtime_reduction": 0.9001635870475176
+          },
+          "0.2": {
+            "runs": 90,
+            "selected_tests": 64561,
+            "total_tests": 89796,
+            "detected_failures": 37,
+            "total_failures": 52,
+            "estimated_selected_seconds": 527531.822915029,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.7115384615384616,
+            "test_selection_rate": 0.7189741191144372,
+            "estimated_runtime_reduction": 0.8003766942414714
+          },
+          "0.5": {
+            "runs": 90,
+            "selected_tests": 80880,
+            "total_tests": 89796,
+            "detected_failures": 48,
+            "total_failures": 52,
+            "estimated_selected_seconds": 1319332.1555117427,
+            "estimated_full_seconds": 2642636.444229364,
+            "failure_recall": 0.9230769230769231,
+            "test_selection_rate": 0.900708272083389,
+            "estimated_runtime_reduction": 0.5007515474204847
+          }
+        }
+      }
+    }
+  }
+}

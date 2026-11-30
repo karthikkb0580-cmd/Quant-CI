@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "manifest": "results\\history\\chronological_split.json",
+  "database": "data\\processed\\history\\quantci_history.sqlite3",
+  "repositories": {
+    "activemq": {
+      "train": {
+        "manifest_executions": 109034,
+        "manifest_failures": 307,
+        "manifest_commits": 120,
+        "actual_executions": 109034,
+        "actual_failures": 307,
+        "actual_commits": 120,
+        "earliest_observed_at": "2021-04-01T15:49:40+00:00",
+        "latest_observed_at": "2023-04-12T13:24:50+00:00"
+      },
+      "validation": {
+        "manifest_executions": 811,
+        "manifest_failures": 2,
+        "manifest_commits": 1,
+        "actual_executions": 811,
+        "actual_failures": 2,
+        "actual_commits": 1,
+        "earliest_observed_at": "2023-04-18T05:19:21+00:00",
+        "latest_observed_at": "2023-04-18T05:19:21+00:00"
+      },
+      "test": {
+        "manifest_executions": 49557,
+        "manifest_failures": 48,
+        "manifest_commits": 56,
+        "actual_executions": 49557,
+        "actual_failures": 48,
+        "actual_commits": 56,
+        "earliest_observed_at": "2023-04-18T14:40:23+00:00",
+        "latest_observed_at": "2023-07-07T15:55:34+00:00"
+      }
+    },
+    "hbase": {
+      "train": {
+        "manifest_executions": 368728,
+        "manifest_failures": 301,
+        "manifest_commits": 183,
+        "actual_executions": 368728,
+        "actual_failures": 301,
+        "actual_commits": 183,
+        "earliest_observed_at": "2022-03-11T08:54:42+00:00",
+        "latest_observed_at": "2023-03-31T20:29:48+00:00"
+      },
+      "validation": {
+        "manifest_executions": 89796,
+        "manifest_failures": 52,
+        "manifest_commits": 40,
+        "actual_executions": 89796,
+        "actual_failures": 52,
+        "actual_commits": 40,
+        "earliest_observed_at": "2023-04-01T12:59:44+00:00",
+        "latest_observed_at": "2023-05-30T13:39:50+00:00"
+      },
+      "test": {
+        "manifest_executions": 88765,
+        "manifest_failures": 25,
+        "manifest_commits": 39,
+        "actual_executions": 88765,
+        "actual_failures": 25,
+        "actual_commits": 39,
+        "earliest_observed_at": "2023-05-31T01:09:48+00:00",
+        "latest_observed_at": "2023-07-28T19:19:48+00:00"
+      }
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "Very few commits: activemq/validation",
+    "Very few failed executions: activemq/validation"
+  ],
+  "passed": true,
+  "execution_performed": false
+}
