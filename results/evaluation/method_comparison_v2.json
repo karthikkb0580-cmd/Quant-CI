@@ -1,0 +1,72 @@
+[
+  {
+    "budget_fraction": 0.05,
+    "total_failures": 73,
+    "quantci_detected": 35,
+    "quantci_recall": 0.4794520547945205,
+    "shortest_first_detected": 21,
+    "shortest_first_recall": 0.2876712328767123,
+    "random_mean_recall": 0.07808219178082192,
+    "random_std_recall": 0.03004344136912508,
+    "random_min_recall": 0.0136986301369863,
+    "random_max_recall": 0.136986301369863,
+    "quantci_vs_shortest_pp": 19.17808219178082,
+    "quantci_vs_random_pp": 40.13698630136986
+  },
+  {
+    "budget_fraction": 0.1,
+    "total_failures": 73,
+    "quantci_detected": 46,
+    "quantci_recall": 0.6301369863013698,
+    "shortest_first_detected": 22,
+    "shortest_first_recall": 0.3013698630136986,
+    "random_mean_recall": 0.13561643835616438,
+    "random_std_recall": 0.03749022516001098,
+    "random_min_recall": 0.0684931506849315,
+    "random_max_recall": 0.2054794520547945,
+    "quantci_vs_shortest_pp": 32.87671232876712,
+    "quantci_vs_random_pp": 49.45205479452054
+  },
+  {
+    "budget_fraction": 0.25,
+    "total_failures": 73,
+    "quantci_detected": 58,
+    "quantci_recall": 0.7945205479452054,
+    "shortest_first_detected": 42,
+    "shortest_first_recall": 0.5753424657534246,
+    "random_mean_recall": 0.2876712328767123,
+    "random_std_recall": 0.04445903724068707,
+    "random_min_recall": 0.1917808219178082,
+    "random_max_recall": 0.3835616438356164,
+    "quantci_vs_shortest_pp": 21.91780821917808,
+    "quantci_vs_random_pp": 50.68493150684932
+  },
+  {
+    "budget_fraction": 0.5,
+    "total_failures": 73,
+    "quantci_detected": 67,
+    "quantci_recall": 0.9178082191780822,
+    "shortest_first_detected": 55,
+    "shortest_first_recall": 0.7534246575342466,
+    "random_mean_recall": 0.5319634703196346,
+    "random_std_recall": 0.07749788047338736,
+    "random_min_recall": 0.3698630136986301,
+    "random_max_recall": 0.7397260273972602,
+    "quantci_vs_shortest_pp": 16.43835616438356,
+    "quantci_vs_random_pp": 38.584474885844756
+  },
+  {
+    "budget_fraction": 1.0,
+    "total_failures": 73,
+    "quantci_detected": 73,
+    "quantci_recall": 1.0,
+    "shortest_first_detected": 73,
+    "shortest_first_recall": 1.0,
+    "random_mean_recall": 1.0,
+    "random_std_recall": 0.0,
+    "random_min_recall": 1.0,
+    "random_max_recall": 1.0,
+    "quantci_vs_shortest_pp": 0.0,
+    "quantci_vs_random_pp": 0.0
+  }
+]

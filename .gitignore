@@ -73,3 +73,4 @@ README.before_phase_1_17.md
 frontend/src/main.before_phase_2_6.jsx
 *.before_phase_2_7.py.bak
 *.before_phase_2_7.jsx.bak
+*.py.bak

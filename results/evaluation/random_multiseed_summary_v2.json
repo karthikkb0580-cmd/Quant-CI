@@ -1,0 +1,92 @@
+[
+  {
+    "repository": "activemq",
+    "budget_fraction": 0.05,
+    "seeds": 30,
+    "mean_recall": 0.09444444444444444,
+    "std_recall": 0.03979596883859557,
+    "min_recall": 0.020833333333333332,
+    "max_recall": 0.14583333333333334
+  },
+  {
+    "repository": "activemq",
+    "budget_fraction": 0.1,
+    "seeds": 30,
+    "mean_recall": 0.1597222222222222,
+    "std_recall": 0.05084168116034202,
+    "min_recall": 0.08333333333333333,
+    "max_recall": 0.2916666666666667
+  },
+  {
+    "repository": "activemq",
+    "budget_fraction": 0.25,
+    "seeds": 30,
+    "mean_recall": 0.3159722222222222,
+    "std_recall": 0.060877869288730874,
+    "min_recall": 0.20833333333333334,
+    "max_recall": 0.4583333333333333
+  },
+  {
+    "repository": "activemq",
+    "budget_fraction": 0.5,
+    "seeds": 30,
+    "mean_recall": 0.5493055555555556,
+    "std_recall": 0.09823136976634725,
+    "min_recall": 0.375,
+    "max_recall": 0.7916666666666666
+  },
+  {
+    "repository": "activemq",
+    "budget_fraction": 1.0,
+    "seeds": 30,
+    "mean_recall": 1.0,
+    "std_recall": 0.0,
+    "min_recall": 1.0,
+    "max_recall": 1.0
+  },
+  {
+    "repository": "hbase",
+    "budget_fraction": 0.05,
+    "seeds": 30,
+    "mean_recall": 0.04666666666666667,
+    "std_recall": 0.03438345855527367,
+    "min_recall": 0.0,
+    "max_recall": 0.12
+  },
+  {
+    "repository": "hbase",
+    "budget_fraction": 0.1,
+    "seeds": 30,
+    "mean_recall": 0.08933333333333333,
+    "std_recall": 0.049188977988524576,
+    "min_recall": 0.0,
+    "max_recall": 0.2
+  },
+  {
+    "repository": "hbase",
+    "budget_fraction": 0.25,
+    "seeds": 30,
+    "mean_recall": 0.23333333333333334,
+    "std_recall": 0.07665217254295899,
+    "min_recall": 0.04,
+    "max_recall": 0.36
+  },
+  {
+    "repository": "hbase",
+    "budget_fraction": 0.5,
+    "seeds": 30,
+    "mean_recall": 0.49866666666666665,
+    "std_recall": 0.11062649873435487,
+    "min_recall": 0.28,
+    "max_recall": 0.68
+  },
+  {
+    "repository": "hbase",
+    "budget_fraction": 1.0,
+    "seeds": 30,
+    "mean_recall": 1.0,
+    "std_recall": 0.0,
+    "min_recall": 1.0,
+    "max_recall": 1.0
+  }
+]

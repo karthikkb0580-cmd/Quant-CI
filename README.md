@@ -102,3 +102,77 @@ Frontend production build: successful
 ## License
 
 No license has been specified.
+
+## Verified Historical Evaluation
+
+QuantCI evaluates time-budgeted CI test selection using historical
+ActiveMQ and HBase execution records.
+
+The evaluation uses chronological train, validation, and held-out
+test partitions with disjoint commit sets.
+
+### Held-Out Failure Detection Recall
+
+| Estimated Runtime Budget | QuantCI | Shortest-First | Random (Single Seed) |
+|---|---:|---:|---:|
+| 5% | 47.95% | 28.77% | 5.48% |
+| 10% | 63.01% | 30.14% | 8.22% |
+| 25% | 79.45% | 57.53% | 26.03% |
+| 50% | 91.78% | 75.34% | 46.58% |
+| 100% | 100.00% | 100.00% | 100.00% |
+
+The held-out evaluation contains 73 observed failures:
+48 from ActiveMQ and 25 from HBase.
+
+The random baseline was additionally evaluated across 30 seeds
+for each repository and runtime budget.
+
+These results represent retrospective failure-detection recall
+under estimated runtime budgets, not measured CI speedups.
+
+### Duration Estimation
+
+QuantCI includes a historical duration estimator that supports
+test-specific median durations and a global historical median
+for previously unseen tests.
+
+Cold-start estimates are explicitly marked unavailable.
+
+A separate completion-aware adapter delays historical updates
+until a build's completion timestamp precedes prediction time.
+
+The SQLite history database stores normalized run timestamps
+but does not separately retain completion timestamps.
+
+The completion-aware adapter is experimental and is not yet
+integrated into the existing production feature-generation
+pipeline. Existing feature-generation defaults remain unchanged.
+
+The duration-estimator validation processed 20,000 historical
+records in timestamp batches. This does not independently prove
+completion-time isolation.
+
+### Evaluation Artifacts
+
+Versioned evaluation files are preserved in
+`results/evaluation/`.
+
+Important files include:
+
+- `heldout_comparison_v1.csv`
+- `heldout_comparison_v2.csv`
+- `random_multiseed_v1.csv`
+- `random_multiseed_v2.csv`
+- `method_comparison_v2.json`
+- `duration_estimator_validation_v1.json`
+
+### Verification Commands
+
+Run backend and ML tests:
+
+    python -m pytest tests backend/tests -q
+
+Build the frontend:
+
+    cd frontend
+    npm run build

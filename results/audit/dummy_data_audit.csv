@@ -1,0 +1,122 @@
+file,line,category,content
+tests\test_combined_repository_training.py,27,sample,def sample():
+tests\test_combined_repository_training.py,81,sample,def test_valid_partition(sample):
+tests\test_combined_repository_training.py,82,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,91,sample,def test_matrix_label_mismatch(sample):
+tests\test_combined_repository_training.py,92,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,102,sample,def test_context_label_mismatch(sample):
+tests\test_combined_repository_training.py,103,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,113,sample,def test_invalid_labels(sample):
+tests\test_combined_repository_training.py,114,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,127,sample,def test_label_alignment(sample):
+tests\test_combined_repository_training.py,128,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,141,sample,def test_duplicate_execution(sample):
+tests\test_combined_repository_training.py,142,sample,"matrix, labels, _, context = sample"
+tests\test_combined_repository_training.py,155,sample,def test_invalid_scores(sample):
+tests\test_combined_repository_training.py,156,sample,"_, labels, scores, _ = sample"
+tests\test_combined_repository_training.py,168,sample,def test_nonfinite_scores(sample):
+tests\test_combined_repository_training.py,169,sample,"_, labels, scores, _ = sample"
+tests\test_combined_repository_training.py,181,sample,def test_score_length(sample):
+tests\test_combined_repository_training.py,182,sample,"_, labels, scores, _ = sample"
+tests\test_combined_repository_training.py,191,sample,def test_full_ranking(sample):
+tests\test_combined_repository_training.py,192,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,205,sample,def test_top_ten(sample):
+tests\test_combined_repository_training.py,206,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,219,sample,def test_invalid_fraction(sample):
+tests\test_combined_repository_training.py,220,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,231,sample,def test_perfect_average_precision(sample):
+tests\test_combined_repository_training.py,232,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,243,sample,def test_perfect_roc_auc(sample):
+tests\test_combined_repository_training.py,244,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,255,sample,def test_macro_average_precision(sample):
+tests\test_combined_repository_training.py,256,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,267,sample,def test_repository_results(sample):
+tests\test_combined_repository_training.py,268,sample,"_, labels, scores, context = sample"
+tests\test_combined_repository_training.py,314,sample,def test_baselines(sample):
+tests\test_combined_repository_training.py,315,sample,"_, _, _, context = sample"
+tests\test_combined_repository_training.py,352,sample,def test_flatten_results(sample):
+tests\test_combined_repository_training.py,353,sample,"_, labels, scores, context = sample"
+tests\test_multi_repository_dashboard.py,16,sample,def sample():
+tests\test_multi_repository_dashboard.py,65,sample,def test_repository_filter(sample):
+tests\test_multi_repository_dashboard.py,67,sample,"sample,"
+tests\test_multi_repository_dashboard.py,79,sample,def test_budget_filter(sample):
+tests\test_multi_repository_dashboard.py,81,sample,"sample,"
+tests\test_multi_repository_dashboard.py,89,sample,def test_combined_filter(sample):
+tests\test_multi_repository_dashboard.py,91,sample,"sample,"
+tests\test_multi_repository_dashboard.py,101,sample,def test_empty_filter(sample):
+tests\test_multi_repository_dashboard.py,103,sample,"sample,"
+tests\test_multi_repository_dashboard.py,111,sample,def test_original_dataframe_unchanged(sample):
+tests\test_multi_repository_dashboard.py,112,sample,original = sample.copy()
+tests\test_multi_repository_dashboard.py,115,sample,"sample,"
+tests\test_multi_repository_dashboard.py,121,sample,"sample,"
+tests\test_multi_repository_dashboard.py,126,sample,def test_metric_chart(sample):
+tests\test_multi_repository_dashboard.py,128,sample,"sample,"
+tests\test_multi_repository_dashboard.py,136,sample,def test_chart_style(sample):
+tests\test_multi_repository_dashboard.py,138,sample,"sample,"
+tests\test_multi_repository_dashboard.py,167,sample,"path = tmp_path / ""sample.csv"""
+tests\test_multi_repository_dashboard.py,180,sample,"path = tmp_path / ""sample.json"""
+tests\test_multi_repository_history.py,30,sample,"""project"": ""sample"","
+tests\test_multi_repository_matrices.py,23,sample,"""project"": ""sample"","
+tests\test_multi_repository_optimization.py,16,sample,def sample():
+tests\test_multi_repository_optimization.py,43,sample,def test_valid_predictions(sample):
+tests\test_multi_repository_optimization.py,45,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,49,sample,def test_empty_predictions(sample):
+tests\test_multi_repository_optimization.py,52,sample,sample.iloc[:0]
+tests\test_multi_repository_optimization.py,56,sample,def test_missing_column(sample):
+tests\test_multi_repository_optimization.py,59,sample,"sample.drop(columns=[""failed""])"
+tests\test_multi_repository_optimization.py,63,sample,def test_duplicate_predictions(sample):
+tests\test_multi_repository_optimization.py,65,sample,"sample,"
+tests\test_multi_repository_optimization.py,66,sample,"sample.iloc[[0]],"
+tests\test_multi_repository_optimization.py,73,sample,def test_invalid_failure_label(sample):
+tests\test_multi_repository_optimization.py,74,sample,"sample.loc[0, ""failed""] = 2"
+tests\test_multi_repository_optimization.py,77,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,80,sample,def test_negative_duration(sample):
+tests\test_multi_repository_optimization.py,81,sample,"sample.loc[0, ""duration_seconds""] = -1"
+tests\test_multi_repository_optimization.py,84,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,87,sample,def test_invalid_score(sample):
+tests\test_multi_repository_optimization.py,88,sample,"sample.loc[0, ""failure_score""] = 1.5"
+tests\test_multi_repository_optimization.py,91,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,94,sample,def test_missing_score(sample):
+tests\test_multi_repository_optimization.py,95,sample,"sample.loc[0, ""failure_score""] = np.nan"
+tests\test_multi_repository_optimization.py,98,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,101,sample,def test_infinite_duration(sample):
+tests\test_multi_repository_optimization.py,102,sample,"sample.loc[0, ""duration_seconds""] = np.inf"
+tests\test_multi_repository_optimization.py,105,sample,validate_predictions(sample)
+tests\test_multi_repository_optimization.py,108,sample,def test_candidate_preparation(sample):
+tests\test_multi_repository_optimization.py,110,sample,"sample,"
+tests\test_multi_repository_optimization.py,138,sample,"sample,"
+tests\test_multi_repository_optimization.py,142,sample,"sample,"
+tests\test_multi_repository_optimization.py,169,sample,def test_unknown_algorithm(sample):
+tests\test_multi_repository_optimization.py,171,sample,"sample,"
+tests\test_multi_repository_split.py,29,sample,"""project"": ""sample"","
+src\demo\app.py,691,sample,"""optimizer to sample candidate solutions."","
+src\evaluation\heldout_evaluation.py,179,sample,ordered = ordered.sample(
+src\ml\baseline.py,76,numpy_random,rng = np.random.default_rng(
+src\ml\final_evaluation.py,186,numpy_random,rng = np.random.default_rng(
+src\ml\metrics.py,137,numpy_random,rng = np.random.default_rng(
+src\ml\multi_repository_training.py,392,numpy_random,rng = np.random.default_rng(seed)
+src\optimization\random_sampling.py,73,numpy_random,rng = np.random.default_rng(
+src\quantum\qaoa_experiments.py,79,numpy_random,rng = np.random.default_rng(seed)
+src\quantum\qubo.py,452,numpy_random,rng = np.random.default_rng(42)
+scripts\audit\dummy_data_audit.py,33,dummy,"""dummy"": r""\bdummy\b"","
+scripts\audit\dummy_data_audit.py,34,mock,"""mock"": r""\bmock(?:ed|ing)?\b"","
+scripts\audit\dummy_data_audit.py,35,fake,"""fake"": r""\bfake\b"","
+scripts\audit\dummy_data_audit.py,36,sample,"""sample"": r""\bsample\b"","
+scripts\audit\dummy_data_audit.py,37,synthetic,"""synthetic"": r""\bsynthetic\b"","
+scripts\audit\dummy_data_audit.py,38,placeholder,"""placeholder"": r""\bplaceholder\b"","
+scripts\audit\dummy_data_audit.py,39,hardcoded,"""hardcoded"": r""\bhardcoded\b"","
+scripts\audit\dummy_data_audit.py,45,mock_api,"""mock_api"": r""\b(?:mockData|mockResponse|fakeResponse|dummyData)\b"","
+scripts\audit\dummy_data_audit.py,45,demo_data,"""mock_api"": r""\b(?:mockData|mockResponse|fakeResponse|dummyData)\b"","
+scripts\audit\dummy_data_audit.py,46,mock_api,"""demo_data"": r""\b(?:demoData|sampleData|dummyData)\b"","
+scripts\audit\dummy_data_audit.py,46,demo_data,"""demo_data"": r""\b(?:demoData|sampleData|dummyData)\b"","
+scripts\evaluation\heldout_comparison.py,112,random_generation,random.Random(seed).shuffle(shuffled)
+scripts\evaluation\heldout_comparison.py,223,risk_fallback,"""risk"": 0.5,"
+scripts\evaluation\heldout_comparison.py,224,duration_fallback,"""duration"": 10.0,"
+.validation\Quant-CI\src\demo\app.py,687,sample,"""optimizer to sample candidate solutions."","
+.validation\Quant-CI\src\evaluation\heldout_evaluation.py,179,sample,ordered = ordered.sample(
+.validation\Quant-CI\src\ml\baseline.py,76,numpy_random,rng = np.random.default_rng(
+.validation\Quant-CI\src\ml\final_evaluation.py,186,numpy_random,rng = np.random.default_rng(
+.validation\Quant-CI\src\ml\metrics.py,137,numpy_random,rng = np.random.default_rng(
+.validation\Quant-CI\src\optimization\random_sampling.py,73,numpy_random,rng = np.random.default_rng(
+.validation\Quant-CI\src\quantum\qaoa_experiments.py,79,numpy_random,rng = np.random.default_rng(seed)
+.validation\Quant-CI\src\quantum\qubo.py,452,numpy_random,rng = np.random.default_rng(42)

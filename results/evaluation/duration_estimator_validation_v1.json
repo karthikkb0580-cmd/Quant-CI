@@ -1,0 +1,37 @@
+{
+  "evaluation": "historical_duration_estimator_validation",
+  "data_source": "data\\processed\\history\\quantci_history.sqlite3",
+  "repositories": [
+    {
+      "repository": "activemq",
+      "rows": 10000,
+      "observed_durations": 10000,
+      "available_estimates": 9604,
+      "unknown_estimates": 396,
+      "estimate_sources": {
+        "unavailable": 396,
+        "test_history_median": 8929,
+        "completed_history_median": 675
+      },
+      "initial_cold_start_unknown": true,
+      "same_timestamp_isolation": true
+    },
+    {
+      "repository": "hbase",
+      "rows": 10000,
+      "observed_durations": 10000,
+      "available_estimates": 7793,
+      "unknown_estimates": 2207,
+      "estimate_sources": {
+        "unavailable": 2207,
+        "test_history_median": 7565,
+        "completed_history_median": 228
+      },
+      "initial_cold_start_unknown": true,
+      "same_timestamp_isolation": true
+    }
+  ],
+  "total_rows": 20000,
+  "future_data_used": false,
+  "note": "Validation processes observed_at in chronological batches. This does not establish actual CI completion timestamps unless observed_at represents completion."
+}

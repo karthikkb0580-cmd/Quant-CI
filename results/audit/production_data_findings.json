@@ -1,0 +1,50 @@
+[
+  {
+    "file": "frontend\\src\\main.before_phase_2_6.jsx",
+    "line": 25,
+    "category": "fallback_duration",
+    "content": "{ test_id: \"test_notifications\", risk_score: 0.28, estimated_duration: 10 },"
+  },
+  {
+    "file": "frontend\\src\\main.before_phase_2_6.jsx",
+    "line": 60,
+    "category": "fallback_duration",
+    "content": "{ test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }"
+  },
+  {
+    "file": "frontend\\src\\main.before_phase_2_6.jsx",
+    "line": 60,
+    "category": "fallback_risk",
+    "content": "{ test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }"
+  },
+  {
+    "file": "frontend\\src\\main.jsx",
+    "line": 25,
+    "category": "fallback_duration",
+    "content": "{ test_id: \"test_notifications\", risk_score: 0.28, estimated_duration: 10 },"
+  },
+  {
+    "file": "frontend\\src\\main.jsx",
+    "line": 62,
+    "category": "fallback_duration",
+    "content": "{ test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }"
+  },
+  {
+    "file": "frontend\\src\\main.jsx",
+    "line": 62,
+    "category": "fallback_risk",
+    "content": "{ test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }"
+  },
+  {
+    "file": "src\\config.py",
+    "line": 80,
+    "category": "fallback_duration",
+    "content": "DEFAULT_TEST_DURATION = 10.0"
+  },
+  {
+    "file": "src\\features\\multi_repository_history.py",
+    "line": 35,
+    "category": "fallback_duration",
+    "content": "DEFAULT_DURATION = 10.0"
+  }
+]

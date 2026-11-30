@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.app.history.test_optimizer import (
@@ -227,11 +227,39 @@ def get_historical_tests(
                 """,
                 [repository, *commit_shas, limit],
             ).fetchall()
+
+            duration_rows = connection.execute(
+                f"""
+                SELECT duration_seconds
+                FROM ci_executions
+                WHERE project = ?
+                  AND commit_sha IN ({placeholders})
+                  AND duration_seconds > 0
+                ORDER BY duration_seconds
+                """,
+                [repository, *commit_shas],
+            ).fetchall()
     except sqlite3.Error:
         raise HTTPException(
             status_code=503,
             detail="Historical database could not be read",
         )
+
+    durations = [float(row[0]) for row in duration_rows]
+
+    if not durations:
+        raise HTTPException(
+            status_code=503,
+            detail="No positive durations available in training data",
+        )
+
+    middle = len(durations) // 2
+
+    training_median_duration = (
+        durations[middle]
+        if len(durations) % 2
+        else (durations[middle - 1] + durations[middle]) / 2
+    )
 
     tests = []
 
@@ -243,9 +271,9 @@ def get_historical_tests(
                 "historical_failures": failures,
                 "risk_score": (failures + 1) / (executions + 2),
                 "estimated_duration": (
-                    max(0.01, float(average_duration))
-                    if average_duration is not None
-                    else 10.0
+                    float(average_duration)
+                    if average_duration is not None and average_duration > 0
+                    else training_median_duration
                 ),
             }
         )
@@ -253,7 +281,7 @@ def get_historical_tests(
     return {
         "repository": repository,
         "risk_score_source": "historical_training_baseline",
-        "duration_source": "training_mean_or_10s_fallback",
+        "duration_source": "training_mean_or_training_median",
         "tests": tests,
         "returned_count": len(tests),
     }

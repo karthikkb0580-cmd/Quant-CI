@@ -16,16 +16,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const initialCandidates = [
-  { test_id: "test_authentication", risk_score: 0.92, estimated_duration: 12 },
-  { test_id: "test_database_connection", risk_score: 0.78, estimated_duration: 18 },
-  { test_id: "test_payment_flow", risk_score: 0.85, estimated_duration: 25 },
-  { test_id: "test_api_response", risk_score: 0.64, estimated_duration: 8 },
-  { test_id: "test_user_profile", risk_score: 0.42, estimated_duration: 15 },
-  { test_id: "test_notifications", risk_score: 0.28, estimated_duration: 10 },
-  { test_id: "test_file_upload", risk_score: 0.73, estimated_duration: 20 },
-  { test_id: "test_search", risk_score: 0.31, estimated_duration: 9 }
-];
+const initialCandidates = [];
 
 function App() {
   const [candidates, setCandidates] = useState(initialCandidates);
@@ -49,7 +40,7 @@ function App() {
     setCandidates(current =>
       current.map((candidate, position) =>
         position === index
-          ? { ...candidate, [field]: field === "test_id" ? value : Number(value) }
+          ? { ...candidate, [field]: field === "test_id" ? value : value === "" ? "" : Number(value) }
           : candidate
       )
     );
@@ -59,7 +50,7 @@ function App() {
   function addCandidate() {
     setCandidates(current => [
       ...current,
-      { test_id: `test_new_${current.length + 1}`, risk_score: 0.5, estimated_duration: 10 }
+      { test_id: "", risk_score: "", estimated_duration: "" }
     ]);
     setResult(null);
   }
@@ -70,9 +61,46 @@ function App() {
   }
 
   async function optimize() {
-    setLoading(true);
     setError("");
     setResult(null);
+
+    if (candidates.length === 0) {
+      setError("Load historical tests or add a manual test before optimizing.");
+      return;
+    }
+
+    const identifiers = candidates.map(item => item.test_id.trim());
+
+    if (identifiers.some(id => !id)) {
+      setError("Every test must have a valid test ID.");
+      return;
+    }
+
+    if (new Set(identifiers).size !== identifiers.length) {
+      setError("Duplicate test IDs are not allowed.");
+      return;
+    }
+
+    if (candidates.some(item =>
+      item.estimated_duration === "" ||
+      !Number.isFinite(Number(item.estimated_duration)) ||
+      Number(item.estimated_duration) <= 0
+    )) {
+      setError("Every test must have a positive estimated duration.");
+      return;
+    }
+
+    if (!historicalMode && candidates.some(item =>
+      item.risk_score === "" ||
+      !Number.isFinite(Number(item.risk_score)) ||
+      Number(item.risk_score) < 0 ||
+      Number(item.risk_score) > 1
+    )) {
+      setError("Every manual risk score must be between 0 and 1.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const endpoint = historicalMode
@@ -225,6 +253,7 @@ function App() {
               value={repository}
               onChange={event => {
                 setRepository(event.target.value);
+                setCandidates([]);
                 setResult(null);
               }}
               style={{
