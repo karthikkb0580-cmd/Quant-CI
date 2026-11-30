@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass
 
 
@@ -32,10 +33,22 @@ def optimize_tests(candidates, budget_seconds):
     selected = []
     used_seconds = 0.0
 
+    selected_durations = []
+
     for candidate in ranked:
-        if used_seconds + candidate.estimated_duration <= budget_seconds:
+        proposed_duration = math.fsum(
+            [*selected_durations, candidate.estimated_duration]
+        )
+
+        tolerance = 8 * max(
+            math.ulp(budget_seconds),
+            math.ulp(proposed_duration),
+        )
+
+        if proposed_duration <= budget_seconds + tolerance:
             selected.append(candidate)
-            used_seconds += candidate.estimated_duration
+            selected_durations.append(candidate.estimated_duration)
+            used_seconds = proposed_duration
 
     return {
         "selected_tests": [candidate.test_id for candidate in selected],

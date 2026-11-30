@@ -29,6 +29,8 @@ const initialCandidates = [
 
 function App() {
   const [candidates, setCandidates] = useState(initialCandidates);
+  const [historicalMode, setHistoricalMode] = useState(false);
+  const [repository, setRepository] = useState("activemq");
   const [budgetPercent, setBudgetPercent] = useState(50);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -73,28 +75,83 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch("/api/optimization/select", {
+      const endpoint = historicalMode
+        ? "/api/optimization/select-from-history"
+        : "/api/optimization/select";
+
+      const payload = historicalMode
+        ? {
+            repository,
+            budget_seconds: budgetSeconds,
+            candidates: candidates.map(item => ({
+              test_id: item.test_id,
+              estimated_duration: Number(item.estimated_duration)
+            }))
+          }
+        : {
+            budget_seconds: budgetSeconds,
+            candidates
+          };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          budget_seconds: budgetSeconds,
-          candidates
-        })
+        body: JSON.stringify(payload)
       });
 
-      const payload = await response.json();
+      const responseData = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          typeof payload.detail === "string"
-            ? payload.detail
-            : JSON.stringify(payload.detail || "Optimization failed")
+          typeof responseData.detail === "string"
+            ? responseData.detail
+            : JSON.stringify(responseData.detail || "Optimization failed")
         );
       }
 
-      setResult(payload);
+      setResult(responseData);
     } catch (err) {
       setError(err.message || "Unable to connect to the backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const predictionRows = result?.predictions || [];
+  const predictionMap = Object.fromEntries(
+    predictionRows.map(item => [item.test_id, item])
+  );
+
+
+  async function loadHistoricalTests() {
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const response = await fetch(
+        `/api/optimization/historical-tests?repository=${encodeURIComponent(repository)}&limit=50`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to load historical tests");
+      }
+
+      if (!data.tests?.length) {
+        throw new Error("No historical training tests found");
+      }
+
+      setCandidates(
+        data.tests.map(item => ({
+          test_id: item.test_id,
+          risk_score: item.risk_score,
+          estimated_duration: item.estimated_duration
+        }))
+      );
+    } catch (err) {
+      setError(err.message || "Unable to load historical tests");
     } finally {
       setLoading(false);
     }
@@ -106,6 +163,110 @@ function App() {
 
   return (
     <div className="app">
+      <div
+        style={{
+          position: "fixed",
+          right: 24,
+          bottom: 24,
+          zIndex: 1000,
+          background: "#111827",
+          border: "1px solid #374151",
+          borderRadius: 16,
+          padding: 18,
+          color: "#f9fafb",
+          boxShadow: "0 12px 40px rgba(0,0,0,0.35)",
+          width: 280
+        }}
+      >
+        <div style={{ fontWeight: 700, marginBottom: 12 }}>
+          Risk Prediction Mode
+        </div>
+
+        <label style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <input
+            type="checkbox"
+            checked={historicalMode}
+            onChange={event => {
+              setHistoricalMode(event.target.checked);
+              setResult(null);
+            }}
+          />
+          Use historical CI data
+        </label>
+
+        {historicalMode && (
+          <button
+            type="button"
+            onClick={loadHistoricalTests}
+            disabled={loading}
+            style={{
+              marginTop: 12,
+              width: "100%",
+              padding: "10px 12px",
+              borderRadius: 8,
+              background: "#2563eb",
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 600
+            }}
+          >
+            {loading ? "Loading..." : "Load Historical Tests"}
+          </button>
+        )}
+
+        {historicalMode && (
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: "block", marginBottom: 6 }}>
+              Historical repository
+            </label>
+
+            <select
+              value={repository}
+              onChange={event => {
+                setRepository(event.target.value);
+                setResult(null);
+              }}
+              style={{
+                width: "100%",
+                padding: 9,
+                borderRadius: 8,
+                background: "#1f2937",
+                color: "white",
+                border: "1px solid #4b5563"
+              }}
+            >
+              <option value="activemq">ActiveMQ</option>
+              <option value="hbase">HBase</option>
+            </select>
+
+            <p style={{ fontSize: 12, opacity: 0.7 }}>
+              Scores use training-partition history only.
+              Test IDs must match historical records.
+            </p>
+          </div>
+        )}
+
+        {historicalMode && result?.predictions && (
+          <div style={{ marginTop: 12, fontSize: 12 }}>
+            <strong>Prediction details</strong>
+            <div style={{ maxHeight: 160, overflowY: "auto", marginTop: 8 }}>
+              {result.predictions.map(item => (
+                <div key={item.test_id} style={{ marginBottom: 8 }}>
+                  <div style={{ overflowWrap: "anywhere" }}>
+                    {item.test_id}
+                  </div>
+                  <div>
+                    Risk: {(item.risk_score * 100).toFixed(1)}%
+                    {" ? "}
+                    History: {item.historical_executions}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon"><Zap size={22} fill="currentColor" /></div>

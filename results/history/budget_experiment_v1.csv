@@ -1,0 +1,11 @@
+repository,candidate_count,budget_fraction,budget_seconds,selected_count,selection_rate,estimated_full_duration_seconds,estimated_selected_duration_seconds,estimated_runtime_reduction,budget_utilization,selection_method,risk_score_source
+activemq,200,0.05,195.544719,122,0.61,3910.894378,191.547803,0.951022,0.97956,greedy_risk_per_estimated_second,historical_training_baseline
+activemq,200,0.1,391.089438,142,0.71,3910.894378,385.203808,0.901505,0.984951,greedy_risk_per_estimated_second,historical_training_baseline
+activemq,200,0.25,977.723595,169,0.845,3910.894378,967.138916,0.752706,0.989174,greedy_risk_per_estimated_second,historical_training_baseline
+activemq,200,0.5,1955.447189,189,0.945,3910.894378,1952.277551,0.50081,0.998379,greedy_risk_per_estimated_second,historical_training_baseline
+activemq,200,1.0,3910.894378,200,1.0,3910.894378,3910.894378,0.0,1.0,greedy_risk_per_estimated_second,historical_training_baseline
+hbase,200,0.05,20.489346,77,0.385,409.78692,20.425334,0.950156,0.996876,greedy_risk_per_estimated_second,historical_training_baseline
+hbase,200,0.1,40.978692,92,0.46,409.78692,39.72157,0.903068,0.969323,greedy_risk_per_estimated_second,historical_training_baseline
+hbase,200,0.25,102.44673,124,0.62,409.78692,102.177334,0.750657,0.99737,greedy_risk_per_estimated_second,historical_training_baseline
+hbase,200,0.5,204.89346,161,0.805,409.78692,203.581589,0.503201,0.993597,greedy_risk_per_estimated_second,historical_training_baseline
+hbase,200,1.0,409.78692,199,0.995,409.78692,398.831776,0.026734,0.973266,greedy_risk_per_estimated_second,historical_training_baseline
