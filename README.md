@@ -307,30 +307,52 @@ The deployed application does not require access to quantum hardware.
 
 ```mermaid
 sequenceDiagram
-    actor User
-    participant UI as React Frontend
-    participant API as FastAPI Backend
-    participant DB as PostgreSQL
+    autonumber
+
+    actor User as Developer
+    participant UI as React Frontend - Vercel
+    participant Proxy as Vercel API Proxy
+    participant API as FastAPI - Render
+    participant DB as Neon PostgreSQL
     participant OPT as Optimization Engine
 
     User->>UI: Open QuantCI
-    User->>UI: Provide repository or candidate tests
-    UI->>API: Submit analysis request
-    API->>API: Validate input
-    API->>API: Analyze repository or test candidates
-    API-->>UI: Return analysis results
-    User->>UI: Configure execution budget
-    UI->>API: Request test selection
 
-    opt Historical selection
-        API->>DB: Retrieve training-period failure history
-        DB-->>API: Return historical execution information
+    opt Repository Analysis
+        User->>UI: Submit repository or source files
+        UI->>Proxy: Send analysis request
+        Proxy->>API: Forward request
+        API->>API: Validate input
+        API->>API: Perform static code analysis
+        API->>API: Discover tests and dependencies
+        API-->>Proxy: Return analysis report
+        Proxy-->>UI: Forward analysis results
+        UI-->>User: Display repository insights
     end
 
-    API->>OPT: Pass risks, durations and budget
-    OPT->>OPT: Select tests within budget
+    User->>UI: Provide candidate tests and execution budget
+
+    alt Manual Risk-Based Selection
+        User->>UI: Provide risk scores and estimated durations
+        UI->>Proxy: Submit optimization request
+        Proxy->>API: Forward request
+        API->>API: Validate candidates and budget
+
+    else Historical Risk-Based Selection
+        User->>UI: Select repository and candidate tests
+        UI->>Proxy: Submit historical optimization request
+        Proxy->>API: Forward request
+        API->>DB: Retrieve training-period execution history
+        DB-->>API: Return historical test records
+        API->>API: Calculate historical failure probabilities
+    end
+
+    API->>OPT: Provide risks, durations and budget
+    OPT->>OPT: Perform greedy test selection
+    OPT->>OPT: Calculate optimization metrics
     OPT-->>API: Return selected tests and metrics
-    API-->>UI: Return optimization results
+    API-->>Proxy: Return optimization response
+    Proxy-->>UI: Forward optimization results
     UI-->>User: Display prioritized test subset
 ```
 
