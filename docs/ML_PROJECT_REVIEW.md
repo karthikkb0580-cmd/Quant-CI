@@ -35,11 +35,11 @@ This budget is time, not financial cost. Hardware prices, compute usage, test ou
 
 ## API
 
-| Endpoint | Input | Result |
-| --- | --- | --- |
-| `POST /api/v1/intelligence/github` | JSON `url` for a public repository | Upload ID and access token |
-| `POST /api/v1/uploads` | Raw ZIP body | Upload ID and access token |
-| `POST /api/v1/intelligence/source-file` | Raw Python/notebook body; `X-Filename` header | Upload ID and access token |
+| Endpoint                                               | Input                                                                  | Result                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------- |
+| `POST /api/v1/intelligence/github`                     | JSON `url` for a public repository                                     | Upload ID and access token               |
+| `POST /api/v1/uploads`                                 | Raw ZIP body                                                           | Upload ID and access token               |
+| `POST /api/v1/intelligence/source-file`                | Raw Python/notebook body; `X-Filename` header                          | Upload ID and access token               |
 | `POST /api/v1/intelligence/uploads/{upload_id}/review` | `X-Upload-Token`; JSON `budget_seconds`, `estimates` keyed by check ID | Complete source review and budgeted plan |
 
 Single source files are limited to 2 MB. Source parsing is limited to 2 MB per file and 50 MB total; projects to 10,000 inventoried files; plans to 5,000 checks. ZIP uploads also apply the existing extraction, traversal, symlink, compression-ratio, and workspace quota limits. Review budget and individual duration estimates are bounded at 604,800 seconds; estimates must be positive and finite. Invalid identifiers, values, paths, and reserved device filenames are rejected.

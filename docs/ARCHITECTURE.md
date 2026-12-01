@@ -8,24 +8,24 @@ QuantCI follows a modular, local-first research architecture.
 
 The React/FastAPI application is separate from the research pipeline. FastAPI serves the built frontend at `/` and `/app`; Vite provides the frontend development server. PostgreSQL stores the application's historical dataset.
 
-| Directory | Responsibility |
-| --- | --- |
-| `frontend/src/pages` | Route-level landing, dashboard, projects, and optimizer views, with page styles |
-| `frontend/src/components` | Brand, historical evaluation, and source review presentation |
-| `frontend/src/hooks` | Request lifecycle, optimizer state, in-memory review session, and motion |
-| `frontend/src/lib` | HTTP handling, number formatting, and candidate validation |
-| `frontend/src/data` | Published historical evidence consumed by the UI |
-| `backend/app/api` | HTTP validation, status codes, and response handling |
-| `backend/app/history` | CSV processing, history scoring, selection, and migration utilities |
+| Directory                  | Responsibility                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `frontend/src/pages`       | Route-level landing, dashboard, projects, and optimizer views, with page styles                           |
+| `frontend/src/components`  | Brand, historical evaluation, and source review presentation                                              |
+| `frontend/src/hooks`       | Request lifecycle, optimizer state, in-memory review session, and motion                                  |
+| `frontend/src/lib`         | HTTP handling, number formatting, and candidate validation                                                |
+| `frontend/src/data`        | Published historical evidence consumed by the UI                                                          |
+| `backend/app/api`          | HTTP validation, status codes, and response handling                                                      |
+| `backend/app/history`      | CSV processing, history scoring, selection, and migration utilities                                       |
 | `backend/app/intelligence` | Repository inspection, ML evidence, model validation guidance, ordered test planning, and impact analysis |
-| `backend/app/uploads` | Archive validation and temporary upload storage |
-| `backend/app/database.py` | Database connections and pooling |
-| `backend/migrations` | Versioned Alembic schema migrations |
-| `backend/tests`, `tests` | Backend and research regression suites |
-| `frontend/e2e` | Browser workflows and accessibility assertions |
-| `scripts/validation` | Independent verification of API results and published evidence |
-| `src` | Research, model training, optimization experiments, and legacy Streamlit demo |
-| `results` | Versioned research outputs; no credentials or database files |
+| `backend/app/uploads`      | Archive validation and temporary upload storage                                                           |
+| `backend/app/database.py`  | Database connections and pooling                                                                          |
+| `backend/migrations`       | Versioned Alembic schema migrations                                                                       |
+| `backend/tests`, `tests`   | Backend and research regression suites                                                                    |
+| `frontend/e2e`             | Browser workflows and accessibility assertions                                                            |
+| `scripts/validation`       | Independent verification of API results and published evidence                                            |
+| `src`                      | Research, model training, optimization experiments, and legacy Streamlit demo                             |
+| `results`                  | Versioned research outputs; no credentials or database files                                              |
 
 The historical API accepts only candidates in the selected repository's training history. The published held-out evaluation is a research protocol: it includes observed held-out test groups, with a smoothed prior and training-median duration for unseen tests. Its failure counts describe that historical experiment, not predictions for a new repository.
 

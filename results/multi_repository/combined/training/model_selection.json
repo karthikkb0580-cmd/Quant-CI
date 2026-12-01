@@ -1,12 +1,12 @@
 {
-    "selected_model": "rf_100_depth8",
-    "selection_partition": "validation",
-    "selection_metric": "macro_average_precision",
-    "validation_macro_ap": 0.09310797902466005,
-    "parameters": {
-        "n_estimators": 100,
-        "max_depth": 8,
-        "min_samples_leaf": 5,
-        "class_weight": "balanced"
-    }
+  "selected_model": "rf_100_depth8",
+  "selection_partition": "validation",
+  "selection_metric": "macro_average_precision",
+  "validation_macro_ap": 0.09310797902466005,
+  "parameters": {
+    "n_estimators": 100,
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced"
+  }
 }

@@ -143,9 +143,7 @@
         "failures": 2,
         "earliest_observed_at": "2023-04-18T05:19:21+00:00",
         "latest_observed_at": "2023-04-18T05:19:21+00:00",
-        "commit_shas": [
-          "e38ab263b515aeef4c661b25a390e3a9320aecd3"
-        ]
+        "commit_shas": ["e38ab263b515aeef4c661b25a390e3a9320aecd3"]
       },
       "test": {
         "commit_count": 56,

@@ -69,9 +69,7 @@
     }
   },
   "errors": [],
-  "warnings": [
-    "Very few failed executions: activemq/validation"
-  ],
+  "warnings": ["Very few failed executions: activemq/validation"],
   "passed": true,
   "execution_performed": false
 }

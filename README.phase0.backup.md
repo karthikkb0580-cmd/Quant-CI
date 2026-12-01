@@ -66,19 +66,19 @@ flowchart TD
 
 ## Technology Stack
 
-| Component | Technology |
-|---|---|
-| Language | Python |
-| Data Processing | NumPy, Pandas |
-| Machine Learning | Scikit-learn |
-| Numerical Computing | SciPy |
-| Classical Optimization | Google OR-Tools |
-| Quantum Computing | Qiskit |
-| Quantum Simulation | Qiskit Aer |
-| Visualization | Matplotlib, Plotly |
-| Application | Streamlit |
-| Testing | Pytest |
-| Version Control | Git |
+| Component              | Technology         |
+| ---------------------- | ------------------ |
+| Language               | Python             |
+| Data Processing        | NumPy, Pandas      |
+| Machine Learning       | Scikit-learn       |
+| Numerical Computing    | SciPy              |
+| Classical Optimization | Google OR-Tools    |
+| Quantum Computing      | Qiskit             |
+| Quantum Simulation     | Qiskit Aer         |
+| Visualization          | Matplotlib, Plotly |
+| Application            | Streamlit          |
+| Testing                | Pytest             |
+| Version Control        | Git                |
 
 ## Quick Start
 
@@ -141,24 +141,24 @@ The verified development environment is Python 3.14.10 on Windows. Other environ
 
 QuantCI uses the Long-Running Test Suites (LRTS) dataset, specifically historical CI execution records from Apache ActiveMQ.
 
-| Attribute | Value |
-|---|---:|
-| Test executions | 159,402 |
+| Attribute             |   Value |
+| --------------------- | ------: |
+| Test executions       | 159,402 |
 | Successful executions | 159,045 |
-| Failed executions | 357 |
-| Unique test classes | 1,112 |
-| Test-suite runs | 207 |
-| Unique commits | 177 |
-| Failure rate | 0.224% |
-| Engineered features | 726 |
+| Failed executions     |     357 |
+| Unique test classes   |   1,112 |
+| Test-suite runs       |     207 |
+| Unique commits        |     177 |
+| Failure rate          |  0.224% |
+| Engineered features   |     726 |
 
 ### Dataset Partitioning
 
-| Partition | Executions | Failures | Runs |
-|---|---:|---:|---:|
-| Training | 107,426 | 305 | 144 |
-| Validation | 19,738 | 37 | 26 |
-| Test | 27,786 | 15 | 32 |
+| Partition  | Executions | Failures | Runs |
+| ---------- | ---------: | -------: | ---: |
+| Training   |    107,426 |      305 |  144 |
+| Validation |     19,738 |       37 |   26 |
+| Test       |     27,786 |       15 |   32 |
 
 A temporal embargo excludes 4,452 validation executions to reduce cross-partition temporal contamination.
 
@@ -199,13 +199,13 @@ Random Forest was selected using validation average precision.
 
 ### Evaluation Results
 
-| Metric | Random Forest | Smoothed Historical Baseline |
-|---|---:|---:|
-| Validation Average Precision | 0.06940 | 0.03770 |
-| Test Average Precision | 0.02595 | 0.02867 |
-| Test ROC AUC | 0.97310 | 0.98410 |
-| Top 10% Failure Recall | 100% | 93.33% |
-| Failures Detected at Top 10% | 15/15 | 14/15 |
+| Metric                       | Random Forest | Smoothed Historical Baseline |
+| ---------------------------- | ------------: | ---------------------------: |
+| Validation Average Precision |       0.06940 |                      0.03770 |
+| Test Average Precision       |       0.02595 |                      0.02867 |
+| Test ROC AUC                 |       0.97310 |                      0.98410 |
+| Top 10% Failure Recall       |          100% |                       93.33% |
+| Failures Detected at Top 10% |         15/15 |                        14/15 |
 
 The selected Random Forest model remains competitive with simple historical baselines but does not consistently outperform them.
 
@@ -236,14 +236,14 @@ $$
 x_i \in \{0,1\}
 $$
 
-| Symbol | Description |
-|---|---|
-| $x_i$ | Binary test selection |
-| $r_i$ | Predicted failure-risk score |
-| $t_i$ | Estimated execution duration |
-| $s_{ij}$ | Pairwise test similarity |
-| $\lambda$ | Redundancy penalty |
-| $B$ | Estimated execution budget |
+| Symbol    | Description                  |
+| --------- | ---------------------------- |
+| $x_i$     | Binary test selection        |
+| $r_i$     | Predicted failure-risk score |
+| $t_i$     | Estimated execution duration |
+| $s_{ij}$  | Pairwise test similarity     |
+| $\lambda$ | Redundancy penalty           |
+| $B$       | Estimated execution budget   |
 
 Test-name similarity is used as a proxy for redundancy rather than direct code coverage.
 
@@ -268,28 +268,28 @@ All strategies operate on a shared ML-ranked shortlist of up to 200 candidates p
 
 ### Results at a 120-Second Estimated Budget
 
-| Strategy | Failure Recall | Runtime Reduction | Budget Overrun | Missed Failure Runs |
-|---|---:|---:|---:|---:|
-| Random | 46.67% | 99.23% | 62.50% | 63.64% |
-| Shortest First | 66.67% | 99.21% | 78.13% | 45.45% |
-| Historical Risk | 60.00% | 99.26% | 59.38% | 54.55% |
-| ML Risk | 66.67% | 99.19% | 65.63% | 45.45% |
-| Greedy | 66.67% | 99.22% | 68.75% | 45.45% |
-| CP-SAT | 66.67% | 99.22% | 75.00% | 45.45% |
+| Strategy        | Failure Recall | Runtime Reduction | Budget Overrun | Missed Failure Runs |
+| --------------- | -------------: | ----------------: | -------------: | ------------------: |
+| Random          |         46.67% |            99.23% |         62.50% |              63.64% |
+| Shortest First  |         66.67% |            99.21% |         78.13% |              45.45% |
+| Historical Risk |         60.00% |            99.26% |         59.38% |              54.55% |
+| ML Risk         |         66.67% |            99.19% |         65.63% |              45.45% |
+| Greedy          |         66.67% |            99.22% |         68.75% |              45.45% |
+| CP-SAT          |         66.67% |            99.22% |         75.00% |              45.45% |
 
 ### Highest Observed Failure Recall
 
 ML-risk selection at a 300-second estimated execution budget achieved the highest observed failure recall.
 
-| Metric | Result |
-|---|---:|
-| Detected failures | 12/15 |
-| Failure recall | 80.00% |
-| Cumulative runtime reduction | 98.24% |
-| Actual budget overrun rate | 56.25% |
-| Missed failure-run rate | 27.27% |
-| Candidate recall | 100% |
-| Mean selection time | 1.784 ms |
+| Metric                       |   Result |
+| ---------------------------- | -------: |
+| Detected failures            |    12/15 |
+| Failure recall               |   80.00% |
+| Cumulative runtime reduction |   98.24% |
+| Actual budget overrun rate   |   56.25% |
+| Missed failure-run rate      |   27.27% |
+| Candidate recall             |     100% |
+| Mean selection time          | 1.784 ms |
 
 This configuration was identified retrospectively and is not an independently validated deployment recommendation.
 
@@ -314,25 +314,25 @@ flowchart LR
 
 ### Experimental Configuration
 
-| Parameter | Configuration |
-|---|---|
-| Framework | Qiskit |
-| Simulator | Qiskit Aer |
-| Execution | Local CPU |
-| Optimizer | COBYLA |
-| QAOA Repetitions | 1, 2 |
-| Measurement Shots | 1,024, 4,096 |
-| Maximum Iterations | 50, 100 |
-| Random Seeds | 42, 123, 2026 |
+| Parameter          | Configuration |
+| ------------------ | ------------- |
+| Framework          | Qiskit        |
+| Simulator          | Qiskit Aer    |
+| Execution          | Local CPU     |
+| Optimizer          | COBYLA        |
+| QAOA Repetitions   | 1, 2          |
+| Measurement Shots  | 1,024, 4,096  |
+| Maximum Iterations | 50, 100       |
+| Random Seeds       | 42, 123, 2026 |
 
 ### Candidate Pruning
 
-| Metric | Original | Pruned |
-|---|---:|---:|
-| Candidate Tests | 10 | 9 |
-| Slack Variables | 5 | 5 |
-| Binary Variables | 15 | 14 |
-| State Space | 32,768 | 16,384 |
+| Metric           | Original | Pruned |
+| ---------------- | -------: | -----: |
+| Candidate Tests  |       10 |      9 |
+| Slack Variables  |        5 |      5 |
+| Binary Variables |       15 |     14 |
+| State Space      |   32,768 | 16,384 |
 
 Constraint-based pruning reduced the encoded state space by 50% while preserving the exact optimal objective value for the evaluated instance.
 
@@ -340,15 +340,15 @@ Constraint-based pruning reduced the encoded state space by 50% while preserving
 
 Seven optimization variants were evaluated across 84 benchmark records using a shared validation instance.
 
-| Algorithm | Mean Approximation Ratio | Mean Runtime |
-|---|---:|---:|
-| Greedy | 100.00% | 0.523 ms |
-| CP-SAT | 100.00% | 7.982 ms |
-| Exact Enumeration | 100.00% | 0.282 ms |
-| Random Sampling | 89.56% | 404.618 ms |
-| Random Sampling + Repair | 100.00% | 914.329 ms |
-| QAOA | 93.90% | 3,353.287 ms |
-| QAOA + Repair | 100.00% | 3,963.318 ms |
+| Algorithm                | Mean Approximation Ratio | Mean Runtime |
+| ------------------------ | -----------------------: | -----------: |
+| Greedy                   |                  100.00% |     0.523 ms |
+| CP-SAT                   |                  100.00% |     7.982 ms |
+| Exact Enumeration        |                  100.00% |     0.282 ms |
+| Random Sampling          |                   89.56% |   404.618 ms |
+| Random Sampling + Repair |                  100.00% |   914.329 ms |
+| QAOA                     |                   93.90% | 3,353.287 ms |
+| QAOA + Repair            |                  100.00% | 3,963.318 ms |
 
 ### Findings
 
@@ -364,14 +364,14 @@ The experiment validates the implementation of a quantum-classical optimization 
 
 The Streamlit application provides six research modules.
 
-| Module | Functionality |
-|---|---|
-| Overview | Project metrics and architecture |
-| Dataset Intelligence | Dataset exploration and visualization |
-| ML Intelligence | Model evaluation and comparison |
-| Test Optimizer | Interactive classical optimization |
-| Quantum Laboratory | Quantum-classical benchmark analysis |
-| Research Analytics | Held-out evaluation and trade-off analysis |
+| Module               | Functionality                              |
+| -------------------- | ------------------------------------------ |
+| Overview             | Project metrics and architecture           |
+| Dataset Intelligence | Dataset exploration and visualization      |
+| ML Intelligence      | Model evaluation and comparison            |
+| Test Optimizer       | Interactive classical optimization         |
+| Quantum Laboratory   | Quantum-classical benchmark analysis       |
+| Research Analytics   | Held-out evaluation and trade-off analysis |
 
 The dashboard uses saved research artifacts to provide interactive visualizations, configurable optimization parameters, and CSV exports.
 

@@ -4,18 +4,18 @@ Local verification on December 1, 2026. The latest source-review and redesign ch
 
 ## App tests
 
-| Check | Result |
-| --- | --- |
-| Python backend and research suite, including PostgreSQL | 724 passed, zero skips; 15.08 seconds |
-| Frontend unit suite | 20 passed across three files |
-| Browser workflows | 14 passed; 37.4 seconds |
-| Python lint | Passed |
-| Python formatting | 216 files passed across the repository |
-| Frontend lint and formatting | Passed, zero lint warnings |
-| Production frontend build | Passed |
-| Alembic schema comparison | No pending changes |
-| Python dependency consistency | No broken requirements |
-| Git whitespace check | Passed |
+| Check                                                   | Result                                 |
+| ------------------------------------------------------- | -------------------------------------- |
+| Python backend and research suite, including PostgreSQL | 724 passed, zero skips; 15.08 seconds  |
+| Frontend unit suite                                     | 20 passed across three files           |
+| Browser workflows                                       | 14 passed; 37.4 seconds                |
+| Python lint                                             | Passed                                 |
+| Python formatting                                       | 216 files passed across the repository |
+| Frontend lint and formatting                            | Passed, zero lint warnings             |
+| Production frontend build                               | Passed                                 |
+| Alembic schema comparison                               | No pending changes                     |
+| Python dependency consistency                           | No broken requirements                 |
+| Git whitespace check                                    | Passed                                 |
 
 Browser coverage includes accessibility audits, 320/768/1024/1440-pixel layouts, reduced motion, landing-page interaction, manual and historical optimization, CSV project separation, invalid GitHub URLs, direct page reloads, and JSON 404s. The landing workflow checks browser console warnings and errors. This is automated accessibility coverage, not a complete manual assistive-technology audit.
 
@@ -38,31 +38,31 @@ Historical risk scores and execution counts matched independently aggregated tra
 All training, validation, and test commit sets were disjoint. The checksum migration verifier separately compared every stored row and both import-provenance records between PostgreSQL and SQLite:
 
 | Repository | Verified execution records |
-| --- | ---: |
-| ActiveMQ | 159,402 |
-| HBase | 547,289 |
-| Total | 706,691 |
+| ---------- | -------------------------: |
+| ActiveMQ   |                    159,402 |
+| HBase      |                    547,289 |
+| Total      |                    706,691 |
 
 The published held-out failure counts were independently reproduced from 59 ActiveMQ and 82 HBase execution groups:
 
 | Estimated time budget | ActiveMQ | HBase | Combined | Failure recall |
-| --- | ---: | ---: | ---: | ---: |
-| 10% | 36/48 | 10/25 | 46/73 | 63.0% |
-| 25% | 44/48 | 14/25 | 58/73 | 79.5% |
-| 100% | 48/48 | 25/25 | 73/73 | 100.0% |
+| --------------------- | -------: | ----: | -------: | -------------: |
+| 10%                   |    36/48 | 10/25 |    46/73 |          63.0% |
+| 25%                   |    44/48 | 14/25 |    58/73 |          79.5% |
+| 100%                  |    48/48 | 25/25 |    73/73 |         100.0% |
 
 The report's duration-source metadata was incorrect: it said `10s_fallback`. Both the evaluation code and report now correctly say `training_only_mean_or_training_median_fallback`. The published failure counts were already correct and were not changed.
 
 For the current 50-test lists, the API returned these independently verified selections:
 
 | Repository | Budget | Available seconds | Selected tests | Estimated selected seconds |
-| --- | ---: | ---: | ---: | ---: |
-| ActiveMQ | 10% | 18.783729 | 28 | 18.061771 |
-| ActiveMQ | 25% | 46.959323 | 42 | 42.538896 |
-| ActiveMQ | 100% | 187.837290 | 50 | 187.837290 |
-| HBase | 10% | 8.088537 | 27 | 7.302094 |
-| HBase | 25% | 20.221342 | 34 | 19.427998 |
-| HBase | 100% | 80.885369 | 50 | 80.885369 |
+| ---------- | -----: | ----------------: | -------------: | -------------------------: |
+| ActiveMQ   |    10% |         18.783729 |             28 |                  18.061771 |
+| ActiveMQ   |    25% |         46.959323 |             42 |                  42.538896 |
+| ActiveMQ   |   100% |        187.837290 |             50 |                 187.837290 |
+| HBase      |    10% |          8.088537 |             27 |                   7.302094 |
+| HBase      |    25% |         20.221342 |             34 |                  19.427998 |
+| HBase      |   100% |         80.885369 |             50 |                  80.885369 |
 
 Numbers in this table are rounded for reading; checks use the full API values. These are current candidate-list selections, distinct from the held-out evaluation above.
 

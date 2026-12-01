@@ -2,11 +2,7 @@
   "schema_version": "1.0",
   "evaluation_mode": "training_duration_validation_outcomes",
   "test_partition_evaluated": false,
-  "budget_fractions": [
-    0.1,
-    0.2,
-    0.5
-  ],
+  "budget_fractions": [0.1, 0.2, 0.5],
   "repositories": {
     "activemq": {
       "training_executions": 100602,

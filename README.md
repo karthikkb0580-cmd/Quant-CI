@@ -114,12 +114,12 @@ test partitions with disjoint commit sets.
 ### Held-Out Failure Detection Recall
 
 | Estimated Runtime Budget | QuantCI | Shortest-First | Random (Single Seed) |
-|---|---:|---:|---:|
-| 5% | 47.95% | 28.77% | 5.48% |
-| 10% | 63.01% | 30.14% | 8.22% |
-| 25% | 79.45% | 57.53% | 26.03% |
-| 50% | 91.78% | 75.34% | 46.58% |
-| 100% | 100.00% | 100.00% | 100.00% |
+| ------------------------ | ------: | -------------: | -------------------: |
+| 5%                       |  47.95% |         28.77% |                5.48% |
+| 10%                      |  63.01% |         30.14% |                8.22% |
+| 25%                      |  79.45% |         57.53% |               26.03% |
+| 50%                      |  91.78% |         75.34% |               46.58% |
+| 100%                     | 100.00% |        100.00% |              100.00% |
 
 The held-out evaluation contains 73 observed failures:
 48 from ActiveMQ and 25 from HBase.

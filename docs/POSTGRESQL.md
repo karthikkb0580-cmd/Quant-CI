@@ -22,9 +22,9 @@ Expected successful report:
 
 ```json
 {
-  "status": "migrated",
-  "tables": {"ci_executions": 706691, "import_sources": 2},
-  "projects": {"activemq": 159402, "hbase": 547289}
+    "status": "migrated",
+    "tables": { "ci_executions": 706691, "import_sources": 2 },
+    "projects": { "activemq": 159402, "hbase": 547289 }
 }
 ```
 
