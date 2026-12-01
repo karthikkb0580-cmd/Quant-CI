@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://your-quantci-api.onrender.com/api/:path*"
+      "destination": "https://quantci-api.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
