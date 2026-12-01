@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import csv
 import json
 import math
@@ -6,7 +6,6 @@ import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
-
 
 SHA_PATTERN = re.compile(r"^[0-9a-fA-F]{7,64}$")
 
@@ -49,9 +48,7 @@ def inspect_csv(path, max_rows=None):
         missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
 
         if missing:
-            raise ValueError(
-                f"Missing required columns: {sorted(missing)}"
-            )
+            raise ValueError(f"Missing required columns: {sorted(missing)}")
 
         for line_number, row in enumerate(reader, start=2):
             if max_rows is not None and report["rows_scanned"] >= max_rows:
@@ -77,9 +74,7 @@ def inspect_csv(path, max_rows=None):
             timestamp = row.get("timestamp", "").strip()
 
             try:
-                parsed = datetime.fromisoformat(
-                    timestamp.replace("Z", "+00:00")
-                )
+                parsed = datetime.fromisoformat(timestamp)
 
                 if parsed.tzinfo is None:
                     issues.append("missing_timestamp_timezone")
@@ -111,10 +106,12 @@ def inspect_csv(path, max_rows=None):
                     report["issues"][issue] += 1
 
                 if len(report["sample_errors"]) < 20:
-                    report["sample_errors"].append({
-                        "line": line_number,
-                        "issues": issues,
-                    })
+                    report["sample_errors"].append(
+                        {
+                            "line": line_number,
+                            "issues": issues,
+                        }
+                    )
             else:
                 report["valid_rows"] += 1
 

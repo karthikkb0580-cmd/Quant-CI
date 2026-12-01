@@ -2,59 +2,35 @@ import json
 import re
 import time
 import zipfile
-from pathlib import Path
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 RAW_DIR = BASE_DIR / "data" / "raw"
 
-PROCESSED_DIR = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "multi_repository"
-)
+PROCESSED_DIR = BASE_DIR / "data" / "processed" / "multi_repository"
 
-RESULTS_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-)
+RESULTS_DIR = BASE_DIR / "results" / "multi_repository"
 
-METADATA_FILE = (
-    RAW_DIR
-    / "LRTS"
-    / "artifact"
-    / "metadata"
-    / "dataset.csv"
-)
+METADATA_FILE = RAW_DIR / "LRTS" / "artifact" / "metadata" / "dataset.csv"
 
 PROJECTS = ["karaf", "hbase"]
 
-RUN_PATTERN = re.compile(
-    r"^(PR-\d+)_build(\d+)$"
-)
+RUN_PATTERN = re.compile(r"^(PR-\d+)_build(\d+)$")
 
 
 def load_metadata(project):
     dataframe = pd.read_csv(METADATA_FILE)
 
-    dataframe = dataframe[
-        dataframe["project"].str.lower() == project
-    ].copy()
+    dataframe = dataframe[dataframe["project"].str.lower() == project].copy()
 
-    dataframe["build_id"] = (
-        dataframe["build_id"].astype(int)
-    )
+    dataframe["build_id"] = dataframe["build_id"].astype(int)
 
-    dataframe["stage_id"] = (
-        dataframe["stage_id"].astype(str)
-    )
+    dataframe["stage_id"] = dataframe["stage_id"].astype(str)
 
     dataframe["timestamp"] = pd.to_datetime(
         dataframe["build_timestamp"],
@@ -77,16 +53,11 @@ def load_metadata(project):
         ]
     )
 
-    dataframe = dataframe[
-        dataframe["build_duration"] >= 0
-    ].copy()
+    dataframe = dataframe[dataframe["build_duration"] >= 0].copy()
 
-    dataframe["completion_timestamp"] = (
-        dataframe["timestamp"]
-        + pd.to_timedelta(
-            dataframe["build_duration"],
-            unit="s",
-        )
+    dataframe["completion_timestamp"] = dataframe["timestamp"] + pd.to_timedelta(
+        dataframe["build_duration"],
+        unit="s",
     )
 
     keys = [
@@ -102,9 +73,7 @@ def load_metadata(project):
         keep=False,
     )
 
-    dataframe = dataframe[
-        ~ambiguous
-    ].copy()
+    dataframe = dataframe[~ambiguous].copy()
 
     return dataframe.set_index(keys)
 
@@ -114,42 +83,28 @@ def parse_archive_path(path):
 
     stage_name = path.parent.name
 
-    match = RUN_PATTERN.fullmatch(
-        run_name
-    )
+    match = RUN_PATTERN.fullmatch(run_name)
 
     if not match:
-        raise ValueError(
-            f"Invalid run path: {path}"
-        )
+        raise ValueError(f"Invalid run path: {path}")
 
     if not stage_name.startswith("stage_"):
-        raise ValueError(
-            f"Invalid stage path: {path}"
-        )
+        raise ValueError(f"Invalid stage path: {path}")
 
     return {
         "pr_name": match.group(1),
         "build_id": int(match.group(2)),
-        "stage_id": stage_name.removeprefix(
-            "stage_"
-        ),
+        "stage_id": stage_name.removeprefix("stage_"),
         "run_name": run_name,
     }
 
 
 def read_test_archive(path):
     with zipfile.ZipFile(path) as archive:
-        csv_files = [
-            name
-            for name in archive.namelist()
-            if name.endswith(".csv")
-        ]
+        csv_files = [name for name in archive.namelist() if name.endswith(".csv")]
 
         if len(csv_files) != 1:
-            raise ValueError(
-                f"Unexpected archive contents: {path}"
-            )
+            raise ValueError(f"Unexpected archive contents: {path}")
 
         with archive.open(csv_files[0]) as file:
             dataframe = pd.read_csv(file)
@@ -161,14 +116,10 @@ def read_test_archive(path):
         "last_outcome",
     ]
 
-    missing = set(required).difference(
-        dataframe.columns
-    )
+    missing = set(required).difference(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     dataframe = dataframe[required].copy()
 
@@ -190,17 +141,11 @@ def read_test_archive(path):
         & dataframe["outcome"].isin([0, 1])
     )
 
-    invalid_rows = int(
-        (~valid).sum()
-    )
+    invalid_rows = int((~valid).sum())
 
     dataframe = dataframe[valid].copy()
 
-    dataframe["testclass"] = (
-        dataframe["testclass"]
-        .astype(str)
-        .str.strip()
-    )
+    dataframe["testclass"] = dataframe["testclass"].astype(str).str.strip()
 
     empty_names = dataframe["testclass"].eq("")
 
@@ -215,17 +160,11 @@ def read_test_archive(path):
         keep=False,
     )
 
-    ambiguous_rows = int(
-        duplicates.sum()
-    )
+    ambiguous_rows = int(duplicates.sum())
 
-    dataframe = dataframe[
-        ~duplicates
-    ].copy()
+    dataframe = dataframe[~duplicates].copy()
 
-    dataframe["outcome"] = (
-        dataframe["outcome"].astype(int)
-    )
+    dataframe["outcome"] = dataframe["outcome"].astype(int)
 
     return dataframe, invalid_rows, ambiguous_rows
 
@@ -249,9 +188,7 @@ def find_commit_files(
     if not root.exists():
         return []
 
-    pattern = (
-        f"{trunk_sha}_{head_sha}_page*.json"
-    )
+    pattern = f"{trunk_sha}_{head_sha}_page*.json"
 
     files = list(root.glob(pattern))
 
@@ -274,9 +211,7 @@ def read_commit_features(paths):
     changed_files = {}
 
     for path in paths:
-        with path.open(
-            encoding="utf-8"
-        ) as file:
+        with path.open(encoding="utf-8") as file:
             data = json.load(file)
 
         for commit in data.get("commits", []):
@@ -303,31 +238,17 @@ def read_commit_features(paths):
 
     files = list(changed_files.values())
 
-    statuses = Counter(
-        file.get("status", "")
-        for file in files
-    )
+    statuses = Counter(file.get("status", "") for file in files)
 
-    additions = sum(
-        int(file.get("additions", 0) or 0)
-        for file in files
-    )
+    additions = sum(int(file.get("additions", 0) or 0) for file in files)
 
-    deletions = sum(
-        int(file.get("deletions", 0) or 0)
-        for file in files
-    )
+    deletions = sum(int(file.get("deletions", 0) or 0) for file in files)
 
-    changes = sum(
-        int(file.get("changes", 0) or 0)
-        for file in files
-    )
+    changes = sum(int(file.get("changes", 0) or 0) for file in files)
 
     return {
         "commit_message": " ".join(messages),
-        "changed_files_text": " ".join(
-            changed_files.keys()
-        ),
+        "changed_files_text": " ".join(changed_files.keys()),
         "num_commits": len(commits),
         "num_changed_files": len(files),
         "num_additions": additions,
@@ -352,9 +273,7 @@ def normalize_project(project):
         / project
     )
 
-    archives = sorted(
-        root.rglob("test_class.csv.zip")
-    )
+    archives = sorted(root.rglob("test_class.csv.zip"))
 
     if not archives:
         raise FileNotFoundError(root)
@@ -367,18 +286,14 @@ def normalize_project(project):
 
     commit_cache = {}
 
-    counters["total_archives"] = len(
-        archives
-    )
+    counters["total_archives"] = len(archives)
 
     for index, archive in enumerate(
         archives,
         start=1,
     ):
         try:
-            identity = parse_archive_path(
-                archive
-            )
+            identity = parse_archive_path(archive)
 
             key = (
                 identity["pr_name"],
@@ -389,24 +304,20 @@ def normalize_project(project):
             if key not in metadata.index:
                 counters["missing_metadata"] += 1
 
-                excluded.append({
-                    "archive": str(
-                        archive.relative_to(BASE_DIR)
-                    ),
-                    "reason": "missing_metadata",
-                })
+                excluded.append(
+                    {
+                        "archive": str(archive.relative_to(BASE_DIR)),
+                        "reason": "missing_metadata",
+                    }
+                )
 
                 continue
 
             row = metadata.loc[key]
 
-            trunk_sha = str(
-                row["trunk_sha"]
-            )
+            trunk_sha = str(row["trunk_sha"])
 
-            head_sha = str(
-                row["build_head_sha"]
-            )
+            head_sha = str(row["build_head_sha"])
 
             cache_key = (
                 identity["run_name"],
@@ -425,35 +336,27 @@ def normalize_project(project):
                 if not commit_files:
                     commit_cache[cache_key] = None
                 else:
-                    commit_cache[cache_key] = (
-                        read_commit_features(
-                            commit_files
-                        )
-                    )
+                    commit_cache[cache_key] = read_commit_features(commit_files)
 
             features = commit_cache[cache_key]
 
             if features is None:
                 counters["missing_commit_data"] += 1
 
-                excluded.append({
-                    "archive": str(
-                        archive.relative_to(BASE_DIR)
-                    ),
-                    "reason": "missing_commit_data",
-                })
+                excluded.append(
+                    {
+                        "archive": str(archive.relative_to(BASE_DIR)),
+                        "reason": "missing_commit_data",
+                    }
+                )
 
                 continue
 
-            tests, invalid, ambiguous = (
-                read_test_archive(archive)
-            )
+            tests, invalid, ambiguous = read_test_archive(archive)
 
             counters["invalid_test_rows"] += invalid
 
-            counters[
-                "ambiguous_test_rows"
-            ] += ambiguous
+            counters["ambiguous_test_rows"] += ambiguous
 
             if tests.empty:
                 counters["empty_archives"] += 1
@@ -474,13 +377,9 @@ def normalize_project(project):
 
             stage_id = identity["stage_id"]
 
-            build_key = (
-                f"{project}:{pr_name}:{build_id}"
-            )
+            build_key = f"{project}:{pr_name}:{build_id}"
 
-            run_id = (
-                f"{build_key}:{stage_id}"
-            )
+            run_id = f"{build_key}:{stage_id}"
 
             tests["project"] = project
 
@@ -496,9 +395,7 @@ def normalize_project(project):
 
             tests["timestamp"] = row["timestamp"]
 
-            tests["completion_timestamp"] = (
-                row["completion_timestamp"]
-            )
+            tests["completion_timestamp"] = row["completion_timestamp"]
 
             tests["commit_sha"] = head_sha
 
@@ -520,39 +417,28 @@ def normalize_project(project):
         ) as error:
             counters["invalid_archives"] += 1
 
-            excluded.append({
-                "archive": str(
-                    archive.relative_to(BASE_DIR)
-                ),
-                "reason": str(error),
-            })
-
-        if index % 100 == 0:
-            print(
-                f"{project}: "
-                f"{index}/{len(archives)} archives"
+            excluded.append(
+                {
+                    "archive": str(archive.relative_to(BASE_DIR)),
+                    "reason": str(error),
+                }
             )
 
+        if index % 100 == 0:
+            print(f"{project}: {index}/{len(archives)} archives")
+
     if not frames:
-        raise ValueError(
-            f"No usable records for {project}"
-        )
+        raise ValueError(f"No usable records for {project}")
 
     dataframe = pd.concat(
         frames,
         ignore_index=True,
     )
 
-    duplicate_count = int(
-        dataframe.duplicated(
-            ["run_id", "test_id"]
-        ).sum()
-    )
+    duplicate_count = int(dataframe.duplicated(["run_id", "test_id"]).sum())
 
     if duplicate_count:
-        raise ValueError(
-            f"Duplicate executions: {duplicate_count}"
-        )
+        raise ValueError(f"Duplicate executions: {duplicate_count}")
 
     dataframe = dataframe.sort_values(
         [
@@ -563,10 +449,7 @@ def normalize_project(project):
         ]
     ).reset_index(drop=True)
 
-    output_file = (
-        PROCESSED_DIR
-        / f"{project}_normalized.csv"
-    )
+    output_file = PROCESSED_DIR / f"{project}_normalized.csv"
 
     dataframe.to_csv(
         output_file,
@@ -577,14 +460,11 @@ def normalize_project(project):
         excluded,
         columns=["archive", "reason"],
     ).to_csv(
-        RESULTS_DIR
-        / f"{project}_excluded_archives.csv",
+        RESULTS_DIR / f"{project}_excluded_archives.csv",
         index=False,
     )
 
-    failures = int(
-        dataframe["failed"].sum()
-    )
+    failures = int(dataframe["failed"].sum())
 
     report = {
         "project": project,
@@ -594,44 +474,20 @@ def normalize_project(project):
         "passed": len(dataframe) - failures,
         "failed": failures,
         "failure_rate": failures / len(dataframe),
-        "unique_tests": int(
-            dataframe["test_id"].nunique()
-        ),
-        "unique_runs": int(
-            dataframe["run_id"].nunique()
-        ),
-        "unique_builds": int(
-            dataframe["build_key"].nunique()
-        ),
-        "unique_commits": int(
-            dataframe["commit_sha"].nunique()
-        ),
-        "failure_runs": int(
-            dataframe.groupby("run_id")[
-                "failed"
-            ].max().sum()
-        ),
-        "earliest_timestamp": str(
-            dataframe["timestamp"].min()
-        ),
-        "latest_timestamp": str(
-            dataframe["timestamp"].max()
-        ),
-        "mean_duration_seconds": float(
-            dataframe["duration_seconds"].mean()
-        ),
+        "unique_tests": int(dataframe["test_id"].nunique()),
+        "unique_runs": int(dataframe["run_id"].nunique()),
+        "unique_builds": int(dataframe["build_key"].nunique()),
+        "unique_commits": int(dataframe["commit_sha"].nunique()),
+        "failure_runs": int(dataframe.groupby("run_id")["failed"].max().sum()),
+        "earliest_timestamp": str(dataframe["timestamp"].min()),
+        "latest_timestamp": str(dataframe["timestamp"].max()),
+        "mean_duration_seconds": float(dataframe["duration_seconds"].mean()),
         "duplicate_executions": duplicate_count,
-        "output_file": str(
-            output_file.relative_to(BASE_DIR)
-        ),
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "output_file": str(output_file.relative_to(BASE_DIR)),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    print(
-        json.dumps(report, indent=4)
-    )
+    print(json.dumps(report, indent=4))
 
     del dataframe
     del frames
@@ -659,9 +515,7 @@ def main():
     for project in PROJECTS:
         print(f"\nProcessing {project}")
 
-        reports.append(
-            normalize_project(project)
-        )
+        reports.append(normalize_project(project))
 
     summary = pd.DataFrame(reports)
 
@@ -673,21 +527,12 @@ def main():
     report = {
         "dataset": "LRTS",
         "projects": PROJECTS,
-        "total_normalized_rows": sum(
-            item["normalized_rows"]
-            for item in reports
-        ),
-        "total_failures": sum(
-            item["failed"]
-            for item in reports
-        ),
+        "total_normalized_rows": sum(item["normalized_rows"] for item in reports),
+        "total_failures": sum(item["failed"] for item in reports),
         "repositories": reports,
     }
 
-    report_path = (
-        RESULTS_DIR
-        / "normalization_report.json"
-    )
+    report_path = RESULTS_DIR / "normalization_report.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),

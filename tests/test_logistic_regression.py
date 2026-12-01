@@ -1,13 +1,12 @@
+import joblib
 import numpy as np
 import pytest
-import joblib
-
 from scipy.sparse import csr_matrix
 
 from src.ml.logistic_regression import (
     create_model,
-    predict_scores,
     find_best_threshold,
+    predict_scores,
 )
 
 
@@ -25,9 +24,7 @@ def sample_data():
         dtype=np.float32,
     )
 
-    y = np.array(
-        [0, 0, 0, 1, 1, 1]
-    )
+    y = np.array([0, 0, 0, 1, 1, 1])
 
     return X, y
 
@@ -105,13 +102,9 @@ def test_probability_range(sample_data):
 
 
 def test_threshold_selection():
-    labels = np.array(
-        [0, 0, 1, 1]
-    )
+    labels = np.array([0, 0, 1, 1])
 
-    scores = np.array(
-        [0.1, 0.2, 0.8, 0.9]
-    )
+    scores = np.array([0.1, 0.2, 0.8, 0.9])
 
     threshold = find_best_threshold(
         labels,
@@ -141,9 +134,7 @@ def test_model_serialization(
         path,
     )
 
-    loaded = joblib.load(
-        path
-    )
+    loaded = joblib.load(path)
 
     first = predict_scores(
         model,

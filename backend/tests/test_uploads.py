@@ -1,7 +1,6 @@
 import io
 import stat
 import zipfile
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -42,10 +41,12 @@ def client(tmp_path):
 
 
 def test_valid_upload(client):
-    payload = make_zip({
-        "src/main.py": b"print('hello')",
-        "tests/test_main.py": b"def test_ok(): assert True",
-    })
+    payload = make_zip(
+        {
+            "src/main.py": b"print('hello')",
+            "tests/test_main.py": b"def test_ok(): assert True",
+        }
+    )
 
     response = client.post(
         "/api/v1/uploads",
@@ -177,9 +178,7 @@ def test_unsafe_paths_rejected(tmp_path, filename):
 def test_zip_bomb_rejected(tmp_path):
     archive_path = tmp_path / "bomb.zip"
 
-    archive_path.write_bytes(
-        make_zip({"large.txt": b"A" * 2_000_000})
-    )
+    archive_path.write_bytes(make_zip({"large.txt": b"A" * 2_000_000}))
 
     with pytest.raises(ArchiveSecurityError):
         validate_archive(archive_path)
@@ -189,10 +188,12 @@ def test_duplicate_case_insensitive_path_rejected(tmp_path):
     archive_path = tmp_path / "duplicate.zip"
 
     archive_path.write_bytes(
-        make_zip({
-            "src/Main.py": b"a",
-            "src/main.py": b"b",
-        })
+        make_zip(
+            {
+                "src/Main.py": b"a",
+                "src/main.py": b"b",
+            }
+        )
     )
 
     with pytest.raises(ArchiveSecurityError):
@@ -237,7 +238,6 @@ def test_invalid_token_rejected(client):
     )
 
     assert response.status_code == 404
-
 
 
 def test_windows_backslash_path_rejected():

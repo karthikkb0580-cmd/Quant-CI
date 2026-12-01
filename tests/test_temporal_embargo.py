@@ -1,12 +1,11 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from scipy.sparse import csr_matrix
 
 from src.data.temporal_embargo import (
-    find_excluded_runs,
     create_eligibility_mask,
+    find_excluded_runs,
     validate_alignment,
 )
 
@@ -81,10 +80,7 @@ def test_strict_cutoff(dataframe):
 
 
 def test_complete_run_exclusion(dataframe):
-    dataframe.loc[
-        1,
-        "completion_timestamp"
-    ] = pd.Timestamp(
+    dataframe.loc[1, "completion_timestamp"] = pd.Timestamp(
         "2023-01-04",
         tz="UTC",
     )
@@ -128,20 +124,13 @@ def test_failure_preservation(dataframe):
         cutoff,
     )
 
-    assert dataframe.loc[
-        mask,
-        "failed"
-    ].sum() == 2
+    assert dataframe.loc[mask, "failed"].sum() == 2
 
 
 def test_valid_alignment(dataframe):
-    matrix = csr_matrix(
-        np.ones((5, 3))
-    )
+    matrix = csr_matrix(np.ones((5, 3)))
 
-    labels = dataframe[
-        "failed"
-    ].to_numpy()
+    labels = dataframe["failed"].to_numpy()
 
     validate_alignment(
         dataframe,
@@ -152,13 +141,9 @@ def test_valid_alignment(dataframe):
 
 
 def test_invalid_row_count(dataframe):
-    matrix = csr_matrix(
-        np.ones((4, 3))
-    )
+    matrix = csr_matrix(np.ones((4, 3)))
 
-    labels = dataframe[
-        "failed"
-    ].to_numpy()
+    labels = dataframe["failed"].to_numpy()
 
     with pytest.raises(ValueError):
         validate_alignment(
@@ -170,17 +155,11 @@ def test_invalid_row_count(dataframe):
 
 
 def test_invalid_row_order(dataframe):
-    matrix = csr_matrix(
-        np.ones((5, 3))
-    )
+    matrix = csr_matrix(np.ones((5, 3)))
 
-    labels = dataframe[
-        "failed"
-    ].to_numpy()
+    labels = dataframe["failed"].to_numpy()
 
-    context = dataframe.iloc[
-        ::-1
-    ].reset_index(drop=True)
+    context = dataframe.iloc[::-1].reset_index(drop=True)
 
     with pytest.raises(ValueError):
         validate_alignment(
@@ -192,9 +171,7 @@ def test_invalid_row_order(dataframe):
 
 
 def test_invalid_labels(dataframe):
-    matrix = csr_matrix(
-        np.ones((5, 3))
-    )
+    matrix = csr_matrix(np.ones((5, 3)))
 
     labels = np.zeros(5)
 

@@ -1,39 +1,37 @@
 import json
 import time
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
 from src.config import (
-    DEFAULT_BUDGET_SECONDS,
-    MAX_CLASSICAL_CANDIDATES,
     BENCHMARK_BUDGETS_SECONDS,
-    OPTIMIZATION_TOLERANCE,
+    DEFAULT_BUDGET_SECONDS,
+    GREEDY_BUDGET_PLOT,
+    GREEDY_OBJECTIVE_PLOT,
     GREEDY_REPORT_FILE,
+    GREEDY_RUNTIME_PLOT,
     GREEDY_SELECTION_FILE,
     GREEDY_SUMMARY_FILE,
     GREEDY_TRACE_FILE,
-    GREEDY_BUDGET_PLOT,
-    GREEDY_OBJECTIVE_PLOT,
-    GREEDY_RUNTIME_PLOT,
+    MAX_CLASSICAL_CANDIDATES,
+    OPTIMIZATION_TOLERANCE,
 )
-
 from src.optimization.candidates import (
+    get_run_ids,
     load_predictions,
     prepare_candidates,
-    get_run_ids,
 )
-
 from src.optimization.objective import (
     create_problem,
     evaluate_selection,
-    objective_value,
     is_feasible,
+    objective_value,
 )
 
 
@@ -56,15 +54,8 @@ def solve_greedy(problem):
     while True:
         feasible = (
             (selection == 0)
-            & (
-                problem.durations
-                <= remaining_budget
-                + OPTIMIZATION_TOLERANCE
-            )
-            & (
-                marginal_gains
-                > OPTIMIZATION_TOLERANCE
-            )
+            & (problem.durations <= remaining_budget + OPTIMIZATION_TOLERANCE)
+            & (marginal_gains > OPTIMIZATION_TOLERANCE)
         )
 
         indices = np.flatnonzero(feasible)
@@ -72,33 +63,19 @@ def solve_greedy(problem):
         if len(indices) == 0:
             break
 
-        priorities = (
-            marginal_gains[indices]
-            / problem.durations[indices]
-        )
+        priorities = marginal_gains[indices] / problem.durations[indices]
 
-        best_index = indices[
-            np.argmax(priorities)
-        ]
+        best_index = indices[np.argmax(priorities)]
 
-        gain = float(
-            marginal_gains[best_index]
-        )
+        gain = float(marginal_gains[best_index])
 
-        priority = float(
-            gain / problem.durations[best_index]
-        )
+        priority = float(gain / problem.durations[best_index])
 
         selection[best_index] = 1
 
-        remaining_budget -= (
-            problem.durations[best_index]
-        )
+        remaining_budget -= problem.durations[best_index]
 
-        marginal_gains -= (
-            problem.redundancy_penalty
-            * problem.similarity[:, best_index]
-        )
+        marginal_gains -= problem.redundancy_penalty * problem.similarity[:, best_index]
 
         iteration += 1
 
@@ -107,17 +84,11 @@ def solve_greedy(problem):
                 "iteration": iteration,
                 "candidate_index": int(best_index),
                 "test_id": problem.test_ids[best_index],
-                "failure_score": float(
-                    problem.risks[best_index]
-                ),
-                "estimated_duration_seconds": float(
-                    problem.durations[best_index]
-                ),
+                "failure_score": float(problem.risks[best_index]),
+                "estimated_duration_seconds": float(problem.durations[best_index]),
                 "marginal_gain": gain,
                 "priority": priority,
-                "remaining_budget_seconds": float(
-                    remaining_budget
-                ),
+                "remaining_budget_seconds": float(remaining_budget),
                 "objective_value": objective_value(
                     problem,
                     selection,
@@ -131,18 +102,14 @@ def solve_greedy(problem):
     )
 
     feasible_singletons = np.flatnonzero(
-        problem.durations
-        <= problem.budget
-        + OPTIMIZATION_TOLERANCE
+        problem.durations <= problem.budget + OPTIMIZATION_TOLERANCE
     )
 
     solution_type = "greedy"
 
     if len(feasible_singletons):
         best_singleton = feasible_singletons[
-            np.argmax(
-                problem.risks[feasible_singletons]
-            )
+            np.argmax(problem.risks[feasible_singletons])
         ]
 
         singleton_selection = np.zeros(
@@ -157,11 +124,7 @@ def solve_greedy(problem):
             singleton_selection,
         )
 
-        if (
-            singleton_objective
-            > greedy_objective
-            + OPTIMIZATION_TOLERANCE
-        ):
+        if singleton_objective > greedy_objective + OPTIMIZATION_TOLERANCE:
             selection = singleton_selection
 
             solution_type = "best_singleton"
@@ -171,22 +134,17 @@ def solve_greedy(problem):
                     "iteration": 1,
                     "candidate_index": int(best_singleton),
                     "test_id": problem.test_ids[best_singleton],
-                    "failure_score": float(
-                        problem.risks[best_singleton]
-                    ),
+                    "failure_score": float(problem.risks[best_singleton]),
                     "estimated_duration_seconds": float(
                         problem.durations[best_singleton]
                     ),
-                    "marginal_gain": float(
-                        problem.risks[best_singleton]
-                    ),
+                    "marginal_gain": float(problem.risks[best_singleton]),
                     "priority": float(
                         problem.risks[best_singleton]
                         / problem.durations[best_singleton]
                     ),
                     "remaining_budget_seconds": float(
-                        problem.budget
-                        - problem.durations[best_singleton]
+                        problem.budget - problem.durations[best_singleton]
                     ),
                     "objective_value": singleton_objective,
                 }
@@ -196,9 +154,7 @@ def solve_greedy(problem):
         problem,
         selection,
     ):
-        raise RuntimeError(
-            "Greedy generated an infeasible solution."
-        )
+        raise RuntimeError("Greedy generated an infeasible solution.")
 
     elapsed = time.perf_counter() - start
 
@@ -216,8 +172,7 @@ def solve_greedy(problem):
     result["iterations"] = len(trace)
 
     result["budget_utilization"] = (
-        result["estimated_duration_seconds"]
-        / problem.budget
+        result["estimated_duration_seconds"] / problem.budget
         if problem.budget > 0
         else 0.0
     )
@@ -230,24 +185,15 @@ def export_selection(
     selection,
     trace,
 ):
-    selected = candidates.loc[
-        selection.astype(bool)
-    ].copy()
+    selected = candidates.loc[selection.astype(bool)].copy()
 
     selected["selected"] = 1
 
-    order = {
-        item["test_id"]: item["iteration"]
-        for item in trace
-    }
+    order = {item["test_id"]: item["iteration"] for item in trace}
 
-    selected["selection_order"] = (
-        selected["test_id"].map(order)
-    )
+    selected["selection_order"] = selected["test_id"].map(order)
 
-    return selected.sort_values(
-        "selection_order"
-    ).reset_index(drop=True)
+    return selected.sort_values("selection_order").reset_index(drop=True)
 
 
 def evaluate_run(
@@ -260,20 +206,14 @@ def evaluate_run(
         budget=budget,
     )
 
-    selection, result, trace = solve_greedy(
-        problem
-    )
+    selection, result, trace = solve_greedy(problem)
 
     result["run_id"] = run_id
 
-    result["full_candidate_runtime"] = float(
-        problem.durations.sum()
-    )
+    result["full_candidate_runtime"] = float(problem.durations.sum())
 
     result["estimated_runtime_reduction"] = (
-        1
-        - result["estimated_duration_seconds"]
-        / problem.durations.sum()
+        1 - result["estimated_duration_seconds"] / problem.durations.sum()
     )
 
     selected = export_selection(
@@ -297,20 +237,22 @@ def generate_plots(
     summary,
     example_trace,
 ):
-    grouped = summary.groupby(
-        "budget_seconds"
-    ).agg(
-        mean_objective=("objective_value", "mean"),
-        mean_selected=("selected_count", "mean"),
-        mean_duration=(
-            "estimated_duration_seconds",
-            "mean",
-        ),
-        mean_solver_seconds=(
-            "solver_seconds",
-            "mean",
-        ),
-    ).reset_index()
+    grouped = (
+        summary.groupby("budget_seconds")
+        .agg(
+            mean_objective=("objective_value", "mean"),
+            mean_selected=("selected_count", "mean"),
+            mean_duration=(
+                "estimated_duration_seconds",
+                "mean",
+            ),
+            mean_solver_seconds=(
+                "solver_seconds",
+                "mean",
+            ),
+        )
+        .reset_index()
+    )
 
     plt.figure(figsize=(10, 6))
 
@@ -401,13 +343,9 @@ def main():
         exist_ok=True,
     )
 
-    dataframe = load_predictions(
-        "validation"
-    )
+    dataframe = load_predictions("validation")
 
-    run_ids = get_run_ids(
-        dataframe
-    )
+    run_ids = get_run_ids(dataframe)
 
     results = []
 
@@ -427,10 +365,7 @@ def main():
             max_candidates=MAX_CLASSICAL_CANDIDATES,
         )
 
-        print(
-            f"\nRun {run_number}/{len(run_ids)}: "
-            f"{run_id}"
-        )
+        print(f"\nRun {run_number}/{len(run_ids)}: {run_id}")
 
         for budget in BENCHMARK_BUDGETS_SECONDS:
             result, selected, trace = evaluate_run(
@@ -445,10 +380,7 @@ def main():
 
             traces.append(trace)
 
-            if (
-                run_number == 1
-                and budget == DEFAULT_BUDGET_SECONDS
-            ):
+            if run_number == 1 and budget == DEFAULT_BUDGET_SECONDS:
                 example_trace = trace.copy()
 
             print(
@@ -463,9 +395,7 @@ def main():
 
     summary = pd.DataFrame(results)
 
-    summary = summary.drop(
-        columns=["selected_tests"]
-    )
+    summary = summary.drop(columns=["selected_tests"])
 
     summary.to_csv(
         GREEDY_SUMMARY_FILE,
@@ -490,39 +420,21 @@ def main():
 
     budget_summary = []
 
-    for budget, group in summary.groupby(
-        "budget_seconds"
-    ):
+    for budget, group in summary.groupby("budget_seconds"):
         budget_summary.append(
             {
                 "budget_seconds": float(budget),
                 "runs": len(group),
-                "feasible_runs": int(
-                    group["feasible"].sum()
-                ),
-                "mean_selected_tests": float(
-                    group["selected_count"].mean()
-                ),
-                "mean_objective": float(
-                    group["objective_value"].mean()
-                ),
+                "feasible_runs": int(group["feasible"].sum()),
+                "mean_selected_tests": float(group["selected_count"].mean()),
+                "mean_objective": float(group["objective_value"].mean()),
                 "mean_estimated_duration": float(
-                    group[
-                        "estimated_duration_seconds"
-                    ].mean()
+                    group["estimated_duration_seconds"].mean()
                 ),
-                "mean_budget_utilization": float(
-                    group[
-                        "budget_utilization"
-                    ].mean()
-                ),
-                "mean_solver_seconds": float(
-                    group["solver_seconds"].mean()
-                ),
+                "mean_budget_utilization": float(group["budget_utilization"].mean()),
+                "mean_solver_seconds": float(group["solver_seconds"].mean()),
                 "mean_candidate_runtime_reduction": float(
-                    group[
-                        "estimated_runtime_reduction"
-                    ].mean()
+                    group["estimated_runtime_reduction"].mean()
                 ),
             }
         )
@@ -533,12 +445,8 @@ def main():
         "total_runs": len(run_ids),
         "budgets_seconds": BENCHMARK_BUDGETS_SECONDS,
         "total_optimization_problems": len(summary),
-        "feasible_solutions": int(
-            summary["feasible"].sum()
-        ),
-        "infeasible_solutions": int(
-            (~summary["feasible"]).sum()
-        ),
+        "feasible_solutions": int(summary["feasible"].sum()),
+        "infeasible_solutions": int((~summary["feasible"]).sum()),
         "maximum_candidates": MAX_CLASSICAL_CANDIDATES,
         "budget_summary": budget_summary,
         "actual_failure_evaluation": "deferred",
@@ -556,30 +464,15 @@ def main():
 
     print("\nBudget Summary:")
 
-    print(
-        pd.DataFrame(
-            budget_summary
-        ).to_string(index=False)
-    )
+    print(pd.DataFrame(budget_summary).to_string(index=False))
 
-    print(
-        f"\nTotal problems: "
-        f"{len(summary)}"
-    )
+    print(f"\nTotal problems: {len(summary)}")
 
-    print(
-        f"Feasible solutions: "
-        f"{report['feasible_solutions']}"
-    )
+    print(f"Feasible solutions: {report['feasible_solutions']}")
 
-    print(
-        f"Infeasible solutions: "
-        f"{report['infeasible_solutions']}"
-    )
+    print(f"Infeasible solutions: {report['infeasible_solutions']}")
 
-    print(
-        f"\nReport: {GREEDY_REPORT_FILE}"
-    )
+    print(f"\nReport: {GREEDY_REPORT_FILE}")
 
     print("=" * 60)
     print("GREEDY OPTIMIZATION COMPLETE")

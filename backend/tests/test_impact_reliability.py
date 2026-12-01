@@ -1,5 +1,5 @@
-from backend.app.intelligence.test_impact import analyze_test_impact
 from backend.app.intelligence.dependency_graph import build_dependency_graph
+from backend.app.intelligence.test_impact import analyze_test_impact
 
 
 def test_src_layout_import_resolution(tmp_path):
@@ -13,8 +13,7 @@ def test_src_layout_import_resolution(tmp_path):
     tests.mkdir()
 
     (tests / "test_core.py").write_text(
-        "from click.core import VALUE\n"
-        "def test_value(): assert VALUE == 1\n",
+        "from click.core import VALUE\ndef test_value(): assert VALUE == 1\n",
         encoding="utf-8",
     )
 

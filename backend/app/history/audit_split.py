@@ -1,8 +1,7 @@
-﻿import argparse
+import argparse
 import json
 import sqlite3
 from pathlib import Path
-
 
 PARTITIONS = ("train", "validation", "test")
 
@@ -136,9 +135,7 @@ def audit_historical_split(database, manifest):
                 )
 
             if row[4] < 5:
-                report["warnings"].append(
-                    f"Very few commits: {repository}/{partition}"
-                )
+                report["warnings"].append(f"Very few commits: {repository}/{partition}")
 
             if row[3] < 10:
                 report["warnings"].append(

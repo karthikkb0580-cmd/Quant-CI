@@ -7,46 +7,28 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-
 from scipy import sparse
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
+    accuracy_score,
     average_precision_score,
-    roc_auc_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    precision_recall_curve,
     precision_score,
     recall_score,
-    f1_score,
-    accuracy_score,
-    brier_score_loss,
-    precision_recall_curve,
-    confusion_matrix,
+    roc_auc_score,
 )
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-MATRIX_DIR = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "multi_repository"
-    / "matrices"
-)
+MATRIX_DIR = BASE_DIR / "data" / "processed" / "multi_repository" / "matrices"
 
-MODEL_DIR = (
-    BASE_DIR
-    / "models"
-    / "multi_repository"
-)
+MODEL_DIR = BASE_DIR / "models" / "multi_repository"
 
-RESULTS_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "training"
-)
+RESULTS_DIR = BASE_DIR / "results" / "multi_repository" / "training"
 
 PROJECTS = ["karaf", "hbase"]
 
@@ -82,11 +64,7 @@ FOREST_CONFIGS = [
 
 
 def safe_divide(numerator, denominator):
-    return (
-        numerator / denominator
-        if denominator
-        else 0.0
-    )
+    return numerator / denominator if denominator else 0.0
 
 
 def validate_partition(matrix, labels, context):
@@ -114,9 +92,7 @@ def validate_partition(matrix, labels, context):
     ):
         raise ValueError("Context labels do not match")
 
-    if context.duplicated(
-        ["run_id", "test_id"]
-    ).any():
+    if context.duplicated(["run_id", "test_id"]).any():
         raise ValueError("Duplicate executions")
 
     return True
@@ -125,18 +101,14 @@ def validate_partition(matrix, labels, context):
 def load_partition(project, partition):
     directory = MATRIX_DIR / project
 
-    matrix = sparse.load_npz(
-        directory / f"X_{partition}.npz"
-    ).tocsr()
+    matrix = sparse.load_npz(directory / f"X_{partition}.npz").tocsr()
 
     labels = np.load(
         directory / f"y_{partition}.npy",
         allow_pickle=False,
     )
 
-    context = pd.read_csv(
-        directory / f"{partition}_context.csv"
-    )
+    context = pd.read_csv(directory / f"{partition}_context.csv")
 
     validate_partition(
         matrix,
@@ -182,9 +154,7 @@ def ranking_metrics(context, scores, fraction):
         scores,
     )
 
-    dataframe = context[
-        ["run_id", "test_id", "failed"]
-    ].copy()
+    dataframe = context[["run_id", "test_id", "failed"]].copy()
 
     dataframe["score"] = scores
 
@@ -211,9 +181,7 @@ def ranking_metrics(context, scores, fraction):
 
         selected += len(subset)
 
-        detected += int(
-            subset["failed"].sum()
-        )
+        detected += int(subset["failed"].sum())
 
         if group["failed"].sum() > 0:
             failure_runs += 1
@@ -254,11 +222,9 @@ def choose_threshold(labels, scores):
     if labels.sum() == 0:
         return 0.5
 
-    precision, recall, thresholds = (
-        precision_recall_curve(
-            labels,
-            scores,
-        )
+    precision, recall, thresholds = precision_recall_curve(
+        labels,
+        scores,
     )
 
     if len(thresholds) == 0:
@@ -273,9 +239,7 @@ def choose_threshold(labels, scores):
         where=denominator > 0,
     )
 
-    index = int(
-        np.argmax(f1[:-1])
-    )
+    index = int(np.argmax(f1[:-1]))
 
     return float(thresholds[index])
 
@@ -291,9 +255,7 @@ def evaluate_scores(
         scores,
     )
 
-    predictions = (
-        scores >= threshold
-    ).astype(np.int8)
+    predictions = (scores >= threshold).astype(np.int8)
 
     tn, fp, fn, tp = confusion_matrix(
         labels,
@@ -301,9 +263,7 @@ def evaluate_scores(
         labels=[0, 1],
     ).ravel()
 
-    has_both_classes = (
-        len(np.unique(labels)) == 2
-    )
+    has_both_classes = len(np.unique(labels)) == 2
 
     metrics = {
         "average_precision": (
@@ -359,12 +319,8 @@ def evaluate_scores(
                 scores,
             )
         ),
-        "mean_score": float(
-            scores.mean()
-        ),
-        "observed_failure_rate": float(
-            labels.mean()
-        ),
+        "mean_score": float(scores.mean()),
+        "observed_failure_rate": float(labels.mean()),
         "threshold": float(threshold),
         "true_negatives": int(tn),
         "false_positives": int(fp),
@@ -392,19 +348,17 @@ def baseline_scores(
     rng = np.random.default_rng(seed)
 
     return {
-        "random_ranking": rng.random(
-            len(context)
-        ),
+        "random_ranking": rng.random(len(context)),
         "global_failure_probability": np.full(
             len(context),
             training_prevalence,
         ),
-        "historical_failure_rate": context[
-            "historical_failure_rate"
-        ].to_numpy(dtype=np.float64),
-        "smoothed_historical_probability": context[
-            "smoothed_failure_rate"
-        ].to_numpy(dtype=np.float64),
+        "historical_failure_rate": context["historical_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
+        "smoothed_historical_probability": context["smoothed_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
     }
 
 
@@ -424,9 +378,7 @@ def create_model(name, parameters):
             **parameters,
         )
 
-    raise ValueError(
-        f"Unknown model: {name}"
-    )
+    raise ValueError(f"Unknown model: {name}")
 
 
 def tune_model(
@@ -450,8 +402,7 @@ def tune_model(
         start=1,
     ):
         print(
-            f"{name}: configuration "
-            f"{index}/{len(configurations)}",
+            f"{name}: configuration {index}/{len(configurations)}",
             flush=True,
         )
 
@@ -467,13 +418,9 @@ def tune_model(
             y_train,
         )
 
-        training_seconds = (
-            time.perf_counter() - started
-        )
+        training_seconds = time.perf_counter() - started
 
-        scores = model.predict_proba(
-            X_validation
-        )[:, 1]
+        scores = model.predict_proba(X_validation)[:, 1]
 
         ap = float(
             average_precision_score(
@@ -516,9 +463,7 @@ def tune_model(
         gc.collect()
 
     if best_model is None:
-        raise RuntimeError(
-            "Model selection failed"
-        )
+        raise RuntimeError("Model selection failed")
 
     return (
         best_model,
@@ -536,26 +481,18 @@ def verify_partition_isolation(contexts):
 
     train_builds = set(train["build_key"])
 
-    validation_builds = set(
-        validation["build_key"]
-    )
+    validation_builds = set(validation["build_key"])
 
     test_builds = set(test["build_key"])
 
     if train_builds & validation_builds:
-        raise ValueError(
-            "Train-validation overlap"
-        )
+        raise ValueError("Train-validation overlap")
 
     if train_builds & test_builds:
-        raise ValueError(
-            "Train-test overlap"
-        )
+        raise ValueError("Train-test overlap")
 
     if validation_builds & test_builds:
-        raise ValueError(
-            "Validation-test overlap"
-        )
+        raise ValueError("Validation-test overlap")
 
     train_time = pd.to_datetime(
         train["timestamp"],
@@ -573,14 +510,10 @@ def verify_partition_isolation(contexts):
     )
 
     if train_time.max() >= validation_time.min():
-        raise ValueError(
-            "Invalid training chronology"
-        )
+        raise ValueError("Invalid training chronology")
 
     if validation_time.max() >= test_time.min():
-        raise ValueError(
-            "Invalid validation chronology"
-        )
+        raise ValueError("Invalid validation chronology")
 
     return True
 
@@ -602,32 +535,33 @@ def train_project(project):
         exist_ok=True,
     )
 
-    X_train, y_train, train_context = (
-        load_partition(project, "train")
+    X_train, y_train, train_context = load_partition(project, "train")
+
+    X_validation, y_validation, validation_context = load_partition(
+        project, "validation"
     )
 
-    X_validation, y_validation, validation_context = (
-        load_partition(project, "validation")
+    X_test, y_test, test_context = load_partition(project, "test")
+
+    verify_partition_isolation(
+        {
+            "train": train_context,
+            "validation": validation_context,
+            "test": test_context,
+        }
     )
 
-    X_test, y_test, test_context = (
-        load_partition(project, "test")
-    )
-
-    verify_partition_isolation({
-        "train": train_context,
-        "validation": validation_context,
-        "test": test_context,
-    })
-
-    if len({
-        X_train.shape[1],
-        X_validation.shape[1],
-        X_test.shape[1],
-    }) != 1:
-        raise ValueError(
-            "Feature dimension mismatch"
+    if (
+        len(
+            {
+                X_train.shape[1],
+                X_validation.shape[1],
+                X_test.shape[1],
+            }
         )
+        != 1
+    ):
+        raise ValueError("Feature dimension mismatch")
 
     for labels in [
         y_train,
@@ -635,13 +569,9 @@ def train_project(project):
         y_test,
     ]:
         if len(np.unique(labels)) != 2:
-            raise ValueError(
-                "Partition requires both classes"
-            )
+            raise ValueError("Partition requires both classes")
 
-    training_prevalence = float(
-        y_train.mean()
-    )
+    training_prevalence = float(y_train.mean())
 
     validation_scores = baseline_scores(
         validation_context,
@@ -675,11 +605,7 @@ def train_project(project):
 
         tuning_records.extend(records)
 
-        validation_scores[name] = (
-            model.predict_proba(
-                X_validation
-            )[:, 1]
-        )
+        validation_scores[name] = model.predict_proba(X_validation)[:, 1]
 
         joblib.dump(
             model,
@@ -707,20 +633,12 @@ def train_project(project):
 
     selected_strategy = max(
         validation_results,
-        key=lambda name: (
-            validation_results[name][
-                "average_precision"
-            ]
-        ),
+        key=lambda name: validation_results[name]["average_precision"],
     )
 
     selected_ml_model = max(
         trained_models,
-        key=lambda name: (
-            validation_results[name][
-                "average_precision"
-            ]
-        ),
+        key=lambda name: validation_results[name]["average_precision"],
     )
 
     test_scores = baseline_scores(
@@ -730,9 +648,7 @@ def train_project(project):
     )
 
     for name, model in trained_models.items():
-        test_scores[name] = (
-            model.predict_proba(X_test)[:, 1]
-        )
+        test_scores[name] = model.predict_proba(X_test)[:, 1]
 
     test_results = {}
 
@@ -748,53 +664,36 @@ def train_project(project):
 
         test_results[name] = metrics
 
-        summary.append({
-            "project": project,
-            "model": name,
-            "validation_average_precision": (
-                validation_results[name][
-                    "average_precision"
-                ]
-            ),
-            "test_average_precision": (
-                metrics["average_precision"]
-            ),
-            "test_roc_auc": metrics["roc_auc"],
-            "test_precision": metrics["precision"],
-            "test_recall": metrics["recall"],
-            "test_f1": metrics["f1"],
-            "test_brier_score": (
-                metrics["brier_score"]
-            ),
-            "recall_at_10": (
-                metrics["top_10"]["recall"]
-            ),
-            "recall_at_20": (
-                metrics["top_20"]["recall"]
-            ),
-            "recall_at_50": (
-                metrics["top_50"]["recall"]
-            ),
-            "selected_strategy": (
-                name == selected_strategy
-            ),
-            "selected_ml_model": (
-                name == selected_ml_model
-            ),
-        })
+        summary.append(
+            {
+                "project": project,
+                "model": name,
+                "validation_average_precision": (
+                    validation_results[name]["average_precision"]
+                ),
+                "test_average_precision": (metrics["average_precision"]),
+                "test_roc_auc": metrics["roc_auc"],
+                "test_precision": metrics["precision"],
+                "test_recall": metrics["recall"],
+                "test_f1": metrics["f1"],
+                "test_brier_score": (metrics["brier_score"]),
+                "recall_at_10": (metrics["top_10"]["recall"]),
+                "recall_at_20": (metrics["top_20"]["recall"]),
+                "recall_at_50": (metrics["top_50"]["recall"]),
+                "selected_strategy": (name == selected_strategy),
+                "selected_ml_model": (name == selected_ml_model),
+            }
+        )
 
     predictions = test_context.copy()
 
     for name, scores in test_scores.items():
         predictions[f"score_{name}"] = scores
 
-    predictions["failure_score"] = (
-        test_scores[selected_strategy]
-    )
+    predictions["failure_score"] = test_scores[selected_strategy]
 
     predictions["predicted_failure"] = (
-        predictions["failure_score"]
-        >= thresholds[selected_strategy]
+        predictions["failure_score"] >= thresholds[selected_strategy]
     ).astype(np.int8)
 
     predictions.to_csv(
@@ -802,22 +701,15 @@ def train_project(project):
         index=False,
     )
 
-    validation_predictions = (
-        validation_context.copy()
-    )
+    validation_predictions = validation_context.copy()
 
     for name, scores in validation_scores.items():
-        validation_predictions[
-            f"score_{name}"
-        ] = scores
+        validation_predictions[f"score_{name}"] = scores
 
-    validation_predictions["failure_score"] = (
-        validation_scores[selected_strategy]
-    )
+    validation_predictions["failure_score"] = validation_scores[selected_strategy]
 
     validation_predictions["predicted_failure"] = (
-        validation_predictions["failure_score"]
-        >= thresholds[selected_strategy]
+        validation_predictions["failure_score"] >= thresholds[selected_strategy]
     ).astype(np.int8)
 
     validation_predictions.to_csv(
@@ -862,29 +754,19 @@ def train_project(project):
         "validation_results": validation_results,
         "test_results": test_results,
         "summary": summary,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        result_directory / "training_report.json"
-    ).write_text(
+    (result_directory / "training_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
 
-    print(
-        f"\nSelected strategy: {selected_strategy}"
-    )
+    print(f"\nSelected strategy: {selected_strategy}")
 
-    print(
-        f"Selected ML model: {selected_ml_model}"
-    )
+    print(f"Selected ML model: {selected_ml_model}")
 
-    print(
-        pd.DataFrame(summary).to_string(index=False)
-    )
+    print(pd.DataFrame(summary).to_string(index=False))
 
     return report
 
@@ -906,17 +788,13 @@ def main():
     for project in PROJECTS:
         print(f"\nProcessing {project}")
 
-        reports.append(
-            train_project(project)
-        )
+        reports.append(train_project(project))
 
         gc.collect()
 
-    summary = pd.DataFrame([
-        record
-        for report in reports
-        for record in report["summary"]
-    ])
+    summary = pd.DataFrame(
+        [record for report in reports for record in report["summary"]]
+    )
 
     summary.to_csv(
         RESULTS_DIR / "combined_model_summary.csv",
@@ -930,9 +808,7 @@ def main():
         "repositories": reports,
     }
 
-    (
-        RESULTS_DIR / "combined_training_report.json"
-    ).write_text(
+    (RESULTS_DIR / "combined_training_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
@@ -954,9 +830,7 @@ def main():
         ].to_string(index=False)
     )
 
-    print(
-        "\nMULTI-REPOSITORY MODEL TRAINING COMPLETED"
-    )
+    print("\nMULTI-REPOSITORY MODEL TRAINING COMPLETED")
 
 
 if __name__ == "__main__":

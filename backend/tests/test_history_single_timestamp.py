@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 
 from backend.app.history.chronological_split import create_chronological_split
 

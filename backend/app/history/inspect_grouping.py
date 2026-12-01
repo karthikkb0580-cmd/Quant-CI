@@ -1,9 +1,8 @@
-﻿import argparse
+import argparse
 import csv
 import json
 import sqlite3
 import tempfile
-from collections import Counter
 from pathlib import Path
 
 
@@ -11,9 +10,7 @@ def inspect_grouping(source):
     source = Path(source)
 
     with tempfile.TemporaryDirectory(prefix="quantci_grouping_") as directory:
-        connection = sqlite3.connect(
-            str(Path(directory) / "grouping.sqlite3")
-        )
+        connection = sqlite3.connect(str(Path(directory) / "grouping.sqlite3"))
 
         connection.execute("""
             CREATE TABLE observations (
@@ -38,14 +35,16 @@ def inspect_grouping(source):
             batch = []
 
             for row in reader:
-                batch.append((
-                    row["project"],
-                    row["run_id"],
-                    row["test_id"],
-                    row["commit_sha"],
-                    row["timestamp"],
-                    row["changed_files_text"],
-                ))
+                batch.append(
+                    (
+                        row["project"],
+                        row["run_id"],
+                        row["test_id"],
+                        row["commit_sha"],
+                        row["timestamp"],
+                        row["changed_files_text"],
+                    )
+                )
 
                 rows += 1
 

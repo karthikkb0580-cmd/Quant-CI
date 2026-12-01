@@ -1,18 +1,15 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from scipy.sparse import csr_matrix
-
 from sklearn.ensemble import RandomForestClassifier
 
 from src.ml.final_evaluation import (
-    select_final_model,
-    predict_model,
     create_summary,
+    predict_model,
     save_predictions,
+    select_final_model,
 )
-
 from src.ml.metrics import evaluate_predictions
 
 
@@ -23,9 +20,7 @@ def test_model_selection():
         "random_forest": 0.06,
     }
 
-    assert select_final_model(
-        scores
-    ) == "random_forest"
+    assert select_final_model(scores) == "random_forest"
 
 
 def test_baseline_can_win():
@@ -35,9 +30,7 @@ def test_baseline_can_win():
         "random_forest": 0.06,
     }
 
-    assert select_final_model(
-        scores
-    ) == "baseline"
+    assert select_final_model(scores) == "baseline"
 
 
 def test_empty_candidates():
@@ -47,9 +40,7 @@ def test_empty_candidates():
 
 def test_invalid_candidate_scores():
     with pytest.raises(ValueError):
-        select_final_model(
-            {"model": np.nan}
-        )
+        select_final_model({"model": np.nan})
 
 
 @pytest.fixture
@@ -66,9 +57,7 @@ def sample_model():
         dtype=np.float32,
     )
 
-    y = np.array(
-        [0, 0, 0, 1, 1, 1]
-    )
+    y = np.array([0, 0, 0, 1, 1, 1])
 
     model = RandomForestClassifier(
         n_estimators=10,
@@ -112,9 +101,7 @@ def test_prediction_range(sample_model):
 def test_feature_mismatch(sample_model):
     artifact, _ = sample_model
 
-    invalid_matrix = csr_matrix(
-        [[1, 2, 3]]
-    )
+    invalid_matrix = csr_matrix([[1, 2, 3]])
 
     with pytest.raises(ValueError):
         predict_model(
@@ -132,9 +119,7 @@ def test_summary_generation():
         }
     )
 
-    scores = np.array(
-        [0.1, 0.9, 0.2, 0.8]
-    )
+    scores = np.array([0.1, 0.9, 0.2, 0.8])
 
     results = {
         "random_forest": evaluate_predictions(
@@ -150,9 +135,7 @@ def test_summary_generation():
 
     assert len(summary) == 1
 
-    assert summary.iloc[0][
-        "average_precision"
-    ] == 1.0
+    assert summary.iloc[0]["average_precision"] == 1.0
 
 
 def test_prediction_export(tmp_path):
@@ -164,11 +147,7 @@ def test_prediction_export(tmp_path):
         }
     )
 
-    scores = {
-        "random_forest": np.array(
-            [0.2, 0.9]
-        )
-    }
+    scores = {"random_forest": np.array([0.2, 0.9])}
 
     path = tmp_path / "predictions.csv"
 
@@ -182,10 +161,6 @@ def test_prediction_export(tmp_path):
 
     assert path.exists()
 
-    assert dataframe[
-        "predicted_failure"
-    ].tolist() == [0, 1]
+    assert dataframe["predicted_failure"].tolist() == [0, 1]
 
-    assert dataframe[
-        "failure_score"
-    ].tolist() == [0.2, 0.9]
+    assert dataframe["failure_score"].tolist() == [0.2, 0.9]

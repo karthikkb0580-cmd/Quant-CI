@@ -5,7 +5,9 @@ from collections import defaultdict
 from pathlib import Path
 
 
-def find_valid_boundaries(commits, train_ratio, validation_ratio, min_partition_commits=1):
+def find_valid_boundaries(
+    commits, train_ratio, validation_ratio, min_partition_commits=1
+):
     count = len(commits)
 
     if count < 3:
@@ -14,15 +16,9 @@ def find_valid_boundaries(commits, train_ratio, validation_ratio, min_partition_
     valid = []
 
     for index in range(1, count):
-        left_max = max(
-            item["latest_observed_at"]
-            for item in commits[:index]
-        )
+        left_max = max(item["latest_observed_at"] for item in commits[:index])
 
-        right_min = min(
-            item["earliest_observed_at"]
-            for item in commits[index:]
-        )
+        right_min = min(item["earliest_observed_at"] for item in commits[index:])
 
         if left_max < right_min:
             valid.append(index)
@@ -43,15 +39,12 @@ def find_valid_boundaries(commits, train_ratio, validation_ratio, min_partition_
     ]
 
     if not candidates:
-        raise ValueError(
-            "No strictly chronological three-way split exists"
-        )
+        raise ValueError("No strictly chronological three-way split exists")
 
     return min(
         candidates,
         key=lambda pair: (
-            abs(pair[0] - target_train)
-            + abs(pair[1] - target_validation),
+            abs(pair[0] - target_train) + abs(pair[1] - target_validation),
             abs(pair[0] - target_train),
             pair,
         ),
@@ -71,9 +64,7 @@ def create_chronological_split(
         raise ValueError("Invalid validation ratio")
 
     if train_ratio + validation_ratio >= 1:
-        raise ValueError(
-            "Training and validation ratios must sum to less than 1"
-        )
+        raise ValueError("Training and validation ratios must sum to less than 1")
 
     database = Path(database)
     output = Path(output)
@@ -99,14 +90,16 @@ def create_chronological_split(
     repositories = defaultdict(list)
 
     for row in rows:
-        repositories[row[0]].append({
-            "commit_sha": row[1],
-            "earliest_observed_at": row[2],
-            "latest_observed_at": row[3],
-            "test_executions": row[4],
-            "execution_groups": row[5],
-            "failures": row[6],
-        })
+        repositories[row[0]].append(
+            {
+                "commit_sha": row[1],
+                "earliest_observed_at": row[2],
+                "latest_observed_at": row[3],
+                "test_executions": row[4],
+                "execution_groups": row[5],
+                "failures": row[6],
+            }
+        )
 
     result = {
         "schema_version": "1.1",
@@ -139,30 +132,16 @@ def create_chronological_split(
         for name, selected in partitions.items():
             repository_result[name] = {
                 "commit_count": len(selected),
-                "test_executions": sum(
-                    item["test_executions"]
-                    for item in selected
-                ),
-                "execution_groups": sum(
-                    item["execution_groups"]
-                    for item in selected
-                ),
-                "failures": sum(
-                    item["failures"]
-                    for item in selected
-                ),
+                "test_executions": sum(item["test_executions"] for item in selected),
+                "execution_groups": sum(item["execution_groups"] for item in selected),
+                "failures": sum(item["failures"] for item in selected),
                 "earliest_observed_at": min(
-                    item["earliest_observed_at"]
-                    for item in selected
+                    item["earliest_observed_at"] for item in selected
                 ),
                 "latest_observed_at": max(
-                    item["latest_observed_at"]
-                    for item in selected
+                    item["latest_observed_at"] for item in selected
                 ),
-                "commit_shas": [
-                    item["commit_sha"]
-                    for item in selected
-                ],
+                "commit_shas": [item["commit_sha"] for item in selected],
             }
 
         train = repository_result["train"]
@@ -170,14 +149,10 @@ def create_chronological_split(
         test = repository_result["test"]
 
         if not (
-            train["latest_observed_at"]
-            < validation["earliest_observed_at"]
-            and validation["latest_observed_at"]
-            < test["earliest_observed_at"]
+            train["latest_observed_at"] < validation["earliest_observed_at"]
+            and validation["latest_observed_at"] < test["earliest_observed_at"]
         ):
-            raise ValueError(
-                f"Temporal overlap detected in {repository}"
-            )
+            raise ValueError(f"Temporal overlap detected in {repository}")
 
         result["repositories"][repository] = repository_result
 
@@ -214,9 +189,12 @@ def main():
         for name, item in partitions.items():
             print(
                 name,
-                "commits=", item["commit_count"],
-                "executions=", item["test_executions"],
-                "failures=", item["failures"],
+                "commits=",
+                item["commit_count"],
+                "executions=",
+                item["test_executions"],
+                "failures=",
+                item["failures"],
             )
 
 

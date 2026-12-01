@@ -10,8 +10,7 @@ def test_direct_dependency(tmp_path):
     )
 
     (tmp_path / "test_service.py").write_text(
-        "from service import work\n"
-        "def test_work(): assert work()\n",
+        "from service import work\ndef test_work(): assert work()\n",
         encoding="utf-8",
     )
 
@@ -33,8 +32,7 @@ def test_transitive_dependency(tmp_path):
     )
 
     (tmp_path / "test_service.py").write_text(
-        "from service import VALUE\n"
-        "def test_value(): assert VALUE == 1\n",
+        "from service import VALUE\ndef test_value(): assert VALUE == 1\n",
         encoding="utf-8",
     )
 
@@ -66,10 +64,7 @@ def test_unrelated_test_not_selected(tmp_path):
 
     result = analyze_test_impact(tmp_path, ["alpha.py"])
 
-    selected = {
-        item["path"]
-        for item in result["selected_tests"]
-    }
+    selected = {item["path"] for item in result["selected_tests"]}
 
     assert "test_alpha.py" in selected
     assert "test_beta.py" not in selected

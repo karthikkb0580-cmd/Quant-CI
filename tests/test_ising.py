@@ -2,18 +2,17 @@ import itertools
 
 import numpy as np
 import pytest
-
 from qiskit.quantum_info import Statevector
 
 from src.quantum.ising import (
-    qubo_to_ising,
     binary_to_spin,
-    spin_to_binary,
+    bitstring_to_state,
+    create_pauli_label,
     ising_energy,
     operator_energy,
-    create_pauli_label,
+    qubo_to_ising,
+    spin_to_binary,
     state_to_bitstring,
-    bitstring_to_state,
     verify_all_states,
 )
 
@@ -30,51 +29,45 @@ def matrix():
 
 
 def test_binary_to_spin():
-    result = binary_to_spin(
-        [0, 1, 0, 1]
-    )
+    result = binary_to_spin([0, 1, 0, 1])
 
-    assert result.tolist() == [
-        1, -1, 1, -1
-    ]
+    assert result.tolist() == [1, -1, 1, -1]
 
 
 def test_spin_to_binary():
-    result = spin_to_binary(
-        [1, -1, 1, -1]
-    )
+    result = spin_to_binary([1, -1, 1, -1])
 
-    assert result.tolist() == [
-        0, 1, 0, 1
-    ]
+    assert result.tolist() == [0, 1, 0, 1]
 
 
 def test_invalid_binary():
     with pytest.raises(ValueError):
-        binary_to_spin(
-            [0, 2, 1]
-        )
+        binary_to_spin([0, 2, 1])
 
 
 def test_invalid_spin():
     with pytest.raises(ValueError):
-        spin_to_binary(
-            [1, 0, -1]
-        )
+        spin_to_binary([1, 0, -1])
 
 
 def test_pauli_label():
-    assert create_pauli_label(
-        3,
-        [0],
-    ) == "IIZ"
+    assert (
+        create_pauli_label(
+            3,
+            [0],
+        )
+        == "IIZ"
+    )
 
 
 def test_quadratic_pauli_label():
-    assert create_pauli_label(
-        3,
-        [0, 2],
-    ) == "ZIZ"
+    assert (
+        create_pauli_label(
+            3,
+            [0, 2],
+        )
+        == "ZIZ"
+    )
 
 
 def test_single_variable_conversion():
@@ -83,13 +76,9 @@ def test_single_variable_conversion():
         3.0,
     )
 
-    assert ising.linear[0] == pytest.approx(
-        1.0
-    )
+    assert ising.linear[0] == pytest.approx(1.0)
 
-    assert ising.offset == pytest.approx(
-        2.0
-    )
+    assert ising.offset == pytest.approx(2.0)
 
 
 def test_quadratic_conversion():
@@ -100,22 +89,16 @@ def test_quadratic_conversion():
         ]
     )
 
-    ising = qubo_to_ising(
-        matrix
-    )
+    ising = qubo_to_ising(matrix)
 
     assert ising.linear.tolist() == [
         -1.0,
         -1.0,
     ]
 
-    assert ising.quadratic[0, 1] == (
-        pytest.approx(1.0)
-    )
+    assert ising.quadratic[0, 1] == (pytest.approx(1.0))
 
-    assert ising.offset == pytest.approx(
-        1.0
-    )
+    assert ising.offset == pytest.approx(1.0)
 
 
 def test_energy_equivalence(matrix):
@@ -132,17 +115,12 @@ def test_energy_equivalence(matrix):
     ):
         state = np.array(bits)
 
-        expected = (
-            state @ matrix @ state
-            + offset
-        )
+        expected = state @ matrix @ state + offset
 
         assert ising_energy(
             ising,
             state,
-        ) == pytest.approx(
-            expected
-        )
+        ) == pytest.approx(expected)
 
 
 def test_operator_energy(matrix):
@@ -176,21 +154,13 @@ def test_qiskit_statevector_energy(matrix):
         [0, 1],
         repeat=3,
     ):
-        bitstring = state_to_bitstring(
-            bits
-        )
+        bitstring = state_to_bitstring(bits)
 
-        statevector = Statevector.from_label(
-            bitstring
-        )
+        statevector = Statevector.from_label(bitstring)
 
-        energy = float(
-            np.real(
-                statevector.expectation_value(
-                    ising.operator
-                )
-            )
-        ) + ising.offset
+        energy = (
+            float(np.real(statevector.expectation_value(ising.operator))) + ising.offset
+        )
 
         assert energy == pytest.approx(
             ising_energy(
@@ -201,36 +171,26 @@ def test_qiskit_statevector_energy(matrix):
 
 
 def test_bitstring_conversion():
-    state = np.array(
-        [1, 0, 0, 1, 1]
-    )
+    state = np.array([1, 0, 0, 1, 1])
 
-    bitstring = state_to_bitstring(
-        state
-    )
+    bitstring = state_to_bitstring(state)
 
     assert bitstring == "11001"
 
     assert np.array_equal(
-        bitstring_to_state(
-            bitstring
-        ),
+        bitstring_to_state(bitstring),
         state,
     )
 
 
 def test_invalid_bitstring():
     with pytest.raises(ValueError):
-        bitstring_to_state(
-            "10201"
-        )
+        bitstring_to_state("10201")
 
 
 def test_invalid_matrix():
     with pytest.raises(ValueError):
-        qubo_to_ising(
-            np.ones((2, 3))
-        )
+        qubo_to_ising(np.ones((2, 3)))
 
 
 def test_lower_triangular_matrix():
@@ -246,14 +206,15 @@ def test_lower_triangular_matrix():
 
 
 def test_zero_matrix():
-    ising = qubo_to_ising(
-        np.zeros((3, 3))
-    )
+    ising = qubo_to_ising(np.zeros((3, 3)))
 
-    assert ising_energy(
-        ising,
-        [1, 0, 1],
-    ) == 0.0
+    assert (
+        ising_energy(
+            ising,
+            [1, 0, 1],
+        )
+        == 0.0
+    )
 
 
 def test_exhaustive_verification(matrix):
@@ -268,17 +229,11 @@ def test_exhaustive_verification(matrix):
         ising,
     )
 
-    assert result[
-        "states_verified"
-    ] == 8
+    assert result["states_verified"] == 8
 
-    assert result[
-        "verification_passed"
-    ]
+    assert result["verification_passed"]
 
-    assert result[
-        "maximum_energy_error"
-    ] < 1e-7
+    assert result["maximum_energy_error"] < 1e-7
 
 
 def test_minimum_energy_equivalence(matrix):
@@ -293,10 +248,6 @@ def test_minimum_energy_equivalence(matrix):
         ising,
     )
 
-    assert result[
-        "minimum_qubo_energy"
-    ] == pytest.approx(
-        result[
-            "minimum_ising_energy"
-        ]
+    assert result["minimum_qubo_energy"] == pytest.approx(
+        result["minimum_ising_energy"]
     )

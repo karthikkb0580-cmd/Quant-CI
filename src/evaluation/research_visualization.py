@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 import matplotlib
@@ -9,22 +9,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-INPUT_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "optimization"
-)
+INPUT_DIR = BASE_DIR / "results" / "multi_repository" / "optimization"
 
-OUTPUT_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "research"
-)
+OUTPUT_DIR = BASE_DIR / "results" / "multi_repository" / "research"
 
 PLOT_DIR = OUTPUT_DIR / "plots"
 
@@ -54,23 +43,15 @@ REQUIRED_COLUMNS = [
 
 
 def load_results():
-    pooled = pd.read_csv(
-        INPUT_DIR / "pooled_summary.csv"
-    )
+    pooled = pd.read_csv(INPUT_DIR / "pooled_summary.csv")
 
-    repositories = pd.read_csv(
-        INPUT_DIR / "optimization_summary.csv"
-    )
+    repositories = pd.read_csv(INPUT_DIR / "optimization_summary.csv")
 
     for dataframe in [pooled, repositories]:
-        missing = set(REQUIRED_COLUMNS).difference(
-            dataframe.columns
-        )
+        missing = set(REQUIRED_COLUMNS).difference(dataframe.columns)
 
         if missing:
-            raise ValueError(
-                f"Missing columns: {sorted(missing)}"
-            )
+            raise ValueError(f"Missing columns: {sorted(missing)}")
 
         if dataframe.empty:
             raise ValueError("Empty results")
@@ -84,14 +65,10 @@ def load_results():
     if len(repositories) != 48:
         raise ValueError("Unexpected repository result count")
 
-    if pooled.duplicated(
-        ["algorithm", "budget_seconds"]
-    ).any():
+    if pooled.duplicated(["algorithm", "budget_seconds"]).any():
         raise ValueError("Duplicate pooled results")
 
-    if repositories.duplicated(
-        ["project", "algorithm", "budget_seconds"]
-    ).any():
+    if repositories.duplicated(["project", "algorithm", "budget_seconds"]).any():
         raise ValueError("Duplicate repository results")
 
     return pooled, repositories
@@ -120,16 +97,10 @@ def plot_budget_metric(
     percentage=True,
     logarithmic=False,
 ):
-    fig, ax = plt.subplots(
-        figsize=(10, 6)
-    )
+    fig, ax = plt.subplots(figsize=(10, 6))
 
-    for algorithm, group in dataframe.groupby(
-        "algorithm"
-    ):
-        group = group.sort_values(
-            "budget_seconds"
-        )
+    for algorithm, group in dataframe.groupby("algorithm"):
+        group = group.sort_values("budget_seconds")
 
         values = group[column].to_numpy()
 
@@ -151,9 +122,7 @@ def plot_budget_metric(
     ax.set_xlabel("Estimated time budget (seconds)")
     ax.set_ylabel(ylabel)
 
-    ax.set_xticks(
-        sorted(dataframe["budget_seconds"].unique())
-    )
+    ax.set_xticks(sorted(dataframe["budget_seconds"].unique()))
 
     if percentage:
         ax.set_ylim(0, 105)
@@ -175,13 +144,9 @@ def plot_budget_metric(
 
 
 def plot_tradeoff(dataframe):
-    fig, ax = plt.subplots(
-        figsize=(10, 7)
-    )
+    fig, ax = plt.subplots(figsize=(10, 7))
 
-    for algorithm, group in dataframe.groupby(
-        "algorithm"
-    ):
+    for algorithm, group in dataframe.groupby("algorithm"):
         ax.scatter(
             group["actual_runtime_reduction"] * 100,
             group["failure_recall"] * 100,
@@ -204,17 +169,11 @@ def plot_tradeoff(dataframe):
                 textcoords="offset points",
             )
 
-    ax.set_title(
-        "Failure Recall vs Cumulative Runtime Reduction"
-    )
+    ax.set_title("Failure Recall vs Cumulative Runtime Reduction")
 
-    ax.set_xlabel(
-        "Cumulative serial runtime reduction (%)"
-    )
+    ax.set_xlabel("Cumulative serial runtime reduction (%)")
 
-    ax.set_ylabel(
-        "Failure recall (%)"
-    )
+    ax.set_ylabel("Failure recall (%)")
 
     ax.grid(
         True,
@@ -233,24 +192,20 @@ def plot_repository_comparison(
     dataframe,
     budget=600,
 ):
-    selected = dataframe[
-        dataframe["budget_seconds"].eq(budget)
-    ]
+    selected = dataframe[dataframe["budget_seconds"].eq(budget)]
 
-    pivot = selected.pivot(
-        index="algorithm",
-        columns="project",
-        values="failure_recall",
-    ) * 100
-
-    pivot = pivot.reindex(
-        list(ALGORITHM_NAMES)
+    pivot = (
+        selected.pivot(
+            index="algorithm",
+            columns="project",
+            values="failure_recall",
+        )
+        * 100
     )
 
-    pivot.index = [
-        ALGORITHM_NAMES[name]
-        for name in pivot.index
-    ]
+    pivot = pivot.reindex(list(ALGORITHM_NAMES))
+
+    pivot.index = [ALGORITHM_NAMES[name] for name in pivot.index]
 
     ax = pivot.plot(
         kind="bar",
@@ -258,9 +213,7 @@ def plot_repository_comparison(
         width=0.75,
     )
 
-    ax.set_title(
-        f"Repository Failure Recall at {budget}s"
-    )
+    ax.set_title(f"Repository Failure Recall at {budget}s")
 
     ax.set_xlabel("Algorithm")
     ax.set_ylabel("Failure recall (%)")
@@ -283,13 +236,9 @@ def plot_repository_comparison(
 
 
 def plot_candidate_recall(dataframe):
-    values = dataframe.groupby(
-        "project"
-    )["candidate_recall"].first() * 100
+    values = dataframe.groupby("project")["candidate_recall"].first() * 100
 
-    fig, ax = plt.subplots(
-        figsize=(7, 5)
-    )
+    fig, ax = plt.subplots(figsize=(7, 5))
 
     bars = ax.bar(
         values.index,
@@ -302,13 +251,9 @@ def plot_candidate_recall(dataframe):
         padding=3,
     )
 
-    ax.set_title(
-        "Failure Coverage of ML Candidate Shortlist"
-    )
+    ax.set_title("Failure Coverage of ML Candidate Shortlist")
 
-    ax.set_ylabel(
-        "Candidate recall (%)"
-    )
+    ax.set_ylabel("Candidate recall (%)")
 
     ax.set_ylim(0, 110)
 
@@ -335,10 +280,7 @@ def find_pareto_front(dataframe):
     )
 
     for index, point in enumerate(values):
-        dominates = (
-            np.all(values >= point, axis=1)
-            & np.any(values > point, axis=1)
-        )
+        dominates = np.all(values >= point, axis=1) & np.any(values > point, axis=1)
 
         if dominates.any():
             keep[index] = False
@@ -349,13 +291,9 @@ def find_pareto_front(dataframe):
 def create_report(pooled, repositories):
     pooled = pooled.copy()
 
-    pooled["missed_failure_run_rate"] = (
-        1 - pooled["failure_run_detection_rate"]
-    )
+    pooled["missed_failure_run_rate"] = 1 - pooled["failure_run_detection_rate"]
 
-    pooled["missed_failure_rate"] = (
-        1 - pooled["failure_recall"]
-    )
+    pooled["missed_failure_rate"] = 1 - pooled["failure_recall"]
 
     best = pooled.sort_values(
         [
@@ -380,44 +318,30 @@ def create_report(pooled, repositories):
 
     repository_results = []
 
-    for project, group in repositories.groupby(
-        "project"
-    ):
+    for project, group in repositories.groupby("project"):
         best_recall = group["failure_recall"].max()
 
-        best_rows = group[
-            group["failure_recall"].eq(best_recall)
-        ]
+        best_rows = group[group["failure_recall"].eq(best_recall)]
 
-        repository_results.append({
-            "project": project,
-            "candidate_recall": float(
-                group["candidate_recall"].iloc[0]
-            ),
-            "highest_observed_failure_recall": float(
-                best_recall
-            ),
-            "best_observed_configurations": json.loads(
-                best_rows.to_json(
-                    orient="records"
-                )
-            ),
-        })
+        repository_results.append(
+            {
+                "project": project,
+                "candidate_recall": float(group["candidate_recall"].iloc[0]),
+                "highest_observed_failure_recall": float(best_recall),
+                "best_observed_configurations": json.loads(
+                    best_rows.to_json(orient="records")
+                ),
+            }
+        )
 
     report = {
         "evaluation_type": "retrospective",
-        "repositories": sorted(
-            repositories["project"].unique().tolist()
-        ),
+        "repositories": sorted(repositories["project"].unique().tolist()),
         "algorithms": list(ALGORITHM_NAMES),
-        "budgets_seconds": sorted(
-            pooled["budget_seconds"].unique().tolist()
-        ),
+        "budgets_seconds": sorted(pooled["budget_seconds"].unique().tolist()),
         "pooled_configurations": len(pooled),
         "repository_configurations": len(repositories),
-        "best_observed_configuration": json.loads(
-            best.to_json()
-        ),
+        "best_observed_configuration": json.loads(best.to_json()),
         "pareto_configurations": len(pareto),
         "repository_results": repository_results,
         "model_retrained": False,
@@ -434,9 +358,7 @@ def create_report(pooled, repositories):
         ],
     }
 
-    (
-        OUTPUT_DIR / "research_report.json"
-    ).write_text(
+    (OUTPUT_DIR / "research_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
@@ -506,13 +428,9 @@ def main():
 
     plot_tradeoff(pooled)
 
-    plot_repository_comparison(
-        repositories
-    )
+    plot_repository_comparison(repositories)
 
-    plot_candidate_recall(
-        repositories
-    )
+    plot_candidate_recall(repositories)
 
     report = create_report(
         pooled,
@@ -533,9 +451,7 @@ def main():
         report["pareto_configurations"],
     )
 
-    print("\nCharts generated:", len(
-        list(PLOT_DIR.glob("*.png"))
-    ))
+    print("\nCharts generated:", len(list(PLOT_DIR.glob("*.png"))))
 
     print("\nRESEARCH VISUALIZATION COMPLETED")
 

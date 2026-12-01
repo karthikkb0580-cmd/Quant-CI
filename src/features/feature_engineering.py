@@ -1,28 +1,26 @@
 import heapq
 import json
-
 from collections import defaultdict, deque
 
 import numpy as np
 import pandas as pd
 
 from src.config import (
-    TRAIN_DATA_FILE,
-    VALIDATION_DATA_FILE,
-    TEST_DATA_FILE,
-    FEATURES_DIR,
-    TRAIN_FEATURES_FILE,
-    VALIDATION_FEATURES_FILE,
-    TEST_FEATURES_FILE,
-    HISTORICAL_FEATURE_REPORT,
-    METADATA_FILE,
     DEFAULT_TEST_DURATION,
-    MIN_ESTIMATED_DURATION,
     FAILURE_PRIOR_ALPHA,
     FAILURE_PRIOR_BETA,
+    FEATURES_DIR,
+    HISTORICAL_FEATURE_REPORT,
+    METADATA_FILE,
+    MIN_ESTIMATED_DURATION,
+    TEST_DATA_FILE,
+    TEST_FEATURES_FILE,
+    TRAIN_DATA_FILE,
+    TRAIN_FEATURES_FILE,
     UNKNOWN_HISTORY_DAYS,
+    VALIDATION_DATA_FILE,
+    VALIDATION_FEATURES_FILE,
 )
-
 
 HISTORICAL_COLUMNS = [
     "historical_executions",
@@ -45,7 +43,6 @@ HISTORICAL_COLUMNS = [
 
 
 class TestHistory:
-
     def __init__(self):
         self.executions = 0
         self.failures = 0
@@ -76,31 +73,19 @@ class TestHistory:
 
     def get_features(self, timestamp, fallback_duration):
         if self.executions > 0:
-            failure_rate = (
-                self.failures / self.executions
-            )
+            failure_rate = self.failures / self.executions
 
-            mean_duration = float(
-                np.mean(self.durations)
-            )
+            mean_duration = float(np.mean(self.durations))
 
-            median_duration = float(
-                np.median(self.durations)
-            )
+            median_duration = float(np.median(self.durations))
 
-            std_duration = float(
-                np.std(self.durations)
-            )
+            std_duration = float(np.std(self.durations))
 
             recent = list(self.recent_outcomes)
 
-            recent_rate_5 = float(
-                np.mean(recent[-5:])
-            )
+            recent_rate_5 = float(np.mean(recent[-5:]))
 
-            recent_rate_10 = float(
-                np.mean(recent[-10:])
-            )
+            recent_rate_10 = float(np.mean(recent[-10:]))
 
             last_duration = self.last_duration
 
@@ -113,12 +98,8 @@ class TestHistory:
             recent_rate_10 = 0.0
             last_duration = fallback_duration
 
-        smoothed_rate = (
-            self.failures + FAILURE_PRIOR_ALPHA
-        ) / (
-            self.executions
-            + FAILURE_PRIOR_ALPHA
-            + FAILURE_PRIOR_BETA
+        smoothed_rate = (self.failures + FAILURE_PRIOR_ALPHA) / (
+            self.executions + FAILURE_PRIOR_ALPHA + FAILURE_PRIOR_BETA
         )
 
         if self.last_execution_time is None:
@@ -159,7 +140,6 @@ class TestHistory:
 
 
 class HistoricalFeatureGenerator:
-
     def __init__(self):
         self.histories = defaultdict(TestHistory)
         self.global_duration_sum = 0.0
@@ -172,16 +152,13 @@ class HistoricalFeatureGenerator:
             return DEFAULT_TEST_DURATION
 
         return max(
-            self.global_duration_sum
-            / self.global_execution_count,
+            self.global_duration_sum / self.global_execution_count,
             MIN_ESTIMATED_DURATION,
         )
 
     def release_completed_builds(self, timestamp):
         while self.pending and self.pending[0][0] < timestamp:
-            completion_time, _, records = heapq.heappop(
-                self.pending
-            )
+            completion_time, _, records = heapq.heappop(self.pending)
 
             for test_id, failed, duration in records:
                 self.histories[test_id].update(
@@ -232,9 +209,7 @@ class HistoricalFeatureGenerator:
             feature_frames.append(combined)
 
             for _, build in batch.groupby("build_key"):
-                completion_time = build[
-                    "completion_timestamp"
-                ].iloc[0]
+                completion_time = build["completion_timestamp"].iloc[0]
 
                 records = list(
                     build[
@@ -261,14 +236,8 @@ class HistoricalFeatureGenerator:
                 self.sequence += 1
                 processed_builds += 1
 
-            if (
-                processed_builds % 20 == 0
-                or processed_builds == total_builds
-            ):
-                print(
-                    f"{partition_name}: "
-                    f"{processed_builds}/{total_builds} builds"
-                )
+            if processed_builds % 20 == 0 or processed_builds == total_builds:
+                print(f"{partition_name}: {processed_builds}/{total_builds} builds")
 
         return pd.concat(
             feature_frames,
@@ -300,18 +269,13 @@ def load_completion_metadata():
         errors="raise",
     )
 
-    if not np.isfinite(
-        metadata["build_duration"]
-    ).all():
+    if not np.isfinite(metadata["build_duration"]).all():
         raise ValueError("Invalid build durations.")
 
     if metadata["build_duration"].lt(0).any():
         raise ValueError("Negative build durations.")
 
-    return (
-        metadata.groupby("build_key")["build_duration"]
-        .max()
-    )
+    return metadata.groupby("build_key")["build_duration"].max()
 
 
 def load_partition(path, completion_metadata):
@@ -327,19 +291,14 @@ def load_partition(path, completion_metadata):
         errors="raise",
     )
 
-    dataframe["build_duration_raw"] = (
-        dataframe["build_key"].map(completion_metadata)
-    )
+    dataframe["build_duration_raw"] = dataframe["build_key"].map(completion_metadata)
 
     if dataframe["build_duration_raw"].isna().any():
         raise ValueError("Missing build duration metadata.")
 
-    dataframe["completion_timestamp"] = (
-        dataframe["timestamp"]
-        + pd.to_timedelta(
-            dataframe["build_duration_raw"],
-            unit="s",
-        )
+    dataframe["completion_timestamp"] = dataframe["timestamp"] + pd.to_timedelta(
+        dataframe["build_duration_raw"],
+        unit="s",
     )
 
     return dataframe
@@ -350,21 +309,12 @@ def validate_features(dataframe, name):
         raise ValueError(f"{name} is empty.")
 
     if dataframe[HISTORICAL_COLUMNS].isna().any().any():
-        raise ValueError(
-            f"{name} contains missing historical features."
-        )
+        raise ValueError(f"{name} contains missing historical features.")
 
-    if not np.isfinite(
-        dataframe[HISTORICAL_COLUMNS].to_numpy()
-    ).all():
-        raise ValueError(
-            f"{name} contains non-finite features."
-        )
+    if not np.isfinite(dataframe[HISTORICAL_COLUMNS].to_numpy()).all():
+        raise ValueError(f"{name} contains non-finite features.")
 
-    if (
-        dataframe["historical_failures"]
-        > dataframe["historical_executions"]
-    ).any():
+    if (dataframe["historical_failures"] > dataframe["historical_executions"]).any():
         raise ValueError("Invalid historical failure counts.")
 
     probability_columns = [
@@ -376,19 +326,21 @@ def validate_features(dataframe, name):
 
     for column in probability_columns:
         if not dataframe[column].between(0, 1).all():
-            raise ValueError(
-                f"Invalid probability in {column}"
-            )
+            raise ValueError(f"Invalid probability in {column}")
 
     if dataframe["estimated_duration_seconds"].le(0).any():
         raise ValueError("Invalid estimated duration.")
 
     new_tests = dataframe["is_new_test"].eq(1)
 
-    if dataframe.loc[
-        new_tests,
-        "historical_executions",
-    ].ne(0).any():
+    if (
+        dataframe.loc[
+            new_tests,
+            "historical_executions",
+        ]
+        .ne(0)
+        .any()
+    ):
         raise ValueError("Invalid new-test history.")
 
     print(f"{name} feature validation passed.")
@@ -398,16 +350,10 @@ def generate_statistics(dataframe):
     return {
         "rows": len(dataframe),
         "columns": len(dataframe.columns),
-        "failed_tests": int(
-            dataframe["failed"].sum()
-        ),
+        "failed_tests": int(dataframe["failed"].sum()),
         "historical_features": len(HISTORICAL_COLUMNS),
-        "cold_start_rows": int(
-            dataframe["is_new_test"].sum()
-        ),
-        "mean_historical_executions": float(
-            dataframe["historical_executions"].mean()
-        ),
+        "cold_start_rows": int(dataframe["is_new_test"].sum()),
+        "mean_historical_executions": float(dataframe["historical_executions"].mean()),
         "mean_historical_failure_rate": float(
             dataframe["historical_failure_rate"].mean()
         ),
@@ -418,10 +364,7 @@ def generate_statistics(dataframe):
             dataframe["estimated_duration_seconds"].median()
         ),
         "missing_historical_values": int(
-            dataframe[HISTORICAL_COLUMNS]
-            .isna()
-            .sum()
-            .sum()
+            dataframe[HISTORICAL_COLUMNS].isna().sum().sum()
         ),
     }
 
@@ -478,15 +421,11 @@ def main():
             index=False,
         )
 
-        report[name.lower()] = generate_statistics(
-            features
-        )
+        report[name.lower()] = generate_statistics(features)
 
         total_rows += len(features)
 
-        total_failures += int(
-            features["failed"].sum()
-        )
+        total_failures += int(features["failed"].sum())
 
         print(f"Saved: {output_path}")
 

@@ -1,5 +1,3 @@
-﻿from pathlib import Path
-
 from backend.app.intelligence.test_impact import analyze_test_impact
 
 
@@ -20,9 +18,9 @@ def test_dynamic_subprocess_test_is_selected(tmp_path):
     )
 
     (root / "tests" / "test_imports.py").write_text(
-        'import subprocess\n'
+        "import subprocess\n"
         'IMPORT_TEST = b"import click\\nclick.echo(1)"\n'
-        'def test_light_imports():\n'
+        "def test_light_imports():\n"
         '    subprocess.Popen(["python", "-"])\n',
         encoding="utf-8",
     )
@@ -32,17 +30,13 @@ def test_dynamic_subprocess_test_is_selected(tmp_path):
         ["src/click/core.py"],
     )
 
-    selected = {
-        item["path"]: item
-        for item in result["selected_tests"]
-    }
+    selected = {item["path"]: item for item in result["selected_tests"]}
 
     assert "tests/test_imports.py" in selected
     assert result["conservative_fallback"] is True
     assert result["execution_performed"] is False
     assert any(
-        "tests/test_imports.py" in reason
-        for reason in result["uncertainty_reasons"]
+        "tests/test_imports.py" in reason for reason in result["uncertainty_reasons"]
     )
 
 
@@ -58,9 +52,7 @@ def test_static_test_preserves_dependency_selection(tmp_path):
     )
 
     (root / "tests" / "test_core.py").write_text(
-        "from demo.core import VALUE\n"
-        "def test_value():\n"
-        "    assert VALUE == 1\n",
+        "from demo.core import VALUE\ndef test_value():\n    assert VALUE == 1\n",
         encoding="utf-8",
     )
 
@@ -69,10 +61,7 @@ def test_static_test_preserves_dependency_selection(tmp_path):
         ["src/demo/core.py"],
     )
 
-    selected = {
-        item["path"]: item
-        for item in result["selected_tests"]
-    }
+    selected = {item["path"]: item for item in result["selected_tests"]}
 
     assert "tests/test_core.py" in selected
     assert selected["tests/test_core.py"]["reason"] == "import_dependency"

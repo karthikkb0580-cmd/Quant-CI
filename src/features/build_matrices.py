@@ -3,37 +3,34 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
-
 from scipy.sparse import save_npz
 
 from src.config import (
+    FEATURE_NAMES_FILE,
     MATRICES_DIR,
     MODELS_DIR,
-    RESULTS_DIR,
-    TRAIN_FEATURES_FILE,
-    VALIDATION_FEATURES_FILE,
-    TEST_FEATURES_FILE,
-    TRAIN_MATRIX_FILE,
-    VALIDATION_MATRIX_FILE,
-    TEST_MATRIX_FILE,
-    TRAIN_LABELS_FILE,
-    VALIDATION_LABELS_FILE,
-    TEST_LABELS_FILE,
-    TRAIN_CONTEXT_FILE,
-    VALIDATION_CONTEXT_FILE,
-    TEST_CONTEXT_FILE,
     PREPROCESSOR_FILE,
-    FEATURE_NAMES_FILE,
+    RESULTS_DIR,
+    TEST_CONTEXT_FILE,
+    TEST_FEATURES_FILE,
+    TEST_LABELS_FILE,
+    TEST_MATRIX_FILE,
     TFIDF_REPORT_FILE,
+    TRAIN_CONTEXT_FILE,
+    TRAIN_FEATURES_FILE,
+    TRAIN_LABELS_FILE,
+    TRAIN_MATRIX_FILE,
+    VALIDATION_CONTEXT_FILE,
+    VALIDATION_FEATURES_FILE,
+    VALIDATION_LABELS_FILE,
+    VALIDATION_MATRIX_FILE,
 )
-
 from src.features.text_features import (
-    FeaturePreprocessor,
     NUMERICAL_COLUMNS,
-    TEXT_COLUMNS,
     SIMILARITY_COLUMNS,
+    TEXT_COLUMNS,
+    FeaturePreprocessor,
 )
-
 
 CONTEXT_COLUMNS = [
     "project",
@@ -54,13 +51,7 @@ def load_dataset(path):
     if not path.exists():
         raise FileNotFoundError(path)
 
-    columns = list(
-        dict.fromkeys(
-            NUMERICAL_COLUMNS
-            + TEXT_COLUMNS
-            + CONTEXT_COLUMNS
-        )
-    )
+    columns = list(dict.fromkeys(NUMERICAL_COLUMNS + TEXT_COLUMNS + CONTEXT_COLUMNS))
 
     dataframe = pd.read_csv(
         path,
@@ -70,43 +61,29 @@ def load_dataset(path):
     )
 
     if dataframe.empty:
-        raise ValueError(
-            f"Empty dataset: {path}"
-        )
+        raise ValueError(f"Empty dataset: {path}")
 
     if not dataframe["failed"].isin([0, 1]).all():
-        raise ValueError(
-            "Invalid target labels."
-        )
+        raise ValueError("Invalid target labels.")
 
     return dataframe
 
 
 def validate_matrix(matrix, labels, feature_names):
     if matrix.shape[0] != len(labels):
-        raise ValueError(
-            "Matrix and label row mismatch."
-        )
+        raise ValueError("Matrix and label row mismatch.")
 
     if matrix.shape[1] != len(feature_names):
-        raise ValueError(
-            "Feature count mismatch."
-        )
+        raise ValueError("Feature count mismatch.")
 
     if not np.isfinite(matrix.data).all():
-        raise ValueError(
-            "Non-finite matrix values."
-        )
+        raise ValueError("Non-finite matrix values.")
 
     if not np.isin(labels, [0, 1]).all():
-        raise ValueError(
-            "Invalid target labels."
-        )
+        raise ValueError("Invalid target labels.")
 
     if len(np.unique(labels)) != 2:
-        raise ValueError(
-            "Both target classes are required."
-        )
+        raise ValueError("Both target classes are required.")
 
 
 def matrix_statistics(matrix, labels):
@@ -114,16 +91,9 @@ def matrix_statistics(matrix, labels):
 
     total_elements = rows * columns
 
-    sparse_bytes = (
-        matrix.data.nbytes
-        + matrix.indices.nbytes
-        + matrix.indptr.nbytes
-    )
+    sparse_bytes = matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes
 
-    dense_bytes = (
-        total_elements
-        * np.dtype(np.float32).itemsize
-    )
+    dense_bytes = total_elements * np.dtype(np.float32).itemsize
 
     return {
         "rows": int(rows),
@@ -138,19 +108,15 @@ def matrix_statistics(matrix, labels):
             4,
         ),
         "sparse_memory_mb": round(
-            sparse_bytes / (1024 ** 2),
+            sparse_bytes / (1024**2),
             2,
         ),
         "dense_memory_mb": round(
-            dense_bytes / (1024 ** 2),
+            dense_bytes / (1024**2),
             2,
         ),
-        "passed": int(
-            np.sum(labels == 0)
-        ),
-        "failed": int(
-            np.sum(labels == 1)
-        ),
+        "passed": int(np.sum(labels == 0)),
+        "failed": int(np.sum(labels == 1)),
     }
 
 
@@ -164,19 +130,11 @@ def process_partition(
 ):
     print(f"\nProcessing {name}")
 
-    matrix = preprocessor.transform(
-        dataframe
-    )
+    matrix = preprocessor.transform(dataframe)
 
-    labels = dataframe[
-        "failed"
-    ].to_numpy(
-        dtype=np.int8
-    )
+    labels = dataframe["failed"].to_numpy(dtype=np.int8)
 
-    feature_names = (
-        preprocessor.get_feature_names()
-    )
+    feature_names = preprocessor.get_feature_names()
 
     validate_matrix(
         matrix,
@@ -196,9 +154,7 @@ def process_partition(
         allow_pickle=False,
     )
 
-    dataframe[
-        CONTEXT_COLUMNS
-    ].to_csv(
+    dataframe[CONTEXT_COLUMNS].to_csv(
         context_path,
         index=False,
     )
@@ -208,22 +164,13 @@ def process_partition(
         labels,
     )
 
-    print(
-        f"Matrix shape: {matrix.shape}"
-    )
+    print(f"Matrix shape: {matrix.shape}")
 
-    print(
-        f"Failed tests: {statistics['failed']}"
-    )
+    print(f"Failed tests: {statistics['failed']}")
 
-    print(
-        f"Sparse memory: "
-        f"{statistics['sparse_memory_mb']} MB"
-    )
+    print(f"Sparse memory: {statistics['sparse_memory_mb']} MB")
 
-    print(
-        f"Saved: {matrix_path}"
-    )
+    print(f"Saved: {matrix_path}")
 
     return statistics
 
@@ -248,25 +195,17 @@ def main():
         exist_ok=True,
     )
 
-    train = load_dataset(
-        TRAIN_FEATURES_FILE
-    )
+    train = load_dataset(TRAIN_FEATURES_FILE)
 
-    print(
-        f"\nTraining records: {len(train):,}"
-    )
+    print(f"\nTraining records: {len(train):,}")
 
-    print(
-        "Fitting preprocessor using training data only..."
-    )
+    print("Fitting preprocessor using training data only...")
 
     preprocessor = FeaturePreprocessor()
 
     preprocessor.fit(train)
 
-    feature_names = (
-        preprocessor.get_feature_names()
-    )
+    feature_names = preprocessor.get_feature_names()
 
     joblib.dump(
         preprocessor,
@@ -283,21 +222,11 @@ def main():
     )
 
     report = {
-        "numerical_features": len(
-            NUMERICAL_COLUMNS
-        ),
-        "code_tfidf_features": len(
-            preprocessor.code_vectorizer.vocabulary_
-        ),
-        "test_tfidf_features": len(
-            preprocessor.test_vectorizer.vocabulary_
-        ),
-        "similarity_features": len(
-            SIMILARITY_COLUMNS
-        ),
-        "total_features": len(
-            feature_names
-        ),
+        "numerical_features": len(NUMERICAL_COLUMNS),
+        "code_tfidf_features": len(preprocessor.code_vectorizer.vocabulary_),
+        "test_tfidf_features": len(preprocessor.test_vectorizer.vocabulary_),
+        "similarity_features": len(SIMILARITY_COLUMNS),
+        "total_features": len(feature_names),
         "fit_partition": "training",
         "matrix_format": "CSR",
         "matrix_dtype": "float32",
@@ -314,9 +243,7 @@ def main():
 
     del train
 
-    validation = load_dataset(
-        VALIDATION_FEATURES_FILE
-    )
+    validation = load_dataset(VALIDATION_FEATURES_FILE)
 
     report["validation"] = process_partition(
         "Validation",
@@ -329,9 +256,7 @@ def main():
 
     del validation
 
-    test = load_dataset(
-        TEST_FEATURES_FILE
-    )
+    test = load_dataset(TEST_FEATURES_FILE)
 
     report["testing"] = process_partition(
         "Testing",
@@ -379,17 +304,11 @@ def main():
         )
     )
 
-    print(
-        f"\nPreprocessor: {PREPROCESSOR_FILE}"
-    )
+    print(f"\nPreprocessor: {PREPROCESSOR_FILE}")
 
-    print(
-        f"Feature names: {FEATURE_NAMES_FILE}"
-    )
+    print(f"Feature names: {FEATURE_NAMES_FILE}")
 
-    print(
-        f"Report: {TFIDF_REPORT_FILE}"
-    )
+    print(f"Report: {TFIDF_REPORT_FILE}")
 
     print("\n" + "=" * 60)
     print("TF-IDF FEATURE ENGINEERING COMPLETE")

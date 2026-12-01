@@ -10,6 +10,7 @@ from backend.app.main import app
 
 @pytest.fixture
 def discovery_environment(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     database = tmp_path / "data/processed/history/quantci_history.sqlite3"
     manifest = tmp_path / "results/history/chronological_split_v2.json"
 
@@ -66,13 +67,16 @@ def discovery_environment(tmp_path, monkeypatch):
 
     def patched_path(value):
         if value == optimization.__file__:
+
             class FakeFile:
                 def resolve(self):
                     class Resolved:
                         @property
                         def parents(self):
                             return [None, None, None, tmp_path]
+
                     return Resolved()
+
             return FakeFile()
         return original_path(value)
 

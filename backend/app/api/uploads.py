@@ -1,21 +1,18 @@
 import asyncio
 import time
 
-from backend.app.uploads.storage import MAX_WORKSPACE_BYTES
-
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import JSONResponse
 
 from backend.app.uploads.security import (
     ArchiveSecurityError,
     extract_archive,
 )
 from backend.app.uploads.storage import (
+    MAX_WORKSPACE_BYTES,
     SESSION_SECONDS,
     UploadStore,
     sha256_file,
 )
-
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
 
@@ -90,8 +87,7 @@ async def _process_upload(request: Request, settings, store: UploadStore):
 
                 if chunk:
                     if (
-                        await asyncio.to_thread(store.disk_usage)
-                        + len(chunk)
+                        await asyncio.to_thread(store.disk_usage) + len(chunk)
                         > MAX_WORKSPACE_BYTES
                     ):
                         raise HTTPException(
@@ -106,8 +102,7 @@ async def _process_upload(request: Request, settings, store: UploadStore):
 
         try:
             if (
-                await asyncio.to_thread(store.disk_usage)
-                + 1_000_000_000
+                await asyncio.to_thread(store.disk_usage) + 1_000_000_000
                 > MAX_WORKSPACE_BYTES
             ):
                 raise HTTPException(
@@ -166,11 +161,7 @@ def inspect_upload(
 ):
     metadata = get_store(request).get(upload_id, x_upload_token)
 
-    return {
-        key: value
-        for key, value in metadata.items()
-        if key != "token"
-    }
+    return {key: value for key, value in metadata.items() if key != "token"}
 
 
 @router.delete("/{upload_id}", status_code=204)

@@ -1,4 +1,4 @@
-﻿import ast
+import ast
 from pathlib import Path
 
 DYNAMIC_CALLS = {
@@ -43,7 +43,7 @@ def detect_dynamic_dependencies(path):
     try:
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source)
-    except (OSError, UnicodeError, SyntaxError):
+    except OSError, UnicodeError, SyntaxError:
         return {
             "dynamic": True,
             "signals": ["unparseable_test"],
@@ -58,18 +58,14 @@ def detect_dynamic_dependencies(path):
             if name in DYNAMIC_CALLS:
                 signals.add(name)
 
-        if isinstance(node, ast.Constant) and isinstance(
-            node.value, (str, bytes)
-        ):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)):
             value = node.value
 
             if isinstance(value, bytes):
                 value = value.decode("utf-8", errors="ignore")
 
             if "import " in value and (
-                "subprocess" in source
-                or "exec(" in source
-                or "eval(" in source
+                "subprocess" in source or "exec(" in source or "eval(" in source
             ):
                 signals.add("embedded_import_code")
 

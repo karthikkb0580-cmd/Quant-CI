@@ -12,23 +12,35 @@ from src.ml.calibration import (
 
 @pytest.fixture
 def sample_data():
-    scores = np.array([
-        0.01,
-        0.05,
-        0.10,
-        0.20,
-        0.30,
-        0.40,
-        0.50,
-        0.70,
-        0.80,
-        0.95,
-    ])
+    scores = np.array(
+        [
+            0.01,
+            0.05,
+            0.10,
+            0.20,
+            0.30,
+            0.40,
+            0.50,
+            0.70,
+            0.80,
+            0.95,
+        ]
+    )
 
-    labels = np.array([
-        0, 0, 0, 0, 0,
-        0, 1, 0, 1, 1,
-    ])
+    labels = np.array(
+        [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+        ]
+    )
 
     return scores, labels
 
@@ -129,9 +141,7 @@ def test_isotonic_monotonicity(sample_data):
         scores,
     )
 
-    assert np.all(
-        np.diff(probabilities) >= 0
-    )
+    assert np.all(np.diff(probabilities) >= 0)
 
 
 def test_calibration_metrics(sample_data):

@@ -8,36 +8,22 @@ import numpy as np
 import pandas as pd
 
 from src.features.multi_repository_matrices import (
+    CONTEXT_COLUMNS,
     RepositoryPreprocessor,
     load_partition,
-    CONTEXT_COLUMNS,
 )
-
 from src.ml.multi_repository_training import (
-    evaluate_scores,
     baseline_scores,
+    evaluate_scores,
 )
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-MODEL_DIR = (
-    BASE_DIR / "models" / "multi_repository"
-)
+MODEL_DIR = BASE_DIR / "models" / "multi_repository"
 
-TRAINING_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "training"
-)
+TRAINING_DIR = BASE_DIR / "results" / "multi_repository" / "training"
 
-OUTPUT_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "transfer"
-)
+OUTPUT_DIR = BASE_DIR / "results" / "multi_repository" / "transfer"
 
 PROJECTS = ["karaf", "hbase"]
 
@@ -50,23 +36,13 @@ BATCH_SIZE = 10000
 
 
 def load_report(project):
-    path = (
-        TRAINING_DIR
-        / project
-        / "training_report.json"
-    )
+    path = TRAINING_DIR / project / "training_report.json"
 
-    return json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_preprocessor(project):
-    path = (
-        MODEL_DIR
-        / project
-        / "preprocessor.joblib"
-    )
+    path = MODEL_DIR / project / "preprocessor.joblib"
 
     preprocessor = joblib.load(path)
 
@@ -74,24 +50,16 @@ def load_preprocessor(project):
         preprocessor,
         RepositoryPreprocessor,
     ):
-        raise TypeError(
-            "Unexpected preprocessor type"
-        )
+        raise TypeError("Unexpected preprocessor type")
 
     if not preprocessor.fitted:
-        raise ValueError(
-            "Preprocessor is not fitted"
-        )
+        raise ValueError("Preprocessor is not fitted")
 
     return preprocessor
 
 
 def load_model(project, model_name):
-    path = (
-        MODEL_DIR
-        / project
-        / f"{model_name}.joblib"
-    )
+    path = MODEL_DIR / project / f"{model_name}.joblib"
 
     return joblib.load(path)
 
@@ -100,19 +68,13 @@ def validate_compatibility(
     preprocessor,
     model,
 ):
-    feature_count = len(
-        preprocessor.feature_names()
-    )
+    feature_count = len(preprocessor.feature_names())
 
     if feature_count != model.n_features_in_:
-        raise ValueError(
-            "Model and preprocessor mismatch"
-        )
+        raise ValueError("Model and preprocessor mismatch")
 
     if list(model.classes_) != [0, 1]:
-        raise ValueError(
-            "Unexpected model classes"
-        )
+        raise ValueError("Unexpected model classes")
 
     return True
 
@@ -124,19 +86,12 @@ def predict_in_batches(
     batch_size=BATCH_SIZE,
 ):
     if batch_size <= 0:
-        raise ValueError(
-            "Batch size must be positive"
-        )
+        raise ValueError("Batch size must be positive")
 
     if dataframe.empty:
-        raise ValueError(
-            "Empty evaluation dataset"
-        )
+        raise ValueError("Empty evaluation dataset")
 
-    scores = {
-        name: []
-        for name in models
-    }
+    scores = {name: [] for name in models}
 
     for model in models.values():
         validate_compatibility(
@@ -158,35 +113,23 @@ def predict_in_batches(
 
         batch = dataframe.iloc[start:end]
 
-        matrix = preprocessor.transform(
-            batch
-        )
+        matrix = preprocessor.transform(batch)
 
         for name, model in models.items():
-            probabilities = model.predict_proba(
-                matrix
-            )[:, 1]
+            probabilities = model.predict_proba(matrix)[:, 1]
 
-            scores[name].append(
-                probabilities
-            )
+            scores[name].append(probabilities)
 
         del matrix
 
         print(
-            f"Predicted {end:,}"
-            f"/{len(dataframe):,}",
+            f"Predicted {end:,}/{len(dataframe):,}",
             flush=True,
         )
 
-    elapsed = (
-        time.perf_counter() - started
-    )
+    elapsed = time.perf_counter() - started
 
-    return {
-        name: np.concatenate(values)
-        for name, values in scores.items()
-    }, elapsed
+    return {name: np.concatenate(values) for name, values in scores.items()}, elapsed
 
 
 def experiment_type(source, target):
@@ -203,9 +146,7 @@ def calculate_ap_change(
     if reference_ap == 0:
         return None
 
-    return (
-        transferred_ap - reference_ap
-    ) / reference_ap
+    return (transferred_ap - reference_ap) / reference_ap
 
 
 def summarize_experiment(
@@ -220,9 +161,7 @@ def summarize_experiment(
 ):
     ap = metrics["average_precision"]
 
-    reference_ap = reference_metrics[
-        "average_precision"
-    ]
+    reference_ap = reference_metrics["average_precision"]
 
     return {
         "source_repository": source,
@@ -233,42 +172,26 @@ def summarize_experiment(
         ),
         "model": model_name,
         "test_rows": rows,
-        "test_failures": metrics[
-            "top_10"
-        ]["total_failures"],
+        "test_failures": metrics["top_10"]["total_failures"],
         "average_precision": ap,
         "roc_auc": metrics["roc_auc"],
         "precision": metrics["precision"],
         "recall": metrics["recall"],
         "f1": metrics["f1"],
         "brier_score": metrics["brier_score"],
-        "recall_at_10": metrics[
-            "top_10"
-        ]["recall"],
-        "recall_at_20": metrics[
-            "top_20"
-        ]["recall"],
-        "recall_at_50": metrics[
-            "top_50"
-        ]["recall"],
-        "detected_failures_at_10": metrics[
-            "top_10"
-        ]["detected_failures"],
-        "failure_run_detection_at_10": metrics[
-            "top_10"
-        ]["failure_run_detection_rate"],
+        "recall_at_10": metrics["top_10"]["recall"],
+        "recall_at_20": metrics["top_20"]["recall"],
+        "recall_at_50": metrics["top_50"]["recall"],
+        "detected_failures_at_10": metrics["top_10"]["detected_failures"],
+        "failure_run_detection_at_10": metrics["top_10"]["failure_run_detection_rate"],
         "target_native_ap": reference_ap,
         "target_historical_ap": historical_ap,
         "relative_ap_change": calculate_ap_change(
             ap,
             reference_ap,
         ),
-        "beats_target_historical": (
-            ap > historical_ap
-        ),
-        "prediction_seconds_shared": (
-            prediction_seconds
-        ),
+        "beats_target_historical": (ap > historical_ap),
+        "prediction_seconds_shared": (prediction_seconds),
     }
 
 
@@ -277,36 +200,22 @@ def evaluate_pair(
     target,
     dataframe,
 ):
-    print(
-        f"\nSOURCE: {source}"
-        f" | TARGET: {target}"
-    )
+    print(f"\nSOURCE: {source} | TARGET: {target}")
 
     source_report = load_report(source)
 
     target_report = load_report(target)
 
-    preprocessor = load_preprocessor(
-        source
-    )
+    preprocessor = load_preprocessor(source)
 
-    models = {
-        name: load_model(source, name)
-        for name in MODELS
-    }
+    models = {name: load_model(source, name) for name in MODELS}
 
-    context = dataframe[
-        CONTEXT_COLUMNS
-    ].copy()
+    context = dataframe[CONTEXT_COLUMNS].copy()
 
-    labels = context[
-        "failed"
-    ].to_numpy(dtype=np.int8)
+    labels = context["failed"].to_numpy(dtype=np.int8)
 
     if not context["project"].eq(target).all():
-        raise ValueError(
-            "Target repository mismatch"
-        )
+        raise ValueError("Target repository mismatch")
 
     scores, elapsed = predict_in_batches(
         dataframe,
@@ -321,11 +230,7 @@ def evaluate_pair(
         source_report["training_prevalence"],
     )
 
-    historical_ap = target_report[
-        "test_results"
-    ][
-        "historical_failure_rate"
-    ][
+    historical_ap = target_report["test_results"]["historical_failure_rate"][
         "average_precision"
     ]
 
@@ -334,9 +239,7 @@ def evaluate_pair(
     details = {}
 
     for name in MODELS:
-        threshold = source_report[
-            "thresholds"
-        ][name]
+        threshold = source_report["thresholds"][name]
 
         metrics = evaluate_scores(
             labels,
@@ -345,9 +248,7 @@ def evaluate_pair(
             threshold,
         )
 
-        reference = target_report[
-            "test_results"
-        ][name]
+        reference = target_report["test_results"][name]
 
         record = summarize_experiment(
             source,
@@ -360,38 +261,26 @@ def evaluate_pair(
             len(labels),
         )
 
-        if source == target:
-            if not np.isclose(
-                metrics["average_precision"],
-                reference["average_precision"],
-                rtol=1e-6,
-                atol=1e-8,
-            ):
-                raise ValueError(
-                    "Native model reproduction failed"
-                )
+        if source == target and not np.isclose(
+            metrics["average_precision"],
+            reference["average_precision"],
+            rtol=1e-6,
+            atol=1e-8,
+        ):
+            raise ValueError("Native model reproduction failed")
 
         records.append(record)
 
         details[name] = metrics
 
-        predictions[
-            f"score_{name}"
-        ] = scores[name]
+        predictions[f"score_{name}"] = scores[name]
 
-        print(
-            json.dumps(record, indent=4)
-        )
+        print(json.dumps(record, indent=4))
 
     for name, values in baseline.items():
-        predictions[
-            f"score_{name}"
-        ] = values
+        predictions[f"score_{name}"] = values
 
-    output = (
-        OUTPUT_DIR
-        / f"{source}_to_{target}"
-    )
+    output = OUTPUT_DIR / f"{source}_to_{target}"
 
     output.mkdir(
         parents=True,
@@ -424,9 +313,7 @@ def evaluate_pair(
         "summary": records,
     }
 
-    (
-        output / "transfer_report.json"
-    ).write_text(
+    (output / "transfer_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
@@ -449,9 +336,7 @@ def main():
     print("=" * 70)
 
     for target in PROJECTS:
-        print(
-            f"\nLoading target repository: {target}"
-        )
+        print(f"\nLoading target repository: {target}")
 
         dataframe = load_partition(
             target,
@@ -487,18 +372,12 @@ def main():
         "model_retraining": False,
         "target_preprocessor_refitting": False,
         "target_history_available": True,
-        "evaluation_design": (
-            "retrospective_cross_repository_transfer"
-        ),
+        "evaluation_design": ("retrospective_cross_repository_transfer"),
         "results": records,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        OUTPUT_DIR / "transfer_report.json"
-    ).write_text(
+    (OUTPUT_DIR / "transfer_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
@@ -521,9 +400,7 @@ def main():
         ].to_string(index=False)
     )
 
-    print(
-        "\nCROSS-REPOSITORY EVALUATION COMPLETED"
-    )
+    print("\nCROSS-REPOSITORY EVALUATION COMPLETED")
 
 
 if __name__ == "__main__":

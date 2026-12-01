@@ -40,9 +40,7 @@ def average_precision(predictions):
         while end < len(ranked) and ranked[end][0] == score:
             end += 1
 
-        true_positives += sum(
-            label for _, label in ranked[index:end]
-        )
+        true_positives += sum(label for _, label in ranked[index:end])
 
         evaluated += end - index
 
@@ -55,6 +53,7 @@ def average_precision(predictions):
         index = end
 
     return result
+
 
 def roc_auc(predictions):
     validate_predictions(predictions)
@@ -73,24 +72,17 @@ def roc_auc(predictions):
     while index < len(ranked):
         end = index + 1
 
-        while (
-            end < len(ranked)
-            and ranked[end][0] == ranked[index][0]
-        ):
+        while end < len(ranked) and ranked[end][0] == ranked[index][0]:
             end += 1
 
         average_rank = (index + 1 + end) / 2
 
-        positive_count = sum(
-            label for _, label in ranked[index:end]
-        )
+        positive_count = sum(label for _, label in ranked[index:end])
 
         rank_sum += positive_count * average_rank
         index = end
 
-    return (
-        rank_sum - positives * (positives + 1) / 2
-    ) / (positives * negatives)
+    return (rank_sum - positives * (positives + 1) / 2) / (positives * negatives)
 
 
 def recall_at_fraction(predictions, fraction):
@@ -129,13 +121,7 @@ def evaluate_ranking(predictions):
     return {
         "average_precision": average_precision(predictions),
         "roc_auc": roc_auc(predictions),
-        "recall_at_10_percent": recall_at_fraction(
-            predictions, 0.10
-        ),
-        "recall_at_20_percent": recall_at_fraction(
-            predictions, 0.20
-        ),
-        "recall_at_50_percent": recall_at_fraction(
-            predictions, 0.50
-        ),
+        "recall_at_10_percent": recall_at_fraction(predictions, 0.10),
+        "recall_at_20_percent": recall_at_fraction(predictions, 0.20),
+        "recall_at_50_percent": recall_at_fraction(predictions, 0.50),
     }

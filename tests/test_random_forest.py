@@ -1,11 +1,10 @@
 import joblib
 import numpy as np
 import pytest
-
 from scipy.sparse import csr_matrix
 
-from src.ml.random_forest import create_model
 from src.ml.logistic_regression import predict_scores
+from src.ml.random_forest import create_model
 
 
 @pytest.fixture
@@ -22,9 +21,7 @@ def sample_data():
         dtype=np.float32,
     )
 
-    y = np.array(
-        [0, 0, 0, 1, 1, 1]
-    )
+    y = np.array([0, 0, 0, 1, 1, 1])
 
     return X, y
 

@@ -1,50 +1,45 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from scipy import sparse
 
 from src.ml.multi_repository_training import (
+    baseline_scores,
+    choose_threshold,
+    create_model,
+    evaluate_scores,
+    ranking_metrics,
     safe_divide,
+    tune_model,
     validate_partition,
     validate_scores,
-    ranking_metrics,
-    choose_threshold,
-    evaluate_scores,
-    baseline_scores,
-    create_model,
-    tune_model,
     verify_partition_isolation,
 )
 
 
 @pytest.fixture
 def context():
-    return pd.DataFrame({
-        "run_id": ["r1", "r1", "r2", "r2"],
-        "test_id": ["A", "B", "A", "B"],
-        "build_key": ["b1", "b1", "b2", "b2"],
-        "timestamp": [
-            "2023-01-01",
-            "2023-01-01",
-            "2023-01-02",
-            "2023-01-02",
-        ],
-        "failed": [1, 0, 0, 1],
-        "historical_failure_rate": [
-            0.2, 0.0, 0.1, 0.3
-        ],
-        "smoothed_failure_rate": [
-            0.1, 0.01, 0.05, 0.15
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "run_id": ["r1", "r1", "r2", "r2"],
+            "test_id": ["A", "B", "A", "B"],
+            "build_key": ["b1", "b1", "b2", "b2"],
+            "timestamp": [
+                "2023-01-01",
+                "2023-01-01",
+                "2023-01-02",
+                "2023-01-02",
+            ],
+            "failed": [1, 0, 0, 1],
+            "historical_failure_rate": [0.2, 0.0, 0.1, 0.3],
+            "smoothed_failure_rate": [0.1, 0.01, 0.05, 0.15],
+        }
+    )
 
 
 @pytest.fixture
 def scores():
-    return np.array([
-        0.9, 0.1, 0.2, 0.8
-    ])
+    return np.array([0.9, 0.1, 0.2, 0.8])
 
 
 def test_safe_divide():
@@ -239,13 +234,9 @@ def test_unknown_model():
 
 
 def test_partition_validation(context):
-    matrix = sparse.csr_matrix(
-        np.ones((4, 3))
-    )
+    matrix = sparse.csr_matrix(np.ones((4, 3)))
 
-    labels = context[
-        "failed"
-    ].to_numpy()
+    labels = context["failed"].to_numpy()
 
     assert validate_partition(
         matrix,
@@ -255,9 +246,7 @@ def test_partition_validation(context):
 
 
 def test_partition_mismatch(context):
-    matrix = sparse.csr_matrix(
-        np.ones((3, 3))
-    )
+    matrix = sparse.csr_matrix(np.ones((3, 3)))
 
     with pytest.raises(ValueError):
         validate_partition(
@@ -268,9 +257,7 @@ def test_partition_mismatch(context):
 
 
 def test_partition_label_mismatch(context):
-    matrix = sparse.csr_matrix(
-        np.ones((4, 3))
-    )
+    matrix = sparse.csr_matrix(np.ones((4, 3)))
 
     with pytest.raises(ValueError):
         validate_partition(
@@ -281,12 +268,14 @@ def test_partition_label_mismatch(context):
 
 
 def test_small_model_training():
-    X = sparse.csr_matrix([
-        [0.0, 0.0],
-        [0.1, 0.2],
-        [1.0, 1.0],
-        [0.9, 0.8],
-    ])
+    X = sparse.csr_matrix(
+        [
+            [0.0, 0.0],
+            [0.1, 0.2],
+            [1.0, 1.0],
+            [0.9, 0.8],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
@@ -313,8 +302,10 @@ def test_small_model_training():
 
 def test_partition_overlap(context):
     with pytest.raises(ValueError):
-        verify_partition_isolation({
-            "train": context,
-            "validation": context,
-            "test": context,
-        })
+        verify_partition_isolation(
+            {
+                "train": context,
+                "validation": context,
+                "test": context,
+            }
+        )

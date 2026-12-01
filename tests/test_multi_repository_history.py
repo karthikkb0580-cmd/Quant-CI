@@ -2,10 +2,12 @@ import pandas as pd
 import pytest
 
 from src.features.multi_repository_history import (
-    TestHistory as ExecutionHistory,
     FEATURE_COLUMNS,
     generate_features,
     validate_data,
+)
+from src.features.multi_repository_history import (
+    TestHistory as ExecutionHistory,
 )
 
 
@@ -22,25 +24,21 @@ def sample_data(timestamp):
     records = []
 
     for index in range(5):
-        start = timestamp + pd.Timedelta(
-            days=index
-        )
+        start = timestamp + pd.Timedelta(days=index)
 
-        records.append({
-            "project": "sample",
-            "run_id": f"run{index}",
-            "build_key": f"build{index}",
-            "stage_id": "single",
-            "test_id": "TestA",
-            "timestamp": start,
-            "completion_timestamp": (
-                start + pd.Timedelta(hours=1)
-            ),
-            "failed": int(index % 2 == 0),
-            "duration_seconds": float(
-                10 + index
-            ),
-        })
+        records.append(
+            {
+                "project": "sample",
+                "run_id": f"run{index}",
+                "build_key": f"build{index}",
+                "stage_id": "single",
+                "test_id": "TestA",
+                "timestamp": start,
+                "completion_timestamp": (start + pd.Timedelta(hours=1)),
+                "failed": int(index % 2 == 0),
+                "duration_seconds": float(10 + index),
+            }
+        )
 
     return pd.DataFrame(records)
 
@@ -48,18 +46,18 @@ def sample_data(timestamp):
 def test_feature_count(timestamp):
     history = ExecutionHistory()
 
-    assert len(
-        history.features(timestamp)
-    ) == 16
+    assert len(history.features(timestamp)) == 16
 
 
 def test_new_test(timestamp):
     history = ExecutionHistory()
 
-    features = dict(zip(
-        FEATURE_COLUMNS,
-        history.features(timestamp),
-    ))
+    features = dict(
+        zip(
+            FEATURE_COLUMNS,
+            history.features(timestamp),
+        )
+    )
 
     assert features["is_new_test"] == 1
 
@@ -112,14 +110,14 @@ def test_even_median(timestamp):
 def test_smoothed_rate(timestamp):
     history = ExecutionHistory()
 
-    features = dict(zip(
-        FEATURE_COLUMNS,
-        history.features(timestamp),
-    ))
+    features = dict(
+        zip(
+            FEATURE_COLUMNS,
+            history.features(timestamp),
+        )
+    )
 
-    assert features[
-        "smoothed_failure_rate"
-    ] == pytest.approx(0.01)
+    assert features["smoothed_failure_rate"] == pytest.approx(0.01)
 
 
 def test_consecutive_failures(timestamp):
@@ -172,27 +170,17 @@ def test_future_information(timestamp):
 
 
 def test_walk_forward(sample_data):
-    result = generate_features(
-        sample_data
-    )
+    result = generate_features(sample_data)
 
-    assert result[
-        "historical_executions"
-    ].tolist() == [0, 1, 2, 3, 4]
+    assert result["historical_executions"].tolist() == [0, 1, 2, 3, 4]
 
 
 def test_current_outcome_not_used(sample_data):
-    result = generate_features(
-        sample_data
-    )
+    result = generate_features(sample_data)
 
-    assert result.iloc[0][
-        "historical_failures"
-    ] == 0
+    assert result.iloc[0]["historical_failures"] == 0
 
-    assert result.iloc[1][
-        "historical_failures"
-    ] == 1
+    assert result.iloc[1]["historical_failures"] == 1
 
 
 def test_overlapping_builds(sample_data):
@@ -201,13 +189,9 @@ def test_overlapping_builds(sample_data):
         "completion_timestamp",
     ] += pd.Timedelta(days=2)
 
-    result = generate_features(
-        sample_data
-    )
+    result = generate_features(sample_data)
 
-    assert result.iloc[1][
-        "historical_executions"
-    ] == 0
+    assert result.iloc[1]["historical_executions"] == 0
 
 
 def test_same_build_isolation(sample_data):
@@ -217,22 +201,18 @@ def test_same_build_isolation(sample_data):
 
     extra["stage_id"] = "other_stage"
 
-    dataframe = pd.concat([
-        sample_data,
-        extra,
-    ])
-
-    result = generate_features(
-        dataframe
+    dataframe = pd.concat(
+        [
+            sample_data,
+            extra,
+        ]
     )
 
-    first_build = result[
-        result["build_key"] == "build0"
-    ]
+    result = generate_features(dataframe)
 
-    assert first_build[
-        "historical_executions"
-    ].eq(0).all()
+    first_build = result[result["build_key"] == "build0"]
+
+    assert first_build["historical_executions"].eq(0).all()
 
 
 def test_stage_isolation(sample_data):
@@ -241,56 +221,40 @@ def test_stage_isolation(sample_data):
         "stage_id",
     ] = "different_stage"
 
-    result = generate_features(
-        sample_data
-    )
+    result = generate_features(sample_data)
 
-    assert result.iloc[1][
-        "historical_executions"
-    ] == 0
+    assert result.iloc[1]["historical_executions"] == 0
 
 
 def test_missing_columns(sample_data):
     with pytest.raises(ValueError):
-        validate_data(
-            sample_data.drop(
-                columns=["failed"]
-            )
-        )
+        validate_data(sample_data.drop(columns=["failed"]))
 
 
 def test_duplicate_execution(sample_data):
-    dataframe = pd.concat([
-        sample_data,
-        sample_data.iloc[[0]],
-    ])
+    dataframe = pd.concat(
+        [
+            sample_data,
+            sample_data.iloc[[0]],
+        ]
+    )
 
     with pytest.raises(ValueError):
         validate_data(dataframe)
 
 
 def test_no_missing_features(sample_data):
-    result = generate_features(
-        sample_data
-    )
+    result = generate_features(sample_data)
 
-    assert not result[
-        FEATURE_COLUMNS
-    ].isna().any().any()
+    assert not result[FEATURE_COLUMNS].isna().any().any()
 
 
 def test_outcome_mutation(sample_data):
-    original = generate_features(
-        sample_data
-    )
+    original = generate_features(sample_data)
 
-    sample_data.loc[2, "failed"] = (
-        1 - sample_data.loc[2, "failed"]
-    )
+    sample_data.loc[2, "failed"] = 1 - sample_data.loc[2, "failed"]
 
-    modified = generate_features(
-        sample_data
-    )
+    modified = generate_features(sample_data)
 
     pd.testing.assert_series_equal(
         original.loc[2, FEATURE_COLUMNS],

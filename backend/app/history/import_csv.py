@@ -1,12 +1,11 @@
-﻿import argparse
+import argparse
 import csv
 import hashlib
 import json
 import math
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 REQUIRED_COLUMNS = {
     "project",
@@ -71,14 +70,12 @@ def parse_row(row, source_file, line_number):
     if not project or not run_id or not test_id:
         raise ValueError("Missing required identifier")
 
-    timestamp = datetime.fromisoformat(
-        row["timestamp"].strip().replace("Z", "+00:00")
-    )
+    timestamp = datetime.fromisoformat(row["timestamp"].strip())
 
     if timestamp.tzinfo is None or timestamp.utcoffset() is None:
         raise ValueError("Timestamp must contain timezone")
 
-    observed_at = timestamp.astimezone(timezone.utc).isoformat()
+    observed_at = timestamp.astimezone(UTC).isoformat()
 
     label = row["failed"].strip()
 
@@ -155,9 +152,7 @@ def import_csv(source, database, batch_size=5000):
             missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
 
             if missing:
-                raise ValueError(
-                    f"Missing required columns: {sorted(missing)}"
-                )
+                raise ValueError(f"Missing required columns: {sorted(missing)}")
 
             batch = []
             count = 0
@@ -166,9 +161,7 @@ def import_csv(source, database, batch_size=5000):
 
             try:
                 for line_number, row in enumerate(reader, start=2):
-                    batch.append(
-                        parse_row(row, str(source), line_number)
-                    )
+                    batch.append(parse_row(row, str(source), line_number))
 
                     if len(batch) >= batch_size:
                         connection.executemany(
@@ -229,7 +222,7 @@ def import_csv(source, database, batch_size=5000):
                         source_hash,
                         str(source),
                         count,
-                        datetime.now(timezone.utc).isoformat(),
+                        datetime.now(UTC).isoformat(),
                     ),
                 )
 

@@ -1,10 +1,9 @@
-﻿import csv
+import csv
 import sqlite3
 
 import pytest
 
 from backend.app.history.import_csv import import_csv
-
 
 FIELDS = [
     "project",
@@ -50,9 +49,7 @@ def test_import_valid_csv(tmp_path):
     assert result["imported_rows"] == 1
 
     with sqlite3.connect(database) as connection:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM ci_executions"
-        ).fetchone()[0]
+        count = connection.execute("SELECT COUNT(*) FROM ci_executions").fetchone()[0]
 
     assert count == 1
 
@@ -86,9 +83,7 @@ def test_invalid_label_rolls_back(tmp_path):
         import_csv(source, database)
 
     with sqlite3.connect(database) as connection:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM ci_executions"
-        ).fetchone()[0]
+        count = connection.execute("SELECT COUNT(*) FROM ci_executions").fetchone()[0]
 
     assert count == 0
 
@@ -105,9 +100,7 @@ def test_duplicate_execution_rolls_back(tmp_path):
         import_csv(source, database)
 
     with sqlite3.connect(database) as connection:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM ci_executions"
-        ).fetchone()[0]
+        count = connection.execute("SELECT COUNT(*) FROM ci_executions").fetchone()[0]
 
     assert count == 0
 

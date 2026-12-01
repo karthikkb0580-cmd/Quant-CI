@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 
 from src.optimization.random_sampling import (
-    generate_random_states,
-    generate_random_counts,
-    safe_mean,
     create_comparison,
+    generate_random_counts,
+    generate_random_states,
+    safe_mean,
 )
 
 
@@ -99,9 +99,7 @@ def test_count_total():
         42,
     )
 
-    assert sum(
-        counts.values()
-    ) == 4096
+    assert sum(counts.values()) == 4096
 
 
 def test_bitstring_lengths():
@@ -111,10 +109,7 @@ def test_bitstring_lengths():
         42,
     )
 
-    assert all(
-        len(bitstring) == 14
-        for bitstring in counts
-    )
+    assert all(len(bitstring) == 14 for bitstring in counts)
 
 
 def test_bitstring_values():
@@ -124,12 +119,7 @@ def test_bitstring_values():
         42,
     )
 
-    assert all(
-        set(bitstring).issubset(
-            {"0", "1"}
-        )
-        for bitstring in counts
-    )
+    assert all(set(bitstring).issubset({"0", "1"}) for bitstring in counts)
 
 
 def test_uniform_distribution():
@@ -139,34 +129,21 @@ def test_uniform_distribution():
         42,
     )
 
-    means = states.mean(
-        axis=0
-    )
+    means = states.mean(axis=0)
 
-    assert np.all(
-        np.abs(means - 0.5)
-        < 0.03
-    )
+    assert np.all(np.abs(means - 0.5) < 0.03)
 
 
 def test_safe_mean():
-    values = pd.Series(
-        [0.5, 1.0]
-    )
+    values = pd.Series([0.5, 1.0])
 
-    assert safe_mean(
-        values
-    ) == pytest.approx(0.75)
+    assert safe_mean(values) == pytest.approx(0.75)
 
 
 def test_missing_mean():
-    values = pd.Series(
-        [np.nan, np.nan]
-    )
+    values = pd.Series([np.nan, np.nan])
 
-    assert safe_mean(
-        values
-    ) is None
+    assert safe_mean(values) is None
 
 
 @pytest.fixture
@@ -218,25 +195,17 @@ def comparison_data():
 
 
 def test_comparison(comparison_data):
-    result = create_comparison(
-        *comparison_data
-    )
+    result = create_comparison(*comparison_data)
 
     assert len(result) == 1
 
-    assert result.iloc[0][
-        "raw_qaoa_advantage"
-    ] == pytest.approx(0.2)
+    assert result.iloc[0]["raw_qaoa_advantage"] == pytest.approx(0.2)
 
-    assert result.iloc[0][
-        "hybrid_qaoa_advantage"
-    ] == pytest.approx(0.0)
+    assert result.iloc[0]["hybrid_qaoa_advantage"] == pytest.approx(0.0)
 
 
 def test_mismatched_shots(comparison_data):
-    random_data, qaoa_data, hybrid_data = (
-        comparison_data
-    )
+    random_data, qaoa_data, hybrid_data = comparison_data
 
     qaoa_data["shots"] = 4096
 

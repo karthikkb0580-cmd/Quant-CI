@@ -1,5 +1,4 @@
 import ast
-import json
 from collections import Counter
 from pathlib import Path
 
@@ -7,9 +6,20 @@ MAX_SOURCE_BYTES = 2_000_000
 MAX_ANALYSIS_FILES = 10_000
 
 EXCLUDED_DIRECTORIES = {
-    ".git", ".venv", "venv", "env", "node_modules",
-    "__pycache__", ".pytest_cache", ".mypy_cache",
-    ".next", "dist", "build", "target", "coverage", ".tox",
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".next",
+    "dist",
+    "build",
+    "target",
+    "coverage",
+    ".tox",
 }
 
 MANIFEST_FILES = {
@@ -108,10 +118,13 @@ def _nesting_depth(node):
         maximum = depth
 
         for child in ast.iter_child_nodes(current):
-            if isinstance(
-                child,
-                (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef),
-            ) and child is not node:
+            if (
+                isinstance(
+                    child,
+                    (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef),
+                )
+                and child is not node
+            ):
                 continue
 
             next_depth = depth + 1 if isinstance(child, branching) else depth
@@ -134,16 +147,16 @@ def _functions(tree):
                 child,
                 (ast.FunctionDef, ast.AsyncFunctionDef),
             ):
-                functions.append({
-                    "name": prefix + child.name,
-                    "line": child.lineno,
-                    "lines_of_code": (
-                        child.end_lineno - child.lineno + 1
-                    ),
-                    "cyclomatic_complexity": _node_complexity(child),
-                    "nesting_depth": _nesting_depth(child),
-                    "async": isinstance(child, ast.AsyncFunctionDef),
-                })
+                functions.append(
+                    {
+                        "name": prefix + child.name,
+                        "line": child.lineno,
+                        "lines_of_code": (child.end_lineno - child.lineno + 1),
+                        "cyclomatic_complexity": _node_complexity(child),
+                        "nesting_depth": _nesting_depth(child),
+                        "async": isinstance(child, ast.AsyncFunctionDef),
+                    }
+                )
 
                 visit(child, prefix + child.name + ".")
 
@@ -163,9 +176,8 @@ def _imports(tree):
             for alias in node.names:
                 imports.add(alias.name.split(".")[0])
 
-        elif isinstance(node, ast.ImportFrom):
-            if node.level == 0 and node.module:
-                imports.add(node.module.split(".")[0])
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            imports.add(node.module.split(".")[0])
 
     return sorted(imports)
 
@@ -182,33 +194,40 @@ def _security_indicators(tree):
         if isinstance(node.func, ast.Name):
             name = node.func.id
 
-        elif isinstance(node.func, ast.Attribute):
-            if isinstance(node.func.value, ast.Name):
-                name = node.func.value.id + "." + node.func.attr
+        elif isinstance(node.func, ast.Attribute) and isinstance(
+            node.func.value, ast.Name
+        ):
+            name = node.func.value.id + "." + node.func.attr
 
         if name in {"eval", "exec"}:
-            findings.append({
-                "line": node.lineno,
-                "rule": "dynamic_code_execution",
-                "severity": "medium",
-                "message": f"Call to {name} requires review",
-            })
+            findings.append(
+                {
+                    "line": node.lineno,
+                    "rule": "dynamic_code_execution",
+                    "severity": "medium",
+                    "message": f"Call to {name} requires review",
+                }
+            )
 
         elif name in {"pickle.load", "pickle.loads"}:
-            findings.append({
-                "line": node.lineno,
-                "rule": "unsafe_deserialization",
-                "severity": "medium",
-                "message": "Pickle deserialization requires trusted input",
-            })
+            findings.append(
+                {
+                    "line": node.lineno,
+                    "rule": "unsafe_deserialization",
+                    "severity": "medium",
+                    "message": "Pickle deserialization requires trusted input",
+                }
+            )
 
         elif name in {"os.system", "os.popen"}:
-            findings.append({
-                "line": node.lineno,
-                "rule": "shell_execution",
-                "severity": "medium",
-                "message": "Shell command execution requires review",
-            })
+            findings.append(
+                {
+                    "line": node.lineno,
+                    "rule": "shell_execution",
+                    "severity": "medium",
+                    "message": "Shell command execution requires review",
+                }
+            )
 
         elif name in {
             "subprocess.run",
@@ -223,12 +242,14 @@ def _security_indicators(tree):
             )
 
             if shell_true:
-                findings.append({
-                    "line": node.lineno,
-                    "rule": "subprocess_shell_true",
-                    "severity": "medium",
-                    "message": "Subprocess shell=True requires review",
-                })
+                findings.append(
+                    {
+                        "line": node.lineno,
+                        "rule": "subprocess_shell_true",
+                        "severity": "medium",
+                        "message": "Subprocess shell=True requires review",
+                    }
+                )
 
     return findings
 
@@ -242,7 +263,7 @@ def analyze_python_file(path: Path):
 
     try:
         source = path.read_text(encoding="utf-8")
-    except (UnicodeError, OSError):
+    except UnicodeError, OSError:
         return {
             "status": "skipped",
             "reason": "source_unreadable",
@@ -250,7 +271,7 @@ def analyze_python_file(path: Path):
 
     try:
         tree = ast.parse(source, filename=path.name)
-    except (SyntaxError, ValueError):
+    except SyntaxError, ValueError:
         return {
             "status": "syntax_error",
             "reason": "python_parse_failed",
@@ -279,10 +300,7 @@ def analyze_python_file(path: Path):
 
     risk_score = min(
         100,
-        complexity_points
-        + nesting_points
-        + size_points
-        + security_points,
+        complexity_points + nesting_points + size_points + security_points,
     )
 
     return {
@@ -296,9 +314,7 @@ def analyze_python_file(path: Path):
         "max_nesting_depth": max_nesting,
         "risk_score": risk_score,
         "risk_level": (
-            "high" if risk_score >= 70
-            else "medium" if risk_score >= 35
-            else "low"
+            "high" if risk_score >= 70 else "medium" if risk_score >= 35 else "low"
         ),
     }
 
@@ -336,23 +352,22 @@ def analyze_repository_static(root: Path):
         elif result["status"] == "syntax_error":
             syntax_error_count += 1
 
-        files.append({
-            "path": relative,
-            **result,
-        })
+        files.append(
+            {
+                "path": relative,
+                **result,
+            }
+        )
 
-    analyzed_files = [
-        item for item in files
-        if item["status"] == "analyzed"
-    ]
+    analyzed_files = [item for item in files if item["status"] == "analyzed"]
 
     average_risk = (
         round(
-            sum(item["risk_score"] for item in analyzed_files)
-            / len(analyzed_files),
+            sum(item["risk_score"] for item in analyzed_files) / len(analyzed_files),
             2,
         )
-        if analyzed_files else 0.0
+        if analyzed_files
+        else 0.0
     )
 
     return {

@@ -1,10 +1,9 @@
 import json
 import zipfile
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 import pandas as pd
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -43,14 +42,10 @@ def discover_repositories(archive_path):
             if entry.is_dir():
                 continue
 
-            parts = entry.filename.replace(
-                "\\", "/"
-            ).split("/")
+            parts = entry.filename.replace("\\", "/").split("/")
 
             if "processed_test_result" in parts:
-                index = parts.index(
-                    "processed_test_result"
-                )
+                index = parts.index("processed_test_result")
 
                 if len(parts) <= index + 2:
                     continue
@@ -59,17 +54,11 @@ def discover_repositories(archive_path):
                 run = parts[index + 2]
 
                 if parts[-1] == "test_class.csv.zip":
-                    repositories[project][
-                        "test_result_archives"
-                    ] += 1
+                    repositories[project]["test_result_archives"] += 1
 
-                    repositories[project][
-                        "test_runs"
-                    ].add(run)
+                    repositories[project]["test_runs"].add(run)
 
-                    repositories[project][
-                        "uncompressed_bytes"
-                    ] += entry.file_size
+                    repositories[project]["uncompressed_bytes"] += entry.file_size
 
             if "shadata" in parts:
                 index = parts.index("shadata")
@@ -85,50 +74,31 @@ def discover_repositories(archive_path):
                 run = parts[index + 3]
 
                 if parts[-1].endswith(".json"):
-                    repositories[project][
-                        "commit_files"
-                    ] += 1
+                    repositories[project]["commit_files"] += 1
 
-                    repositories[project][
-                        "commit_runs"
-                    ].add(run)
+                    repositories[project]["commit_runs"].add(run)
 
-                    repositories[project][
-                        "uncompressed_bytes"
-                    ] += entry.file_size
+                    repositories[project]["uncompressed_bytes"] += entry.file_size
 
     records = []
 
     for project, values in repositories.items():
-        matched_runs = values[
-            "test_runs"
-        ].intersection(
-            values["commit_runs"]
-        )
+        matched_runs = values["test_runs"].intersection(values["commit_runs"])
 
-        records.append({
-            "repository": project,
-            "test_result_archives": values[
-                "test_result_archives"
-            ],
-            "commit_files": values[
-                "commit_files"
-            ],
-            "test_runs": len(
-                values["test_runs"]
-            ),
-            "commit_runs": len(
-                values["commit_runs"]
-            ),
-            "matched_runs": len(
-                matched_runs
-            ),
-            "uncompressed_size_mb": round(
-                values["uncompressed_bytes"]
-                / (1024 * 1024),
-                2,
-            ),
-        })
+        records.append(
+            {
+                "repository": project,
+                "test_result_archives": values["test_result_archives"],
+                "commit_files": values["commit_files"],
+                "test_runs": len(values["test_runs"]),
+                "commit_runs": len(values["commit_runs"]),
+                "matched_runs": len(matched_runs),
+                "uncompressed_size_mb": round(
+                    values["uncompressed_bytes"] / (1024 * 1024),
+                    2,
+                ),
+            }
+        )
 
     return records
 
@@ -142,9 +112,7 @@ def main():
     archives = discover_archives()
 
     if not archives:
-        raise FileNotFoundError(
-            "No large ZIP archives found under data/raw"
-        )
+        raise FileNotFoundError("No large ZIP archives found under data/raw")
 
     print("=" * 70)
     print("QUANTCI MULTI-REPOSITORY DISCOVERY")
@@ -155,25 +123,17 @@ def main():
     for archive_path in archives:
         print(f"\nInspecting: {archive_path}")
 
-        records = discover_repositories(
-            archive_path
-        )
+        records = discover_repositories(archive_path)
 
         for record in records:
-            record["source_archive"] = str(
-                archive_path.relative_to(BASE_DIR)
-            )
+            record["source_archive"] = str(archive_path.relative_to(BASE_DIR))
 
         all_records.extend(records)
 
     if not all_records:
-        raise ValueError(
-            "No compatible repository structures found"
-        )
+        raise ValueError("No compatible repository structures found")
 
-    summary = pd.DataFrame(
-        all_records
-    ).sort_values(
+    summary = pd.DataFrame(all_records).sort_values(
         ["matched_runs", "test_result_archives"],
         ascending=False,
     )
@@ -185,17 +145,11 @@ def main():
 
     report = {
         "archives_inspected": len(archives),
-        "repositories_discovered": int(
-            summary["repository"].nunique()
-        ),
-        "repositories": summary.to_dict(
-            orient="records"
-        ),
+        "repositories_discovered": int(summary["repository"].nunique()),
+        "repositories": summary.to_dict(orient="records"),
     }
 
-    report_path = (
-        OUTPUT_DIR / "repository_inventory.json"
-    )
+    report_path = OUTPUT_DIR / "repository_inventory.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),
@@ -204,11 +158,7 @@ def main():
 
     print("\nAvailable repositories\n")
 
-    print(
-        summary.drop(
-            columns=["source_archive"]
-        ).to_string(index=False)
-    )
+    print(summary.drop(columns=["source_archive"]).to_string(index=False))
 
     print(
         "\nRepositories discovered:",

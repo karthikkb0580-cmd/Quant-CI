@@ -1,7 +1,6 @@
-﻿import json
+import json
 import sqlite3
 from pathlib import Path
-
 
 DATABASE = Path("data/processed/history/quantci_history.sqlite3")
 OUTPUT = Path("results/history/boundary_analysis.json")
@@ -51,9 +50,7 @@ def analyze_repository(connection, repository):
         suffix_min[index] = current_min
 
     valid = [
-        index
-        for index in range(1, count)
-        if prefix_max[index - 1] < suffix_min[index]
+        index for index in range(1, count) if prefix_max[index - 1] < suffix_min[index]
     ]
 
     target_train = count * 0.70
@@ -70,23 +67,24 @@ def analyze_repository(connection, repository):
             validation_count = validation_end - train_end
             test_count = count - validation_end
 
-            score = (
-                abs(train_end - target_train)
-                + abs(validation_end - target_validation_end)
+            score = abs(train_end - target_train) + abs(
+                validation_end - target_validation_end
             )
 
-            candidates.append({
-                "train_end": train_end,
-                "validation_end": validation_end,
-                "train_commits": train_count,
-                "validation_commits": validation_count,
-                "test_commits": test_count,
-                "score": score,
-                "train_latest": prefix_max[train_end - 1],
-                "validation_earliest": suffix_min[train_end],
-                "validation_latest": prefix_max[validation_end - 1],
-                "test_earliest": suffix_min[validation_end],
-            })
+            candidates.append(
+                {
+                    "train_end": train_end,
+                    "validation_end": validation_end,
+                    "train_commits": train_count,
+                    "validation_commits": validation_count,
+                    "test_commits": test_count,
+                    "score": score,
+                    "train_latest": prefix_max[train_end - 1],
+                    "validation_earliest": suffix_min[train_end],
+                    "validation_latest": prefix_max[validation_end - 1],
+                    "test_earliest": suffix_min[validation_end],
+                }
+            )
 
     candidates.sort(
         key=lambda item: (

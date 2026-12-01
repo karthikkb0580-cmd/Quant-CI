@@ -1,5 +1,8 @@
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+from backend.app.database import database_url
 
 
 @dataclass(frozen=True)
@@ -10,6 +13,7 @@ class Settings:
     max_upload_bytes: int = 500_000_000
     hard_upload_ceiling_bytes: int = 1_000_000_000
     max_concurrent_jobs: int = 1
+    cors_origins: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not 0 < self.max_upload_bytes <= self.hard_upload_ceiling_bytes:
@@ -21,14 +25,32 @@ class Settings:
         if self.environment not in {"development", "test", "production"}:
             raise ValueError("Invalid environment")
 
+        for origin in self.cors_origins:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+            ):
+                raise ValueError("Invalid CORS origin")
+
 
 def get_settings() -> Settings:
+    database_url()
     return Settings(
         environment=os.getenv("QUANTCI_ENV", "development"),
-        max_upload_bytes=int(
-            os.getenv("QUANTCI_MAX_UPLOAD_BYTES", "500000000")
-        ),
-        max_concurrent_jobs=int(
-            os.getenv("QUANTCI_MAX_CONCURRENT_JOBS", "1")
+        max_upload_bytes=int(os.getenv("QUANTCI_MAX_UPLOAD_BYTES", "500000000")),
+        max_concurrent_jobs=int(os.getenv("QUANTCI_MAX_CONCURRENT_JOBS", "1")),
+        cors_origins=tuple(
+            filter(
+                None,
+                (
+                    value.strip()
+                    for value in os.getenv("QUANTCI_CORS_ORIGINS", "").split(",")
+                ),
+            )
         ),
     )

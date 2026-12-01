@@ -5,17 +5,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.optimization.candidates import prepare_candidates
-from src.optimization.objective import create_problem
-from src.optimization.greedy import solve_greedy
-from src.optimization.ortools_solver import solve_ortools
-
 from src.evaluation.heldout_evaluation import (
-    select_baseline,
     evaluate_run,
+    select_baseline,
     summarize_results,
 )
-
+from src.optimization.candidates import prepare_candidates
+from src.optimization.greedy import solve_greedy
+from src.optimization.objective import create_problem
+from src.optimization.ortools_solver import solve_ortools
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -28,12 +26,7 @@ INPUT_FILE = (
     / "combined_test_predictions.csv"
 )
 
-OUTPUT_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "optimization"
-)
+OUTPUT_DIR = BASE_DIR / "results" / "multi_repository" / "optimization"
 
 PROJECTS = ["karaf", "hbase"]
 
@@ -75,14 +68,10 @@ REQUIRED_COLUMNS = [
 
 
 def validate_predictions(dataframe):
-    missing = set(REQUIRED_COLUMNS).difference(
-        dataframe.columns
-    )
+    missing = set(REQUIRED_COLUMNS).difference(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     if dataframe.empty:
         raise ValueError("Empty predictions")
@@ -90,9 +79,7 @@ def validate_predictions(dataframe):
     if dataframe[REQUIRED_COLUMNS].isna().any().any():
         raise ValueError("Missing prediction values")
 
-    if dataframe.duplicated(
-        ["project", "run_id", "test_id"]
-    ).any():
+    if dataframe.duplicated(["project", "run_id", "test_id"]).any():
         raise ValueError("Duplicate executions")
 
     if not dataframe["failed"].isin([0, 1]).all():
@@ -105,27 +92,21 @@ def validate_predictions(dataframe):
         "smoothed_failure_rate",
     ]:
         if not np.isfinite(dataframe[column]).all():
-            raise ValueError(
-                f"Non-finite values in {column}"
-            )
+            raise ValueError(f"Non-finite values in {column}")
 
     for column in [
         "duration_seconds",
         "estimated_duration_seconds",
     ]:
         if dataframe[column].lt(0).any():
-            raise ValueError(
-                f"Negative values in {column}"
-            )
+            raise ValueError(f"Negative values in {column}")
 
     for column in [
         "failure_score",
         "smoothed_failure_rate",
     ]:
         if not dataframe[column].between(0, 1).all():
-            raise ValueError(
-                f"Invalid scores in {column}"
-            )
+            raise ValueError(f"Invalid scores in {column}")
 
     return dataframe
 
@@ -144,10 +125,9 @@ def load_predictions():
     if set(dataframe["project"].unique()) != set(PROJECTS):
         raise ValueError("Unexpected repositories")
 
-    dataframe["estimated_duration_seconds"] = (
-        dataframe["estimated_duration_seconds"]
-        .clip(lower=0.1)
-    )
+    dataframe["estimated_duration_seconds"] = dataframe[
+        "estimated_duration_seconds"
+    ].clip(lower=0.1)
 
     return dataframe
 
@@ -191,9 +171,7 @@ def select_tests(
 
         return result["selected_tests"]
 
-    raise ValueError(
-        f"Unknown algorithm: {algorithm}"
-    )
+    raise ValueError(f"Unknown algorithm: {algorithm}")
 
 
 def prepare_run_candidates(dataframe, run_id):
@@ -215,9 +193,7 @@ def prepare_run_candidates(dataframe, run_id):
 
     if extra_columns:
         candidates = candidates.merge(
-            dataframe[
-                ["test_id"] + extra_columns
-            ],
+            dataframe[["test_id"] + extra_columns],
             on="test_id",
             how="left",
             validate="one_to_one",
@@ -232,15 +208,10 @@ def prepare_run_candidates(dataframe, run_id):
 def run_experiments(dataframe):
     records = []
 
-    total_runs = dataframe.groupby(
-        ["project", "run_id"]
-    ).ngroups
+    total_runs = dataframe.groupby(["project", "run_id"]).ngroups
 
-    completed = 0
-
-    for (project, run_id), group in dataframe.groupby(
-        ["project", "run_id"],
-        sort=True,
+    for run_index, ((project, run_id), group) in enumerate(
+        dataframe.groupby(["project", "run_id"], sort=True)
     ):
         group = group.reset_index(drop=True)
 
@@ -257,12 +228,10 @@ def run_experiments(dataframe):
                     candidates,
                     algorithm,
                     budget,
-                    RANDOM_SEED + completed,
+                    RANDOM_SEED + run_index,
                 )
 
-                solver_seconds = (
-                    time.perf_counter() - started
-                )
+                solver_seconds = time.perf_counter() - started
 
                 metrics = evaluate_run(
                     group,
@@ -271,20 +240,19 @@ def run_experiments(dataframe):
                     budget,
                 )
 
-                records.append({
-                    "project": project,
-                    "run_id": run_id,
-                    "algorithm": algorithm,
-                    "budget_seconds": budget,
-                    "solver_seconds": solver_seconds,
-                    **metrics,
-                })
-
-        completed += 1
+                records.append(
+                    {
+                        "project": project,
+                        "run_id": run_id,
+                        "algorithm": algorithm,
+                        "budget_seconds": budget,
+                        "solver_seconds": solver_seconds,
+                        **metrics,
+                    }
+                )
 
         print(
-            f"[{completed}/{total_runs}] "
-            f"{project} | {run_id}",
+            f"[{run_index + 1}/{total_runs}] {project} | {run_id}",
             flush=True,
         )
 
@@ -294,9 +262,7 @@ def run_experiments(dataframe):
 def summarize_by_repository(experiments):
     records = []
 
-    for project, group in experiments.groupby(
-        "project"
-    ):
+    for project, group in experiments.groupby("project"):
         summary = summarize_results(group)
 
         summary = pd.DataFrame(summary)
@@ -329,42 +295,30 @@ def main():
 
     dataframe = load_predictions()
 
-    print(
-        f"Executions: {len(dataframe):,}"
-    )
+    print(f"Executions: {len(dataframe):,}")
 
-    print(
-        f"Failures: {int(dataframe['failed'].sum())}"
-    )
+    print(f"Failures: {int(dataframe['failed'].sum())}")
 
     print(
         "Runs:",
-        dataframe.groupby(
-            ["project", "run_id"]
-        ).ngroups,
+        dataframe.groupby(["project", "run_id"]).ngroups,
     )
 
-    experiments = run_experiments(
-        dataframe
-    )
+    experiments = run_experiments(dataframe)
 
     experiments.to_csv(
         OUTPUT_DIR / "optimization_runs.csv",
         index=False,
     )
 
-    summary = summarize_by_repository(
-        experiments
-    )
+    summary = summarize_by_repository(experiments)
 
     summary.to_csv(
         OUTPUT_DIR / "optimization_summary.csv",
         index=False,
     )
 
-    pooled = pd.DataFrame(
-        summarize_results(experiments)
-    )
+    pooled = pd.DataFrame(summarize_results(experiments))
 
     pooled.to_csv(
         OUTPUT_DIR / "pooled_summary.csv",
@@ -375,14 +329,8 @@ def main():
         "projects": PROJECTS,
         "partition": "global_test",
         "test_rows": len(dataframe),
-        "test_failures": int(
-            dataframe["failed"].sum()
-        ),
-        "test_runs": int(
-            dataframe.groupby(
-                ["project", "run_id"]
-            ).ngroups
-        ),
+        "test_failures": int(dataframe["failed"].sum()),
+        "test_runs": int(dataframe.groupby(["project", "run_id"]).ngroups),
         "algorithms": ALGORITHMS,
         "budgets_seconds": BUDGETS,
         "maximum_candidates": MAX_CANDIDATES,
@@ -394,20 +342,12 @@ def main():
         "runtime_measurement": "cumulative_serial_test_duration",
         "duration_constraint": "historical_estimated_duration",
         "random_repetitions_per_run": 1,
-        "repository_results": json.loads(
-            summary.to_json(orient="records")
-        ),
-        "pooled_results": json.loads(
-            pooled.to_json(orient="records")
-        ),
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "repository_results": json.loads(summary.to_json(orient="records")),
+        "pooled_results": json.loads(pooled.to_json(orient="records")),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        OUTPUT_DIR / "optimization_report.json"
-    ).write_text(
+    (OUTPUT_DIR / "optimization_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
@@ -425,9 +365,7 @@ def main():
         len(experiments),
     )
 
-    print(
-        "\nMULTI-REPOSITORY OPTIMIZATION COMPLETED"
-    )
+    print("\nMULTI-REPOSITORY OPTIMIZATION COMPLETED")
 
 
 if __name__ == "__main__":

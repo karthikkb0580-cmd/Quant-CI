@@ -1,17 +1,16 @@
-import re
 import json
-
+import re
 from collections import Counter
 from zipfile import ZipFile
 
 import pandas as pd
 
 from src.config import (
-    TEST_RESULTS_DIR,
     COMMIT_DATA_DIR,
     METADATA_FILE,
     PROJECT_NAME,
     RESULTS_DIR,
+    TEST_RESULTS_DIR,
 )
 
 
@@ -42,9 +41,8 @@ def parse_archive_key(path):
 
 
 def load_test_archive(path):
-    with ZipFile(path) as archive:
-        with archive.open("test_class.csv") as source:
-            return pd.read_csv(source)
+    with ZipFile(path) as archive, archive.open("test_class.csv") as source:
+        return pd.read_csv(source)
 
 
 def main():
@@ -57,9 +55,7 @@ def main():
         dtype={"stage_id": str},
     )
 
-    metadata = metadata[
-        metadata["project"] == PROJECT_NAME
-    ].copy()
+    metadata = metadata[metadata["project"] == PROJECT_NAME].copy()
 
     metadata["build_id"] = metadata["build_id"].astype(int)
 
@@ -76,9 +72,7 @@ def main():
 
     metadata_keys = set(metadata_index.index)
 
-    archives = sorted(
-        TEST_RESULTS_DIR.rglob("test_class.csv.zip")
-    )
+    archives = sorted(TEST_RESULTS_DIR.rglob("test_class.csv.zip"))
 
     archive_keys = set()
 
@@ -128,13 +122,9 @@ def main():
             dataframe["last_outcome"].value_counts().to_dict()
         )
 
-        missing_test_names += int(
-            dataframe["testclass"].isna().sum()
-        )
+        missing_test_names += int(dataframe["testclass"].isna().sum())
 
-        missing_outcomes += int(
-            dataframe["outcome"].isna().sum()
-        )
+        missing_outcomes += int(dataframe["outcome"].isna().sum())
 
         duration = pd.to_numeric(
             dataframe["duration"],
@@ -149,25 +139,19 @@ def main():
             ).sum()
         )
 
-        duplicate_rows += int(
-            dataframe.duplicated("testclass").sum()
-        )
+        duplicate_rows += int(dataframe.duplicated("testclass").sum())
 
         build_folder = f"{key[0]}_build{key[1]}"
 
         commit_folder = COMMIT_DATA_DIR / build_folder
 
-        commit_files = list(
-            commit_folder.glob("*.json")
-        )
+        commit_files = list(commit_folder.glob("*.json"))
 
         if not commit_files:
             missing_commit_data += 1
 
         if key not in metadata_keys:
-            unmatched_archives.append(
-                str(path.relative_to(TEST_RESULTS_DIR))
-            )
+            unmatched_archives.append(str(path.relative_to(TEST_RESULTS_DIR)))
             continue
 
         matched_rows += len(dataframe)
@@ -182,8 +166,7 @@ def main():
                 "build_id": key[1],
                 "stage_id": key[2],
                 "outcome_counts": {
-                    str(label): int(count)
-                    for label, count in counts.items()
+                    str(label): int(count) for label, count in counts.items()
                 },
                 "metadata_passed": int(row["num_pass_class"]),
                 "metadata_failed": int(row["num_fail_class"]),
@@ -193,9 +176,7 @@ def main():
         reference_duration = row["test_suite_duration_s"]
 
         if pd.notna(reference_duration) and reference_duration > 0:
-            duration_ratios.append(
-                float(duration.sum() / reference_duration)
-            )
+            duration_ratios.append(float(duration.sum() / reference_duration))
 
     matched_keys = archive_keys & metadata_keys
 
@@ -208,16 +189,13 @@ def main():
         "total_test_rows": total_rows,
         "matched_test_rows": matched_rows,
         "outcome_counts": {
-            str(key): int(value)
-            for key, value in outcome_counts.items()
+            str(key): int(value) for key, value in outcome_counts.items()
         },
         "matched_outcome_counts": {
-            str(key): int(value)
-            for key, value in matched_outcome_counts.items()
+            str(key): int(value) for key, value in matched_outcome_counts.items()
         },
         "previous_outcome_counts": {
-            str(key): int(value)
-            for key, value in previous_outcome_counts.items()
+            str(key): int(value) for key, value in previous_outcome_counts.items()
         },
         "missing_test_names": missing_test_names,
         "missing_outcomes": missing_outcomes,
@@ -225,9 +203,7 @@ def main():
         "duplicate_test_classes": duplicate_rows,
         "missing_commit_data": missing_commit_data,
         "median_duration_ratio": (
-            float(pd.Series(duration_ratios).median())
-            if duration_ratios
-            else None
+            float(pd.Series(duration_ratios).median()) if duration_ratios else None
         ),
     }
 

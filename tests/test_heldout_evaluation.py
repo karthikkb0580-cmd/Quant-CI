@@ -2,26 +2,28 @@ import pandas as pd
 import pytest
 
 from src.evaluation.heldout_evaluation import (
-    safe_divide,
-    validate_data,
-    select_by_order,
-    select_baseline,
     evaluate_run,
+    safe_divide,
+    select_baseline,
+    select_by_order,
     summarize_results,
+    validate_data,
 )
 
 
 @pytest.fixture
 def dataframe():
-    return pd.DataFrame({
-        "run_id": ["R1", "R1", "R1"],
-        "test_id": ["A", "B", "C"],
-        "failed": [1, 0, 1],
-        "duration_seconds": [6.0, 3.0, 8.0],
-        "estimated_duration_seconds": [4.0, 3.0, 5.0],
-        "failure_score": [0.9, 0.2, 0.8],
-        "smoothed_failure_rate": [0.5, 0.1, 0.4],
-    })
+    return pd.DataFrame(
+        {
+            "run_id": ["R1", "R1", "R1"],
+            "test_id": ["A", "B", "C"],
+            "failed": [1, 0, 1],
+            "duration_seconds": [6.0, 3.0, 8.0],
+            "estimated_duration_seconds": [4.0, 3.0, 5.0],
+            "failure_score": [0.9, 0.2, 0.8],
+            "smoothed_failure_rate": [0.5, 0.1, 0.4],
+        }
+    )
 
 
 def test_safe_division():
@@ -44,9 +46,7 @@ def test_invalid_labels(dataframe):
 
 
 def test_duplicate_tests(dataframe):
-    duplicated = pd.concat(
-        [dataframe, dataframe]
-    )
+    duplicated = pd.concat([dataframe, dataframe])
 
     with pytest.raises(ValueError):
         validate_data(duplicated)
@@ -62,10 +62,13 @@ def test_budget_selection(dataframe):
 
 
 def test_zero_budget(dataframe):
-    assert select_by_order(
-        dataframe,
-        0,
-    ) == []
+    assert (
+        select_by_order(
+            dataframe,
+            0,
+        )
+        == []
+    )
 
 
 def test_shortest_first(dataframe):
@@ -186,9 +189,7 @@ def test_test_reduction(dataframe):
         4,
     )
 
-    assert result["test_reduction"] == pytest.approx(
-        2 / 3
-    )
+    assert result["test_reduction"] == pytest.approx(2 / 3)
 
 
 def test_runtime_reduction(dataframe):
@@ -199,9 +200,7 @@ def test_runtime_reduction(dataframe):
         4,
     )
 
-    assert result["actual_runtime_reduction"] == pytest.approx(
-        11 / 17
-    )
+    assert result["actual_runtime_reduction"] == pytest.approx(11 / 17)
 
 
 def test_summary(dataframe):
@@ -212,15 +211,15 @@ def test_summary(dataframe):
         4,
     )
 
-    result.update({
-        "algorithm": "greedy",
-        "budget_seconds": 4,
-        "solver_seconds": 0.01,
-    })
-
-    summary = summarize_results(
-        pd.DataFrame([result])
+    result.update(
+        {
+            "algorithm": "greedy",
+            "budget_seconds": 4,
+            "solver_seconds": 0.01,
+        }
     )
+
+    summary = summarize_results(pd.DataFrame([result]))
 
     assert len(summary) == 1
 

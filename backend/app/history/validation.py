@@ -1,4 +1,4 @@
-﻿from collections import Counter
+from collections import Counter
 
 from backend.app.history.schemas import HistoricalDataset
 
@@ -34,11 +34,7 @@ def summarize_historical_dataset(dataset: HistoricalDataset):
         "unique_repository_test_count": len(test_ids),
         "outcomes": dict(sorted(outcomes.items())),
         "missing_duration_count": missing_durations,
-        "earliest_commit": min(
-            build.committed_at for build in builds
-        ).isoformat(),
-        "latest_commit": max(
-            build.committed_at for build in builds
-        ).isoformat(),
+        "earliest_commit": min(build.committed_at for build in builds).isoformat(),
+        "latest_commit": max(build.committed_at for build in builds).isoformat(),
         "execution_performed": False,
     }

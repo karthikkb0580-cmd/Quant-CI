@@ -4,9 +4,20 @@ from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
 EXCLUDED = {
-    ".git", ".venv", "venv", "env", "node_modules",
-    "__pycache__", ".pytest_cache", ".mypy_cache",
-    ".next", "dist", "build", "target", "coverage", ".tox",
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".next",
+    "dist",
+    "build",
+    "target",
+    "coverage",
+    ".tox",
 }
 
 MAX_FILES = 10000
@@ -58,8 +69,7 @@ def _iter_files(root):
         directories[:] = sorted(
             name
             for name in directories
-            if name not in EXCLUDED
-            and not (current / name).is_symlink()
+            if name not in EXCLUDED and not (current / name).is_symlink()
         )
 
         for filename in sorted(filenames):
@@ -120,9 +130,7 @@ def _parse_imports(tree, module, is_package):
 
             for alias in node.names:
                 if alias.name != "*":
-                    candidate = ".".join(
-                        part for part in (base, alias.name) if part
-                    )
+                    candidate = ".".join(part for part in (base, alias.name) if part)
 
                     if candidate:
                         imports.add(candidate)
@@ -136,10 +144,7 @@ def build_module_graph(root):
     if not root.is_dir():
         raise ValueError("Project directory does not exist")
 
-    paths = {
-        path.relative_to(root).as_posix(): path
-        for path in _iter_files(root)
-    }
+    paths = {path.relative_to(root).as_posix(): path for path in _iter_files(root)}
 
     source_roots = _discover_source_roots(paths)
 
@@ -181,19 +186,23 @@ def build_module_graph(root):
         path = paths[relative]
 
         if path.stat().st_size > MAX_SOURCE_BYTES:
-            skipped.append({
-                "path": relative,
-                "reason": "file_too_large",
-            })
+            skipped.append(
+                {
+                    "path": relative,
+                    "reason": "file_too_large",
+                }
+            )
             continue
 
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"))
-        except (SyntaxError, UnicodeError, OSError, ValueError):
-            skipped.append({
-                "path": relative,
-                "reason": "parse_failed",
-            })
+        except SyntaxError, UnicodeError, OSError, ValueError:
+            skipped.append(
+                {
+                    "path": relative,
+                    "reason": "parse_failed",
+                }
+            )
             continue
 
         for imported in _parse_imports(

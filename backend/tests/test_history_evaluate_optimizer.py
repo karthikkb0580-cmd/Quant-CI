@@ -1,4 +1,4 @@
-﻿from backend.app.history.evaluate_optimizer import (
+from backend.app.history.evaluate_optimizer import (
     evaluate_repository,
 )
 

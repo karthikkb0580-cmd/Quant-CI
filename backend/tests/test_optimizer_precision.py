@@ -1,7 +1,7 @@
-﻿import math
+import math
 from types import SimpleNamespace
 
-from backend.app.history.test_optimizer import optimize_tests
+from backend.app.history.optimizer import optimize_tests
 
 
 def test_full_budget_selects_every_candidate():

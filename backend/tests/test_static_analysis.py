@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from backend.app.intelligence.static_analysis import (
     analyze_python_file,
     analyze_repository_static,
@@ -28,18 +26,13 @@ def test_simple_python_analysis(tmp_path):
 def test_security_indicators(tmp_path):
     path = tmp_path / "unsafe.py"
     path.write_text(
-        "import pickle\n"
-        "value = eval('1 + 1')\n"
-        "pickle.loads(b'data')\n",
+        "import pickle\nvalue = eval('1 + 1')\npickle.loads(b'data')\n",
         encoding="utf-8",
     )
 
     result = analyze_python_file(path)
 
-    rules = {
-        item["rule"]
-        for item in result["security_indicators"]
-    }
+    rules = {item["rule"] for item in result["security_indicators"]}
 
     assert "dynamic_code_execution" in rules
     assert "unsafe_deserialization" in rules

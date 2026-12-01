@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.history.ranking_metrics import (
     average_precision,

@@ -1,7 +1,7 @@
 {
   "evaluation": "heldout_chronological",
   "risk_source": "training_only_laplace_smoothed_history",
-  "duration_source": "training_only_mean_or_10s_fallback",
+  "duration_source": "training_only_mean_or_training_median_fallback",
   "candidate_source": "observed_heldout_execution_groups",
   "random_seed": 42,
   "results": [

@@ -4,14 +4,14 @@ import pandas as pd
 
 from src.config import (
     NORMALIZED_DATA_FILE,
-    SPLITS_DIR,
-    TRAIN_DATA_FILE,
-    VALIDATION_DATA_FILE,
-    TEST_DATA_FILE,
     SPLIT_REPORT_FILE,
-    TRAIN_RATIO,
-    VALIDATION_RATIO,
+    SPLITS_DIR,
+    TEST_DATA_FILE,
     TEST_RATIO,
+    TRAIN_DATA_FILE,
+    TRAIN_RATIO,
+    VALIDATION_DATA_FILE,
+    VALIDATION_RATIO,
 )
 
 
@@ -44,9 +44,7 @@ def load_dataset():
     if not dataframe["failed"].isin([0, 1]).all():
         raise ValueError("Invalid failure labels.")
 
-    if dataframe.duplicated(
-        ["run_id", "test_id"]
-    ).any():
+    if dataframe.duplicated(["run_id", "test_id"]).any():
         raise ValueError("Duplicate test executions.")
 
     return dataframe.sort_values(
@@ -55,15 +53,10 @@ def load_dataset():
 
 
 def get_builds(dataframe):
-    timestamp_counts = (
-        dataframe.groupby("build_key")["timestamp"]
-        .nunique()
-    )
+    timestamp_counts = dataframe.groupby("build_key")["timestamp"].nunique()
 
     if timestamp_counts.gt(1).any():
-        raise ValueError(
-            "Inconsistent timestamps within builds."
-        )
+        raise ValueError("Inconsistent timestamps within builds.")
 
     builds = (
         dataframe.groupby("build_key", as_index=False)
@@ -79,48 +72,29 @@ def get_builds(dataframe):
 
 
 def split_builds(builds):
-    if abs(
-        TRAIN_RATIO
-        + VALIDATION_RATIO
-        + TEST_RATIO
-        - 1.0
-    ) > 1e-9:
+    if abs(TRAIN_RATIO + VALIDATION_RATIO + TEST_RATIO - 1.0) > 1e-9:
         raise ValueError("Invalid split ratios.")
 
     total_builds = len(builds)
 
-    train_end = int(
-        total_builds * TRAIN_RATIO
-    )
+    train_end = int(total_builds * TRAIN_RATIO)
 
-    validation_end = int(
-        total_builds
-        * (TRAIN_RATIO + VALIDATION_RATIO)
-    )
+    validation_end = int(total_builds * (TRAIN_RATIO + VALIDATION_RATIO))
 
     if not 0 < train_end < validation_end < total_builds:
         raise ValueError("Insufficient builds for splitting.")
 
-    validation_start = builds.iloc[
-        train_end
-    ]["timestamp"]
+    validation_start = builds.iloc[train_end]["timestamp"]
 
-    test_start = builds.iloc[
-        validation_end
-    ]["timestamp"]
+    test_start = builds.iloc[validation_end]["timestamp"]
 
-    train_builds = builds[
-        builds["timestamp"] < validation_start
-    ]
+    train_builds = builds[builds["timestamp"] < validation_start]
 
     validation_builds = builds[
-        (builds["timestamp"] >= validation_start)
-        & (builds["timestamp"] < test_start)
+        (builds["timestamp"] >= validation_start) & (builds["timestamp"] < test_start)
     ]
 
-    test_builds = builds[
-        builds["timestamp"] >= test_start
-    ]
+    test_builds = builds[builds["timestamp"] >= test_start]
 
     return (
         train_builds,
@@ -130,27 +104,15 @@ def split_builds(builds):
 
 
 def create_partitions(dataframe, build_partitions):
-    train_builds, validation_builds, test_builds = (
-        build_partitions
-    )
+    train_builds, validation_builds, test_builds = build_partitions
 
-    train = dataframe[
-        dataframe["build_key"].isin(
-            train_builds["build_key"]
-        )
-    ].copy()
+    train = dataframe[dataframe["build_key"].isin(train_builds["build_key"])].copy()
 
     validation = dataframe[
-        dataframe["build_key"].isin(
-            validation_builds["build_key"]
-        )
+        dataframe["build_key"].isin(validation_builds["build_key"])
     ].copy()
 
-    test = dataframe[
-        dataframe["build_key"].isin(
-            test_builds["build_key"]
-        )
-    ].copy()
+    test = dataframe[dataframe["build_key"].isin(test_builds["build_key"])].copy()
 
     return train, validation, test
 
@@ -169,71 +131,41 @@ def validate_partitions(
 
     for name, dataframe in partitions.items():
         if dataframe.empty:
-            raise ValueError(
-                f"{name} partition is empty."
-            )
+            raise ValueError(f"{name} partition is empty.")
 
         if dataframe["failed"].nunique() != 2:
-            raise ValueError(
-                f"{name} does not contain both classes."
-            )
+            raise ValueError(f"{name} does not contain both classes.")
 
     train_keys = set(train["build_key"])
     validation_keys = set(validation["build_key"])
     test_keys = set(test["build_key"])
 
     if train_keys & validation_keys:
-        raise ValueError(
-            "Train-validation build overlap."
-        )
+        raise ValueError("Train-validation build overlap.")
 
     if train_keys & test_keys:
-        raise ValueError(
-            "Train-test build overlap."
-        )
+        raise ValueError("Train-test build overlap.")
 
     if validation_keys & test_keys:
-        raise ValueError(
-            "Validation-test build overlap."
-        )
+        raise ValueError("Validation-test build overlap.")
 
-    if not (
-        train["timestamp"].max()
-        < validation["timestamp"].min()
-    ):
-        raise ValueError(
-            "Train-validation chronological overlap."
-        )
+    if not (train["timestamp"].max() < validation["timestamp"].min()):
+        raise ValueError("Train-validation chronological overlap.")
 
-    if not (
-        validation["timestamp"].max()
-        < test["timestamp"].min()
-    ):
-        raise ValueError(
-            "Validation-test chronological overlap."
-        )
+    if not (validation["timestamp"].max() < test["timestamp"].min()):
+        raise ValueError("Validation-test chronological overlap.")
 
-    total_rows = (
-        len(train)
-        + len(validation)
-        + len(test)
-    )
+    total_rows = len(train) + len(validation) + len(test)
 
     if total_rows != len(original):
-        raise ValueError(
-            "Dataset row count mismatch."
-        )
+        raise ValueError("Dataset row count mismatch.")
 
     total_failures = (
-        train["failed"].sum()
-        + validation["failed"].sum()
-        + test["failed"].sum()
+        train["failed"].sum() + validation["failed"].sum() + test["failed"].sum()
     )
 
     if total_failures != original["failed"].sum():
-        raise ValueError(
-            "Failure count mismatch."
-        )
+        raise ValueError("Failure count mismatch.")
 
     print("Partition validation passed.")
     print("Build overlap: None")
@@ -248,30 +180,18 @@ def partition_statistics(dataframe):
 
     return {
         "rows": len(dataframe),
-        "builds": int(
-            dataframe["build_key"].nunique()
-        ),
-        "suite_runs": int(
-            dataframe["run_id"].nunique()
-        ),
-        "unique_tests": int(
-            dataframe["test_id"].nunique()
-        ),
-        "unique_commits": int(
-            dataframe["commit_sha"].nunique()
-        ),
+        "builds": int(dataframe["build_key"].nunique()),
+        "suite_runs": int(dataframe["run_id"].nunique()),
+        "unique_tests": int(dataframe["test_id"].nunique()),
+        "unique_commits": int(dataframe["commit_sha"].nunique()),
         "passed": passed,
         "failed": failed,
         "failure_rate_percent": round(
             failed / len(dataframe) * 100,
             6,
         ),
-        "start_date": str(
-            dataframe["timestamp"].min()
-        ),
-        "end_date": str(
-            dataframe["timestamp"].max()
-        ),
+        "start_date": str(dataframe["timestamp"].min()),
+        "end_date": str(dataframe["timestamp"].max()),
     }
 
 
@@ -313,9 +233,7 @@ def save_partitions(
     report = {
         "strategy": "chronological_build_grouped",
         "total_rows": len(original),
-        "total_builds": int(
-            original["build_key"].nunique()
-        ),
+        "total_builds": int(original["build_key"].nunique()),
         "requested_ratios": {
             "train": TRAIN_RATIO,
             "validation": VALIDATION_RATIO,
@@ -325,15 +243,9 @@ def save_partitions(
         "validation": partition_statistics(validation),
         "test": partition_statistics(test),
         "commit_overlap": {
-            "train_validation": len(
-                train_commits & validation_commits
-            ),
-            "train_test": len(
-                train_commits & test_commits
-            ),
-            "validation_test": len(
-                validation_commits & test_commits
-            ),
+            "train_validation": len(train_commits & validation_commits),
+            "train_test": len(train_commits & test_commits),
+            "validation_test": len(validation_commits & test_commits),
         },
         "build_overlap": 0,
         "chronological_overlap": False,

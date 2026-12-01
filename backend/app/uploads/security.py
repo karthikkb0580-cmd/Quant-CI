@@ -4,7 +4,6 @@ import stat
 import zipfile
 from pathlib import Path, PurePosixPath
 
-
 MAX_FILES = 10000
 MAX_EXPANDED_BYTES = 1_000_000_000
 MAX_RATIO = 200
@@ -40,8 +39,7 @@ def validate_member_name(name: str) -> tuple[str, ...]:
 
         if (
             INVALID_PART.search(part)
-            or part.endswith(".")
-            or part.endswith(" ")
+            or part.endswith((".", " "))
             or WINDOWS_RESERVED.match(part)
         ):
             raise ArchiveSecurityError("Unsafe archive filename")
@@ -76,8 +74,7 @@ def validate_archive(path: Path) -> dict:
                 seen.add(normalized)
 
                 ancestors = {
-                    "/".join(parts[:index]).casefold()
-                    for index in range(1, len(parts))
+                    "/".join(parts[:index]).casefold() for index in range(1, len(parts))
                 }
 
                 if member.is_dir():
@@ -159,22 +156,19 @@ def extract_archive(path: Path, destination: Path) -> dict:
                 if target.exists():
                     raise ArchiveSecurityError("Conflicting archive paths")
 
-                with archive.open(member, "r") as source:
-                    with target.open("xb") as output:
-                        while True:
-                            chunk = source.read(1024 * 1024)
+                with archive.open(member, "r") as source, target.open("xb") as output:
+                    while True:
+                        chunk = source.read(1024 * 1024)
 
-                            if not chunk:
-                                break
+                        if not chunk:
+                            break
 
-                            extracted_bytes += len(chunk)
+                        extracted_bytes += len(chunk)
 
-                            if extracted_bytes > MAX_EXPANDED_BYTES:
-                                raise ArchiveSecurityError(
-                                    "Expanded archive exceeds limit"
-                                )
+                        if extracted_bytes > MAX_EXPANDED_BYTES:
+                            raise ArchiveSecurityError("Expanded archive exceeds limit")
 
-                            output.write(chunk)
+                        output.write(chunk)
 
         if extracted_bytes != metadata["expanded_bytes"]:
             raise ArchiveSecurityError("Extracted size mismatch")

@@ -1,25 +1,23 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from scipy import sparse
-
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 
 from src.ml.combined_repository_training import (
+    CONFIGURATIONS,
+    baseline_scores,
+    create_model,
+    evaluate_repositories,
+    evaluate_scores,
+    flatten_results,
+    macro_average_precision,
+    ranking_metrics,
     safe_divide,
+    select_best_model,
     validate_partition,
     validate_scores,
-    ranking_metrics,
-    evaluate_scores,
-    macro_average_precision,
-    evaluate_repositories,
-    create_model,
-    baseline_scores,
-    select_best_model,
-    flatten_results,
-    CONFIGURATIONS,
 )
 
 
@@ -30,35 +28,57 @@ def sample():
         dtype=np.int8,
     )
 
-    scores = np.array([
-        0.1, 0.9, 0.2,
-        0.8, 0.3, 0.7,
-    ])
+    scores = np.array(
+        [
+            0.1,
+            0.9,
+            0.2,
+            0.8,
+            0.3,
+            0.7,
+        ]
+    )
 
-    context = pd.DataFrame({
-        "project": [
-            "karaf", "karaf", "karaf",
-            "hbase", "hbase", "hbase",
-        ],
-        "run_id": [
-            "k1", "k1", "k1",
-            "h1", "h1", "h1",
-        ],
-        "build_key": [
-            "kb1", "kb1", "kb1",
-            "hb1", "hb1", "hb1",
-        ],
-        "timestamp": [
-            "2023-01-01"
-        ] * 6,
-        "test_id": [
-            "A", "B", "C",
-            "A", "B", "C",
-        ],
-        "failed": labels,
-        "historical_failure_rate": scores,
-        "smoothed_failure_rate": scores / 2,
-    })
+    context = pd.DataFrame(
+        {
+            "project": [
+                "karaf",
+                "karaf",
+                "karaf",
+                "hbase",
+                "hbase",
+                "hbase",
+            ],
+            "run_id": [
+                "k1",
+                "k1",
+                "k1",
+                "h1",
+                "h1",
+                "h1",
+            ],
+            "build_key": [
+                "kb1",
+                "kb1",
+                "kb1",
+                "hb1",
+                "hb1",
+                "hb1",
+            ],
+            "timestamp": ["2023-01-01"] * 6,
+            "test_id": [
+                "A",
+                "B",
+                "C",
+                "A",
+                "B",
+                "C",
+            ],
+            "failed": labels,
+            "historical_failure_rate": scores,
+            "smoothed_failure_rate": scores / 2,
+        }
+    )
 
     matrix = sparse.csr_matrix(
         np.ones(
@@ -282,9 +302,7 @@ def test_repository_results(sample):
 
 
 def test_logistic_model():
-    model = create_model(
-        CONFIGURATIONS[0]
-    )
+    model = create_model(CONFIGURATIONS[0])
 
     assert isinstance(
         model,
@@ -293,9 +311,7 @@ def test_logistic_model():
 
 
 def test_random_forest_model():
-    model = create_model(
-        CONFIGURATIONS[2]
-    )
+    model = create_model(CONFIGURATIONS[2])
 
     assert isinstance(
         model,
@@ -305,10 +321,12 @@ def test_random_forest_model():
 
 def test_unknown_model():
     with pytest.raises(ValueError):
-        create_model({
-            "algorithm": "unknown",
-            "parameters": {},
-        })
+        create_model(
+            {
+                "algorithm": "unknown",
+                "parameters": {},
+            }
+        )
 
 
 def test_baselines(sample):
@@ -339,9 +357,7 @@ def test_best_model_selection():
         },
     ]
 
-    assert select_best_model(
-        records
-    )["name"] == "second"
+    assert select_best_model(records)["name"] == "second"
 
 
 def test_empty_model_selection():
@@ -366,7 +382,4 @@ def test_flatten_results(sample):
 
     assert len(records) == 2
 
-    assert all(
-        record["average_precision"] == 1.0
-        for record in records
-    )
+    assert all(record["average_precision"] == 1.0 for record in records)

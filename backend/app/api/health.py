@@ -5,7 +5,6 @@ from backend.app.schemas.health import (
     ReadinessResponse,
 )
 
-
 router = APIRouter(tags=["Health"])
 
 

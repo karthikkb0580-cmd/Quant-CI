@@ -3,9 +3,20 @@ import os
 from pathlib import Path
 
 EXCLUDED = {
-    ".git", ".venv", "venv", "env", "node_modules",
-    "__pycache__", ".pytest_cache", ".mypy_cache",
-    ".next", "dist", "build", "target", "coverage", ".tox",
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".next",
+    "dist",
+    "build",
+    "target",
+    "coverage",
+    ".tox",
 }
 
 MAX_FILES = 10000
@@ -51,8 +62,7 @@ def _walk(root):
         directories[:] = sorted(
             directory
             for directory in directories
-            if directory not in EXCLUDED
-            and not (current / directory).is_symlink()
+            if directory not in EXCLUDED and not (current / directory).is_symlink()
         )
 
         for filename in sorted(filenames):
@@ -76,7 +86,7 @@ def _python_tests(path):
     try:
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source)
-    except (UnicodeError, OSError, SyntaxError, ValueError):
+    except UnicodeError, OSError, SyntaxError, ValueError:
         return [], "parse_failed"
 
     tests = []
@@ -84,12 +94,14 @@ def _python_tests(path):
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if node.name.startswith("test_"):
-                tests.append({
-                    "id": f"{path.name}::{node.name}",
-                    "name": node.name,
-                    "line": node.lineno,
-                    "kind": "function",
-                })
+                tests.append(
+                    {
+                        "id": f"{path.name}::{node.name}",
+                        "name": node.name,
+                        "line": node.lineno,
+                        "kind": "function",
+                    }
+                )
 
         elif isinstance(node, ast.ClassDef):
             if not node.name.startswith("Test"):
@@ -99,14 +111,14 @@ def _python_tests(path):
                 if isinstance(
                     child, (ast.FunctionDef, ast.AsyncFunctionDef)
                 ) and child.name.startswith("test_"):
-                    tests.append({
-                        "id": (
-                            f"{path.name}::{node.name}::{child.name}"
-                        ),
-                        "name": child.name,
-                        "line": child.lineno,
-                        "kind": "method",
-                    })
+                    tests.append(
+                        {
+                            "id": (f"{path.name}::{node.name}::{child.name}"),
+                            "name": child.name,
+                            "line": child.lineno,
+                            "kind": "method",
+                        }
+                    )
 
     return tests, None
 
@@ -115,12 +127,21 @@ def _test_file(path):
     name = path.name.lower()
 
     return (
-        name.startswith("test_") and name.endswith(".py")
-        or name.endswith("_test.py")
-        or name.endswith((
-            ".test.js", ".test.jsx", ".test.ts", ".test.tsx",
-            ".spec.js", ".spec.jsx", ".spec.ts", ".spec.tsx",
-        ))
+        name.startswith("test_")
+        and name.endswith(".py")
+        or name.endswith(
+            (
+                "_test.py",
+                ".test.js",
+                ".test.jsx",
+                ".test.ts",
+                ".test.tsx",
+                ".spec.js",
+                ".spec.jsx",
+                ".spec.ts",
+                ".spec.tsx",
+            )
+        )
     )
 
 
@@ -138,24 +159,30 @@ def discover_tests(root):
         name = path.name
 
         if relative.startswith(".github/workflows/") and (
-            name.endswith(".yml") or name.endswith(".yaml")
+            name.endswith((".yml", ".yaml"))
         ):
-            ci_configs.append({
-                "path": relative,
-                "provider": "GitHub Actions",
-            })
+            ci_configs.append(
+                {
+                    "path": relative,
+                    "provider": "GitHub Actions",
+                }
+            )
 
         elif relative in CI_FILES:
-            ci_configs.append({
-                "path": relative,
-                "provider": CI_FILES[relative],
-            })
+            ci_configs.append(
+                {
+                    "path": relative,
+                    "provider": CI_FILES[relative],
+                }
+            )
 
         if name in TEST_CONFIGS:
-            framework_configs.append({
-                "path": relative,
-                "framework": TEST_CONFIGS[name],
-            })
+            framework_configs.append(
+                {
+                    "path": relative,
+                    "framework": TEST_CONFIGS[name],
+                }
+            )
 
         if not _test_file(path):
             continue
@@ -168,10 +195,12 @@ def discover_tests(root):
         cases, error = _python_tests(path)
 
         if error:
-            skipped_files.append({
-                "path": relative,
-                "reason": error,
-            })
+            skipped_files.append(
+                {
+                    "path": relative,
+                    "reason": error,
+                }
+            )
             continue
 
         for case in cases:

@@ -8,25 +8,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-DATA_DIR = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "multi_repository"
-)
+DATA_DIR = BASE_DIR / "data" / "processed" / "multi_repository"
 
 SPLIT_DIR = DATA_DIR / "splits"
 
 OUTPUT_DIR = DATA_DIR / "features"
 
-RESULTS_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-)
+RESULTS_DIR = BASE_DIR / "results" / "multi_repository"
 
 PROJECTS = ["karaf", "hbase"]
 
@@ -88,10 +78,7 @@ class TestHistory:
         self.consecutive_failures = 0
 
     def update_median(self, duration):
-        if (
-            not self.lower_heap
-            or duration <= -self.lower_heap[0]
-        ):
+        if not self.lower_heap or duration <= -self.lower_heap[0]:
             heapq.heappush(
                 self.lower_heap,
                 -duration,
@@ -102,17 +89,13 @@ class TestHistory:
                 duration,
             )
 
-        if len(self.lower_heap) > len(
-            self.upper_heap
-        ) + 1:
+        if len(self.lower_heap) > len(self.upper_heap) + 1:
             heapq.heappush(
                 self.upper_heap,
                 -heapq.heappop(self.lower_heap),
             )
 
-        if len(self.upper_heap) > len(
-            self.lower_heap
-        ):
+        if len(self.upper_heap) > len(self.lower_heap):
             heapq.heappush(
                 self.lower_heap,
                 -heapq.heappop(self.upper_heap),
@@ -122,13 +105,8 @@ class TestHistory:
         if not self.lower_heap:
             return DEFAULT_DURATION
 
-        if len(self.lower_heap) == len(
-            self.upper_heap
-        ):
-            return (
-                -self.lower_heap[0]
-                + self.upper_heap[0]
-            ) / 2.0
+        if len(self.lower_heap) == len(self.upper_heap):
+            return (-self.lower_heap[0] + self.upper_heap[0]) / 2.0
 
         return -self.lower_heap[0]
 
@@ -148,18 +126,14 @@ class TestHistory:
             self.last_execution_time is not None
             and completion_time < self.last_execution_time
         ):
-            raise ValueError(
-                "Out-of-order historical update"
-            )
+            raise ValueError("Out-of-order historical update")
 
         self.executions += 1
         self.failures += failed
 
         self.duration_sum += duration
 
-        self.duration_squared_sum += (
-            duration * duration
-        )
+        self.duration_squared_sum += duration * duration
 
         self.update_median(duration)
 
@@ -183,9 +157,7 @@ class TestHistory:
             self.last_execution_time is not None
             and self.last_execution_time >= timestamp
         ):
-            raise ValueError(
-                "Historical information leakage"
-            )
+            raise ValueError("Historical information leakage")
 
         count = self.executions
 
@@ -194,13 +166,10 @@ class TestHistory:
 
             variance = max(
                 0.0,
-                self.duration_squared_sum / count
-                - mean * mean,
+                self.duration_squared_sum / count - mean * mean,
             )
 
-            standard_deviation = math.sqrt(
-                variance
-            )
+            standard_deviation = math.sqrt(variance)
 
             failure_rate = self.failures / count
         else:
@@ -208,42 +177,26 @@ class TestHistory:
             standard_deviation = 0.0
             failure_rate = 0.0
 
-        smoothed_rate = (
-            self.failures + PRIOR_ALPHA
-        ) / (
+        smoothed_rate = (self.failures + PRIOR_ALPHA) / (
             count + PRIOR_ALPHA + PRIOR_BETA
         )
 
-        recent = list(
-            self.recent_outcomes
-        )
+        recent = list(self.recent_outcomes)
 
         recent_five = recent[-5:]
 
-        rate_five = (
-            sum(recent_five) / len(recent_five)
-            if recent_five
-            else 0.0
-        )
+        rate_five = sum(recent_five) / len(recent_five) if recent_five else 0.0
 
-        rate_ten = (
-            sum(recent) / len(recent)
-            if recent
-            else 0.0
-        )
+        rate_ten = sum(recent) / len(recent) if recent else 0.0
 
         days_since_execution = (
-            (
-                timestamp - self.last_execution_time
-            ).total_seconds() / 86400
+            (timestamp - self.last_execution_time).total_seconds() / 86400
             if self.last_execution_time is not None
             else -1.0
         )
 
         days_since_failure = (
-            (
-                timestamp - self.last_failure_time
-            ).total_seconds() / 86400
+            (timestamp - self.last_failure_time).total_seconds() / 86400
             if self.last_failure_time is not None
             else -1.0
         )
@@ -271,14 +224,10 @@ class TestHistory:
 
 
 def validate_data(dataframe):
-    missing = set(REQUIRED_COLUMNS).difference(
-        dataframe.columns
-    )
+    missing = set(REQUIRED_COLUMNS).difference(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     if dataframe.empty:
         raise ValueError("Empty dataset")
@@ -301,28 +250,17 @@ def validate_data(dataframe):
     if not dataframe["failed"].isin([0, 1]).all():
         raise ValueError("Invalid failure labels")
 
-    if not np.isfinite(
-        dataframe["duration_seconds"]
-    ).all():
+    if not np.isfinite(dataframe["duration_seconds"]).all():
         raise ValueError("Invalid durations")
 
     if dataframe["duration_seconds"].lt(0).any():
         raise ValueError("Negative duration")
 
-    if (
-        dataframe["completion_timestamp"]
-        < dataframe["timestamp"]
-    ).any():
-        raise ValueError(
-            "Invalid completion timestamp"
-        )
+    if (dataframe["completion_timestamp"] < dataframe["timestamp"]).any():
+        raise ValueError("Invalid completion timestamp")
 
-    if dataframe.duplicated(
-        ["run_id", "test_id"]
-    ).any():
-        raise ValueError(
-            "Duplicate test executions"
-        )
+    if dataframe.duplicated(["run_id", "test_id"]).any():
+        raise ValueError("Duplicate test executions")
 
     return dataframe
 
@@ -347,15 +285,12 @@ def generate_features(dataframe):
         ]
     ).reset_index(drop=True)
 
-    build_times = (
-        dataframe.groupby("build_key")
-        .agg(
-            start=("timestamp", "min"),
-            completion=(
-                "completion_timestamp",
-                "max",
-            ),
-        )
+    build_times = dataframe.groupby("build_key").agg(
+        start=("timestamp", "min"),
+        completion=(
+            "completion_timestamp",
+            "max",
+        ),
     )
 
     histories = {}
@@ -374,9 +309,7 @@ def generate_features(dataframe):
 
     processed = 0
 
-    build_order = build_times.sort_values(
-        "start"
-    ).index
+    build_order = build_times.sort_values("start").index
 
     groups = dataframe.groupby(
         "build_key",
@@ -420,9 +353,7 @@ def generate_features(dataframe):
             if key not in histories:
                 histories[key] = TestHistory()
 
-            features[row.Index] = histories[
-                key
-            ].features(timestamp)
+            features[row.Index] = histories[key].features(timestamp)
 
         for row in group.itertuples():
             key = history_key(row)
@@ -443,10 +374,7 @@ def generate_features(dataframe):
         processed += len(group)
 
         if processed % 50000 < len(group):
-            print(
-                f"Processed {processed:,}"
-                f"/{len(dataframe):,} executions"
-            )
+            print(f"Processed {processed:,}/{len(dataframe):,} executions")
 
     feature_frame = pd.DataFrame(
         features,
@@ -454,9 +382,7 @@ def generate_features(dataframe):
     )
 
     if not np.isfinite(features).all():
-        raise ValueError(
-            "Non-finite historical features"
-        )
+        raise ValueError("Non-finite historical features")
 
     return pd.concat(
         [
@@ -471,24 +397,16 @@ def load_partition_assignments(project):
     assignments = {}
 
     for partition in PARTITIONS:
-        path = (
-            SPLIT_DIR
-            / project
-            / f"{partition}.csv"
-        )
+        path = SPLIT_DIR / project / f"{partition}.csv"
 
         dataframe = pd.read_csv(
             path,
             usecols=["build_key"],
         )
 
-        for build_key in dataframe[
-            "build_key"
-        ].unique():
+        for build_key in dataframe["build_key"].unique():
             if build_key in assignments:
-                raise ValueError(
-                    "Build assigned to multiple partitions"
-                )
+                raise ValueError("Build assigned to multiple partitions")
 
             assignments[build_key] = partition
 
@@ -498,10 +416,7 @@ def load_partition_assignments(project):
 def process_project(project):
     started = time.perf_counter()
 
-    source = (
-        DATA_DIR
-        / f"{project}_normalized.csv"
-    )
+    source = DATA_DIR / f"{project}_normalized.csv"
 
     dataframe = pd.read_csv(
         source,
@@ -509,21 +424,13 @@ def process_project(project):
     )
 
     if not dataframe["project"].eq(project).all():
-        raise ValueError(
-            "Unexpected project identity"
-        )
+        raise ValueError("Unexpected project identity")
 
-    assignments = load_partition_assignments(
-        project
-    )
+    assignments = load_partition_assignments(project)
 
-    dataframe = generate_features(
-        dataframe
-    )
+    dataframe = generate_features(dataframe)
 
-    dataframe["partition"] = dataframe[
-        "build_key"
-    ].map(assignments)
+    dataframe["partition"] = dataframe["build_key"].map(assignments)
 
     project_dir = OUTPUT_DIR / project
 
@@ -535,79 +442,51 @@ def process_project(project):
     reports = []
 
     for partition in PARTITIONS:
-        subset = dataframe[
-            dataframe["partition"] == partition
-        ].copy()
+        subset = dataframe[dataframe["partition"] == partition].copy()
 
         if subset.empty:
-            raise ValueError(
-                f"Empty partition: {partition}"
-            )
+            raise ValueError(f"Empty partition: {partition}")
 
-        output_file = (
-            project_dir
-            / f"{partition}_history.csv"
-        )
+        output_file = project_dir / f"{partition}_history.csv"
 
         subset.to_csv(
             output_file,
             index=False,
         )
 
-        reports.append({
-            "project": project,
-            "partition": partition,
-            "rows": len(subset),
-            "failures": int(
-                subset["failed"].sum()
-            ),
-            "historical_features": len(
-                FEATURE_COLUMNS
-            ),
-            "new_test_executions": int(
-                subset["is_new_test"].sum()
-            ),
-            "mean_historical_executions": float(
-                subset[
-                    "historical_executions"
-                ].mean()
-            ),
-            "mean_estimated_duration": float(
-                subset[
-                    "estimated_duration_seconds"
-                ].mean()
-            ),
-            "missing_features": int(
-                subset[
-                    FEATURE_COLUMNS
-                ].isna().sum().sum()
-            ),
-            "output_file": str(
-                output_file.relative_to(BASE_DIR)
-            ),
-        })
+        reports.append(
+            {
+                "project": project,
+                "partition": partition,
+                "rows": len(subset),
+                "failures": int(subset["failed"].sum()),
+                "historical_features": len(FEATURE_COLUMNS),
+                "new_test_executions": int(subset["is_new_test"].sum()),
+                "mean_historical_executions": float(
+                    subset["historical_executions"].mean()
+                ),
+                "mean_estimated_duration": float(
+                    subset["estimated_duration_seconds"].mean()
+                ),
+                "missing_features": int(subset[FEATURE_COLUMNS].isna().sum().sum()),
+                "output_file": str(output_file.relative_to(BASE_DIR)),
+            }
+        )
 
     return {
         "project": project,
         "source_rows": len(dataframe),
-        "retained_rows": sum(
-            report["rows"]
-            for report in reports
-        ),
+        "retained_rows": sum(report["rows"] for report in reports),
         "feature_count": len(FEATURE_COLUMNS),
         "history_identity": [
             "project",
             "stage_id",
             "test_id",
         ],
-        "availability_rule": (
-            "build_completion_strictly_before_current_build_start"
-        ),
+        "availability_rule": ("build_completion_strictly_before_current_build_start"),
         "evaluation_mode": "walk_forward",
         "partitions": reports,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
 
@@ -635,15 +514,11 @@ def main():
 
         reports.append(report)
 
-        print(
-            json.dumps(report, indent=4)
-        )
+        print(json.dumps(report, indent=4))
 
-    summary = pd.DataFrame([
-        partition
-        for report in reports
-        for partition in report["partitions"]
-    ])
+    summary = pd.DataFrame(
+        [partition for report in reports for partition in report["partitions"]]
+    )
 
     summary.to_csv(
         RESULTS_DIR / "history_summary.csv",
@@ -653,17 +528,11 @@ def main():
     report = {
         "projects": PROJECTS,
         "feature_columns": FEATURE_COLUMNS,
-        "total_retained_rows": sum(
-            item["retained_rows"]
-            for item in reports
-        ),
+        "total_retained_rows": sum(item["retained_rows"] for item in reports),
         "repositories": reports,
     }
 
-    report_path = (
-        RESULTS_DIR
-        / "history_report.json"
-    )
+    report_path = RESULTS_DIR / "history_report.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),
@@ -688,9 +557,7 @@ def main():
 
     print("\nReport:", report_path)
 
-    print(
-        "\nHISTORICAL FEATURE ENGINEERING COMPLETED"
-    )
+    print("\nHISTORICAL FEATURE ENGINEERING COMPLETED")
 
 
 if __name__ == "__main__":

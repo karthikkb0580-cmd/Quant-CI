@@ -16,9 +16,7 @@ def build_dependency_graph(root):
                 or Path(relative).name.endswith("_test.py")
             ),
         }
-        for module, relative in sorted(
-            graph["module_to_path"].items()
-        )
+        for module, relative in sorted(graph["module_to_path"].items())
     ]
 
     edges = [
@@ -27,9 +25,7 @@ def build_dependency_graph(root):
             "target": dependency,
             "relationship": "imports",
         }
-        for module, dependencies in sorted(
-            graph["dependencies"].items()
-        )
+        for module, dependencies in sorted(graph["dependencies"].items())
         for dependency in sorted(dependencies)
     ]
 

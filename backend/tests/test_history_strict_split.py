@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 
 import pytest
 
@@ -80,13 +80,15 @@ def test_strict_split_preserves_all_records(tmp_path):
         rows = []
 
         for index in range(12):
-            rows.append((
-                "example",
-                f"run-{index}",
-                f"{index + 1:040x}",
-                f"2023-01-{index + 1:02d}T10:00:00+00:00",
-                index % 2,
-            ))
+            rows.append(
+                (
+                    "example",
+                    f"run-{index}",
+                    f"{index + 1:040x}",
+                    f"2023-01-{index + 1:02d}T10:00:00+00:00",
+                    index % 2,
+                )
+            )
 
         connection.executemany(
             "INSERT INTO ci_executions VALUES (?, ?, ?, ?, ?)",
@@ -97,10 +99,13 @@ def test_strict_split_preserves_all_records(tmp_path):
 
     partitions = result["repositories"]["example"]
 
-    assert sum(
-        partitions[name]["test_executions"]
-        for name in ("train", "validation", "test")
-    ) == 12
+    assert (
+        sum(
+            partitions[name]["test_executions"]
+            for name in ("train", "validation", "test")
+        )
+        == 12
+    )
 
     assert (
         partitions["train"]["latest_observed_at"]

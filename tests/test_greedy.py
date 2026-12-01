@@ -1,13 +1,14 @@
+import itertools
+
 import numpy as np
 import pytest
 
+from src.optimization.greedy import solve_greedy
 from src.optimization.objective import (
     OptimizationProblem,
-    objective_value,
     is_feasible,
+    objective_value,
 )
-
-from src.optimization.greedy import solve_greedy
 
 
 def make_problem(
@@ -23,10 +24,7 @@ def make_problem(
         similarity = np.zeros((n, n))
 
     return OptimizationProblem(
-        test_ids=[
-            f"test_{i}"
-            for i in range(n)
-        ],
+        test_ids=[f"test_{i}" for i in range(n)],
         risks=np.array(risks),
         durations=np.array(durations),
         similarity=np.array(similarity),
@@ -42,9 +40,7 @@ def test_feasible_solution():
         30,
     )
 
-    selection, result, trace = solve_greedy(
-        problem
-    )
+    selection, result, _trace = solve_greedy(problem)
 
     assert is_feasible(
         problem,
@@ -61,9 +57,7 @@ def test_binary_selection():
         20,
     )
 
-    selection, _, _ = solve_greedy(
-        problem
-    )
+    selection, _, _ = solve_greedy(problem)
 
     assert np.isin(
         selection,
@@ -78,9 +72,7 @@ def test_zero_budget():
         0,
     )
 
-    selection, result, _ = solve_greedy(
-        problem
-    )
+    selection, result, _ = solve_greedy(problem)
 
     assert selection.sum() == 0
 
@@ -94,9 +86,7 @@ def test_no_feasible_candidates():
         50,
     )
 
-    selection, _, _ = solve_greedy(
-        problem
-    )
+    selection, _, _ = solve_greedy(problem)
 
     assert selection.sum() == 0
 
@@ -108,9 +98,7 @@ def test_all_candidates_selected():
         100,
     )
 
-    selection, _, _ = solve_greedy(
-        problem
-    )
+    selection, _, _ = solve_greedy(problem)
 
     assert selection.sum() == 3
 
@@ -122,9 +110,7 @@ def test_priority_selection():
         15,
     )
 
-    selection, _, trace = solve_greedy(
-        problem
-    )
+    selection, _, trace = solve_greedy(problem)
 
     assert trace[0]["test_id"] == "test_1"
 
@@ -144,9 +130,7 @@ def test_redundancy_penalty():
         penalty=0.5,
     )
 
-    selection, _, _ = solve_greedy(
-        problem
-    )
+    selection, _, _ = solve_greedy(problem)
 
     assert selection.tolist() == [1, 0, 1]
 
@@ -163,9 +147,7 @@ def test_negative_marginal_gain():
         penalty=0.5,
     )
 
-    selection, _, _ = solve_greedy(
-        problem
-    )
+    selection, _, _ = solve_greedy(problem)
 
     assert selection.tolist() == [1, 0]
 
@@ -177,15 +159,11 @@ def test_singleton_fallback():
         10,
     )
 
-    selection, result, _ = solve_greedy(
-        problem
-    )
+    selection, result, _ = solve_greedy(problem)
 
     assert selection.tolist() == [0, 1]
 
-    assert result[
-        "solution_type"
-    ] == "best_singleton"
+    assert result["solution_type"] == "best_singleton"
 
 
 def test_objective_consistency():
@@ -195,13 +173,9 @@ def test_objective_consistency():
         20,
     )
 
-    selection, result, _ = solve_greedy(
-        problem
-    )
+    selection, result, _ = solve_greedy(problem)
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(
+    assert result["objective_value"] == pytest.approx(
         objective_value(
             problem,
             selection,
@@ -216,22 +190,11 @@ def test_objective_progress():
         30,
     )
 
-    _, _, trace = solve_greedy(
-        problem
-    )
+    _, _, trace = solve_greedy(problem)
 
-    values = [
-        item["objective_value"]
-        for item in trace
-    ]
+    values = [item["objective_value"] for item in trace]
 
-    assert all(
-        second >= first
-        for first, second in zip(
-            values,
-            values[1:],
-        )
-    )
+    assert all(second >= first for first, second in itertools.pairwise(values))
 
 
 def test_deterministic_solution():
@@ -241,13 +204,9 @@ def test_deterministic_solution():
         20,
     )
 
-    first, _, _ = solve_greedy(
-        problem
-    )
+    first, _, _ = solve_greedy(problem)
 
-    second, _, _ = solve_greedy(
-        problem
-    )
+    second, _, _ = solve_greedy(problem)
 
     assert np.array_equal(
         first,

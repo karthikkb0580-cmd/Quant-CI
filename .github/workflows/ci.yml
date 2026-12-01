@@ -52,10 +52,16 @@ jobs:
         run: python verify_env.py
 
       - name: Validate Python syntax
-        run: python -m compileall -q src tests
+        run: python -m compileall -q backend/app src tests backend/tests
+
+      - name: Lint Python
+        run: python -m ruff check backend src tests scripts/validation
+
+      - name: Check Python formatting
+        run: python -m ruff format --check backend src tests scripts/validation
 
       - name: Execute regression tests
-        run: python -m pytest tests -q --junitxml=results/ci_test_report.xml
+        run: python -m pytest backend/tests tests -q --junitxml=results/ci_test_report.xml
 
       - name: Upload test report
         if: always()
@@ -65,3 +71,36 @@ jobs:
           path: results/ci_test_report.xml
           retention-days: 14
           if-no-files-found: warn
+
+  frontend:
+    name: Frontend checks
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Test frontend
+        run: npm test
+
+      - name: Check frontend formatting
+        run: npm run format:check
+
+      - name: Build frontend
+        run: npm run build

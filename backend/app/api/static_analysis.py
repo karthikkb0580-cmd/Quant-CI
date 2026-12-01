@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from fastapi import APIRouter, Header, HTTPException, Request
 
 from backend.app.intelligence.static_analysis import (
@@ -27,8 +25,8 @@ def analyze_uploaded_project(
     store = request.app.state.upload_store
 
     try:
-        metadata = store.get(upload_id, x_upload_token)
-    except (ValueError, KeyError):
+        store.get(upload_id, x_upload_token)
+    except ValueError, KeyError:
         raise HTTPException(
             status_code=404,
             detail="Upload not found",

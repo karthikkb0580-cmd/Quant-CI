@@ -28,9 +28,7 @@ def test_zero_slack():
 
 
 def test_positive_slack():
-    weights = np.array(
-        [1, 2, 4]
-    )
+    weights = np.array([1, 2, 4])
 
     state = encode_slack(
         6,
@@ -41,9 +39,7 @@ def test_positive_slack():
 
 
 def test_nonstandard_slack_weights():
-    weights = np.array(
-        [1, 2, 4, 8, 9]
-    )
+    weights = np.array([1, 2, 4, 8, 9])
 
     for value in range(25):
         state = encode_slack(
@@ -79,9 +75,7 @@ def test_invalid_weights():
 
 
 def test_repair_preserves_selection(report):
-    original = np.array(
-        [1, 0, 0, 0, 0]
-    )
+    original = np.array([1, 0, 0, 0, 0])
 
     repaired = repair_state(
         original,
@@ -100,15 +94,9 @@ def test_repair_satisfies_constraint(report):
         report,
     )
 
-    duration = (
-        repaired[:2]
-        @ np.array([2, 3])
-    )
+    duration = repaired[:2] @ np.array([2, 3])
 
-    slack = (
-        repaired[2:]
-        @ np.array([1, 2, 2])
-    )
+    slack = repaired[2:] @ np.array([1, 2, 2])
 
     assert duration + slack == 5
 
@@ -121,10 +109,7 @@ def test_repair_empty_selection(report):
 
     assert repaired[:2].sum() == 0
 
-    assert (
-        repaired[2:]
-        @ np.array([1, 2, 2])
-    ) == 5
+    assert (repaired[2:] @ np.array([1, 2, 2])) == 5
 
 
 def test_repair_full_budget(report):
@@ -133,9 +118,7 @@ def test_repair_full_budget(report):
         report,
     )
 
-    assert repaired.tolist() == [
-        1, 1, 0, 0, 0
-    ]
+    assert repaired.tolist() == [1, 1, 0, 0, 0]
 
 
 def test_reject_over_budget(report):
@@ -166,9 +149,7 @@ def test_invalid_state_size(report):
 
 
 def test_already_valid_state(report):
-    state = np.array(
-        [1, 1, 0, 0, 0]
-    )
+    state = np.array([1, 1, 0, 0, 0])
 
     repaired = repair_state(
         state,

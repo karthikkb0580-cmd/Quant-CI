@@ -1,4 +1,4 @@
-﻿from backend.app.history.chronological_split import find_valid_boundaries
+from backend.app.history.chronological_split import find_valid_boundaries
 
 
 def test_minimum_partition_commits():

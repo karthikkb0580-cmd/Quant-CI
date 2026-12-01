@@ -9,7 +9,6 @@ from backend.app.history.ranking_metrics import average_precision, roc_auc
 from backend.app.history.run_budget_metrics import evaluate_per_run_budget
 
 
-
 def load_partition(connection, repository, commit_shas):
     if not commit_shas:
         return []
@@ -75,8 +74,7 @@ def evaluate_validation(model, repository, rows):
             sum(failure_scores) / failures if failures else None
         ),
         "mean_success_prediction": (
-            sum(success_scores) / len(success_scores)
-            if success_scores else None
+            sum(success_scores) / len(success_scores) if success_scores else None
         ),
         "average_precision": average_precision(predictions) if total else None,
         "roc_auc": roc_auc(predictions) if total else None,

@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 
 from src.quantum.qaoa_experiments import (
+    aggregate_results,
     create_initial_point,
     decode_state,
     summarize_measurements,
-    aggregate_results,
 )
 
 
@@ -126,13 +126,9 @@ def test_decode_state(pruning_report):
         pruning_report,
     )
 
-    assert decoded[
-        "selection"
-    ].tolist() == [1, 1]
+    assert decoded["selection"].tolist() == [1, 1]
 
-    assert decoded[
-        "constraint_satisfied"
-    ]
+    assert decoded["constraint_satisfied"]
 
 
 def test_invalid_state(pruning_report):
@@ -149,9 +145,7 @@ def test_feasible_rate(measurements):
         2.0,
     )
 
-    assert result[
-        "feasible_measurement_rate"
-    ] == pytest.approx(0.5)
+    assert result["feasible_measurement_rate"] == pytest.approx(0.5)
 
 
 def test_optimal_rate(measurements):
@@ -160,9 +154,7 @@ def test_optimal_rate(measurements):
         2.0,
     )
 
-    assert result[
-        "optimal_measurement_rate"
-    ] == pytest.approx(0.3)
+    assert result["optimal_measurement_rate"] == pytest.approx(0.3)
 
 
 def test_best_objective(measurements):
@@ -171,9 +163,7 @@ def test_best_objective(measurements):
         2.0,
     )
 
-    assert result[
-        "best_objective"
-    ] == 2.0
+    assert result["best_objective"] == 2.0
 
 
 def test_approximation_ratio(measurements):
@@ -182,9 +172,7 @@ def test_approximation_ratio(measurements):
         2.0,
     )
 
-    assert result[
-        "approximation_ratio"
-    ] == 1.0
+    assert result["approximation_ratio"] == 1.0
 
 
 def test_no_feasible_solution(measurements):
@@ -196,13 +184,9 @@ def test_no_feasible_solution(measurements):
         2.0,
     )
 
-    assert not result[
-        "feasible_solution_found"
-    ]
+    assert not result["feasible_solution_found"]
 
-    assert result[
-        "approximation_ratio"
-    ] is None
+    assert result["approximation_ratio"] is None
 
 
 def test_aggregation():
@@ -237,14 +221,8 @@ def test_aggregation():
         }
     )
 
-    result = aggregate_results(
-        dataframe
-    )
+    result = aggregate_results(dataframe)
 
-    assert result.iloc[0][
-        "mean_approximation_ratio"
-    ] == pytest.approx(0.75)
+    assert result.iloc[0]["mean_approximation_ratio"] == pytest.approx(0.75)
 
-    assert result.iloc[0][
-        "mean_runtime_seconds"
-    ] == pytest.approx(3.0)
+    assert result.iloc[0]["mean_runtime_seconds"] == pytest.approx(3.0)

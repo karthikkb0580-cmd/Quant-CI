@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.history.ml_baseline import HistoricalMLModel
 

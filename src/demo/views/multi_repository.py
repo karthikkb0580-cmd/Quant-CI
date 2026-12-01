@@ -5,20 +5,11 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-
 BASE_DIR = Path(__file__).resolve().parents[3]
 
-RESULTS_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-)
+RESULTS_DIR = BASE_DIR / "results" / "multi_repository"
 
-TRAINING_DIR = (
-    RESULTS_DIR
-    / "combined"
-    / "training"
-)
+TRAINING_DIR = RESULTS_DIR / "combined" / "training"
 
 OPTIMIZATION_DIR = RESULTS_DIR / "optimization"
 
@@ -60,9 +51,7 @@ def read_json(path):
     if not path.exists():
         return {}
 
-    return json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def format_percent(value):
@@ -81,18 +70,10 @@ def filter_results(
     result = dataframe.copy()
 
     if repository != "All Repositories":
-        result = result[
-            result["project"].eq(
-                repository.lower()
-            )
-        ]
+        result = result[result["project"].eq(repository.lower())]
 
     if budget is not None:
-        result = result[
-            result["budget_seconds"].eq(
-                budget
-            )
-        ]
+        result = result[result["budget_seconds"].eq(budget)]
 
     return result.reset_index(drop=True)
 
@@ -115,13 +96,9 @@ def style_chart(fig):
         legend_title_text="Algorithm",
     )
 
-    fig.update_xaxes(
-        gridcolor="rgba(255,255,255,0.06)"
-    )
+    fig.update_xaxes(gridcolor="rgba(255,255,255,0.06)")
 
-    fig.update_yaxes(
-        gridcolor="rgba(255,255,255,0.06)"
-    )
+    fig.update_yaxes(gridcolor="rgba(255,255,255,0.06)")
 
     return fig
 
@@ -134,11 +111,7 @@ def metric_chart(
 ):
     data = dataframe.copy()
 
-    data["Algorithm"] = data[
-        "algorithm"
-    ].map(ALGORITHM_NAMES).fillna(
-        data["algorithm"]
-    )
+    data["Algorithm"] = data["algorithm"].map(ALGORITHM_NAMES).fillna(data["algorithm"])
 
     if percentage:
         data[column] = data[column] * 100
@@ -153,14 +126,10 @@ def metric_chart(
         text_auto=".2f",
     )
 
-    fig.update_layout(
-        showlegend=False
-    )
+    fig.update_layout(showlegend=False)
 
     if percentage:
-        fig.update_yaxes(
-            ticksuffix="%"
-        )
+        fig.update_yaxes(ticksuffix="%")
 
     return style_chart(fig)
 
@@ -174,9 +143,7 @@ def render_overview(report):
     )
 
     if not best:
-        st.warning(
-            "Research summary is unavailable."
-        )
+        st.warning("Research summary is unavailable.")
 
         return
 
@@ -207,48 +174,35 @@ def render_overview(report):
 
     st.divider()
 
-    st.subheader(
-        "Best Observed Configuration"
-    )
+    st.subheader("Best Observed Configuration")
 
     algorithm = ALGORITHM_NAMES.get(
         best["algorithm"],
         best["algorithm"],
     )
 
-    st.markdown(
-        f"### {algorithm} · "
-        f"{int(best['budget_seconds'])}s Budget"
-    )
+    st.markdown(f"### {algorithm} · {int(best['budget_seconds'])}s Budget")
 
     columns = st.columns(4)
 
     columns[0].metric(
         "Failure Recall",
-        format_percent(
-            best["failure_recall"]
-        ),
+        format_percent(best["failure_recall"]),
     )
 
     columns[1].metric(
         "Runtime Reduction",
-        format_percent(
-            best["actual_runtime_reduction"]
-        ),
+        format_percent(best["actual_runtime_reduction"]),
     )
 
     columns[2].metric(
         "Actual Budget Overrun",
-        format_percent(
-            best["actual_overrun_rate"]
-        ),
+        format_percent(best["actual_overrun_rate"]),
     )
 
     columns[3].metric(
         "Missed Failure Runs",
-        format_percent(
-            1 - best["failure_run_detection_rate"]
-        ),
+        format_percent(1 - best["failure_run_detection_rate"]),
     )
 
     st.info(
@@ -260,26 +214,16 @@ def render_overview(report):
 
 
 def render_model_comparison():
-    report = read_json(
-        TRAINING_DIR
-        / "combined_training_report.json"
-    )
+    report = read_json(TRAINING_DIR / "combined_training_report.json")
 
-    summary = read_csv(
-        TRAINING_DIR
-        / "test_summary.csv"
-    )
+    summary = read_csv(TRAINING_DIR / "test_summary.csv")
 
     if not report or summary.empty:
-        st.warning(
-            "Combined model results are unavailable."
-        )
+        st.warning("Combined model results are unavailable.")
 
         return
 
-    st.subheader(
-        "Combined Model Intelligence"
-    )
+    st.subheader("Combined Model Intelligence")
 
     columns = st.columns(4)
 
@@ -293,9 +237,7 @@ def render_model_comparison():
 
     columns[1].metric(
         "Training Executions",
-        format_number(
-            report.get("training_rows", 0)
-        ),
+        format_number(report.get("training_rows", 0)),
     )
 
     columns[2].metric(
@@ -340,9 +282,7 @@ def render_model_comparison():
         color_discrete_sequence=COLORS,
     )
 
-    fig.update_yaxes(
-        ticksuffix="%"
-    )
+    fig.update_yaxes(ticksuffix="%")
 
     st.plotly_chart(
         style_chart(fig),
@@ -363,26 +303,16 @@ def render_model_comparison():
 
 
 def render_optimization():
-    pooled = read_csv(
-        OPTIMIZATION_DIR
-        / "pooled_summary.csv"
-    )
+    pooled = read_csv(OPTIMIZATION_DIR / "pooled_summary.csv")
 
-    repositories = read_csv(
-        OPTIMIZATION_DIR
-        / "optimization_summary.csv"
-    )
+    repositories = read_csv(OPTIMIZATION_DIR / "optimization_summary.csv")
 
     if pooled.empty or repositories.empty:
-        st.warning(
-            "Optimization results are unavailable."
-        )
+        st.warning("Optimization results are unavailable.")
 
         return
 
-    st.subheader(
-        "Interactive Optimization Benchmark"
-    )
+    st.subheader("Interactive Optimization Benchmark")
 
     left, right = st.columns(2)
 
@@ -402,17 +332,11 @@ def render_optimization():
             "Estimated Budget",
             options=[60, 120, 300, 600],
             value=600,
-            format_func=lambda value: (
-                f"{value} seconds"
-            ),
+            format_func=lambda value: f"{value} seconds",
             key="multi_repo_budget",
         )
 
-    source = (
-        pooled
-        if repository == "All Repositories"
-        else repositories
-    )
+    source = pooled if repository == "All Repositories" else repositories
 
     filtered = filter_results(
         source,
@@ -421,9 +345,7 @@ def render_optimization():
     )
 
     if filtered.empty:
-        st.warning(
-            "No matching benchmark results."
-        )
+        st.warning("No matching benchmark results.")
 
         return
 
@@ -469,9 +391,7 @@ def render_optimization():
 
     timing = filtered.copy()
 
-    timing["solver_milliseconds"] = (
-        timing["mean_solver_seconds"] * 1000
-    )
+    timing["solver_milliseconds"] = timing["mean_solver_seconds"] * 1000
 
     fig = metric_chart(
         timing,
@@ -480,9 +400,7 @@ def render_optimization():
         percentage=False,
     )
 
-    fig.update_yaxes(
-        type="log"
-    )
+    fig.update_yaxes(type="log")
 
     st.plotly_chart(
         fig,
@@ -501,9 +419,7 @@ def render_optimization():
         ]
     ].copy()
 
-    table["algorithm"] = table[
-        "algorithm"
-    ].map(ALGORITHM_NAMES)
+    table["algorithm"] = table["algorithm"].map(ALGORITHM_NAMES)
 
     for column in [
         "failure_recall",
@@ -511,9 +427,7 @@ def render_optimization():
         "actual_overrun_rate",
         "failure_run_detection_rate",
     ]:
-        table[column] = table[
-            column
-        ].map(format_percent)
+        table[column] = table[column].map(format_percent)
 
     st.dataframe(
         table,
@@ -531,39 +445,24 @@ def render_optimization():
 
 
 def render_pareto():
-    dataframe = read_csv(
-        RESEARCH_DIR
-        / "pareto_front.csv"
-    )
+    dataframe = read_csv(RESEARCH_DIR / "pareto_front.csv")
 
     if dataframe.empty:
-        st.warning(
-            "Pareto analysis is unavailable."
-        )
+        st.warning("Pareto analysis is unavailable.")
 
         return
 
-    st.subheader(
-        "Pareto-Optimal Configurations"
-    )
+    st.subheader("Pareto-Optimal Configurations")
 
     data = dataframe.copy()
 
-    data["Algorithm"] = data[
-        "algorithm"
-    ].map(ALGORITHM_NAMES)
+    data["Algorithm"] = data["algorithm"].map(ALGORITHM_NAMES)
 
-    data["Failure Recall"] = (
-        data["failure_recall"] * 100
-    )
+    data["Failure Recall"] = data["failure_recall"] * 100
 
-    data["Runtime Reduction"] = (
-        data["actual_runtime_reduction"] * 100
-    )
+    data["Runtime Reduction"] = data["actual_runtime_reduction"] * 100
 
-    data["Budget Overrun"] = (
-        data["actual_overrun_rate"] * 100
-    )
+    data["Budget Overrun"] = data["actual_overrun_rate"] * 100
 
     fig = px.scatter(
         data,
@@ -579,23 +478,16 @@ def render_pareto():
         color_discrete_sequence=COLORS,
     )
 
-    fig.update_xaxes(
-        ticksuffix="%"
-    )
+    fig.update_xaxes(ticksuffix="%")
 
-    fig.update_yaxes(
-        ticksuffix="%"
-    )
+    fig.update_yaxes(ticksuffix="%")
 
     st.plotly_chart(
         style_chart(fig),
         width="stretch",
     )
 
-    st.caption(
-        "Larger markers indicate higher "
-        "actual budget overrun rates."
-    )
+    st.caption("Larger markers indicate higher actual budget overrun rates.")
 
     st.dataframe(
         dataframe,
@@ -607,20 +499,14 @@ def render_pareto():
 def render_research_charts():
     plot_dir = RESEARCH_DIR / "plots"
 
-    plots = sorted(
-        plot_dir.glob("*.png")
-    )
+    plots = sorted(plot_dir.glob("*.png"))
 
     if not plots:
-        st.warning(
-            "Research charts are unavailable."
-        )
+        st.warning("Research charts are unavailable.")
 
         return
 
-    st.subheader(
-        "Research Chart Gallery"
-    )
+    st.subheader("Research Chart Gallery")
 
     columns = st.columns(2)
 
@@ -635,10 +521,7 @@ def render_research_charts():
                 width="stretch",
             )
 
-    report_path = (
-        RESEARCH_DIR
-        / "research_report.json"
-    )
+    report_path = RESEARCH_DIR / "research_report.json"
 
     if report_path.exists():
         st.download_button(
@@ -651,27 +534,24 @@ def render_research_charts():
 
 
 def render():
-    st.markdown(
-        "# Multi-Repository Intelligence"
-    )
+    st.markdown("# Multi-Repository Intelligence")
 
     st.caption(
         "Cross-project failure prediction, "
         "constrained optimization and research analytics."
     )
 
-    report = read_json(
-        RESEARCH_DIR
-        / "research_report.json"
-    )
+    report = read_json(RESEARCH_DIR / "research_report.json")
 
-    tabs = st.tabs([
-        "Overview",
-        "Combined Model",
-        "Optimization",
-        "Pareto Analysis",
-        "Research Charts",
-    ])
+    tabs = st.tabs(
+        [
+            "Overview",
+            "Combined Model",
+            "Optimization",
+            "Pareto Analysis",
+            "Research Charts",
+        ]
+    )
 
     with tabs[0]:
         render_overview(report)

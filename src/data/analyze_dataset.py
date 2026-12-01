@@ -1,8 +1,8 @@
 import json
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 
 from src.config import (
     NORMALIZED_DATA_FILE,
-    RESULTS_DIR,
     PLOTS_DIR,
+    RESULTS_DIR,
 )
 
 
@@ -44,9 +44,13 @@ def save_plot(filename):
 
 
 def plot_class_distribution(dataframe):
-    counts = dataframe["failed"].value_counts().reindex(
-        [0, 1],
-        fill_value=0,
+    counts = (
+        dataframe["failed"]
+        .value_counts()
+        .reindex(
+            [0, 1],
+            fill_value=0,
+        )
     )
 
     plt.figure(figsize=(8, 5))
@@ -73,9 +77,13 @@ def plot_class_distribution(dataframe):
 
 
 def plot_failure_percentage(dataframe):
-    counts = dataframe["failed"].value_counts().reindex(
-        [0, 1],
-        fill_value=0,
+    counts = (
+        dataframe["failed"]
+        .value_counts()
+        .reindex(
+            [0, 1],
+            fill_value=0,
+        )
     )
 
     plt.figure(figsize=(8, 6))
@@ -126,10 +134,7 @@ def plot_top_failing_tests(dataframe):
         .sort_values()
     )
 
-    labels = [
-        name.rsplit(".", 1)[-1]
-        for name in failed_tests.index
-    ]
+    labels = [name.rsplit(".", 1)[-1] for name in failed_tests.index]
 
     plt.figure(figsize=(12, 8))
 
@@ -147,16 +152,10 @@ def plot_top_failing_tests(dataframe):
 
 def plot_monthly_failure_rate(dataframe):
     monthly = (
-        dataframe.set_index("timestamp")
-        .resample("ME")["failed"]
-        .agg(["sum", "count"])
+        dataframe.set_index("timestamp").resample("ME")["failed"].agg(["sum", "count"])
     )
 
-    monthly["failure_rate"] = (
-        monthly["sum"]
-        / monthly["count"].replace(0, np.nan)
-        * 100
-    )
+    monthly["failure_rate"] = monthly["sum"] / monthly["count"].replace(0, np.nan) * 100
 
     plt.figure(figsize=(12, 5))
 
@@ -176,10 +175,7 @@ def plot_monthly_failure_rate(dataframe):
 
 
 def plot_failures_per_build(dataframe):
-    builds = (
-        dataframe.groupby("run_id")["failed"]
-        .sum()
-    )
+    builds = dataframe.groupby("run_id")["failed"].sum()
 
     plt.figure(figsize=(10, 5))
 
@@ -229,16 +225,13 @@ def plot_runtime_comparison(dataframe):
 
 
 def plot_code_changes(dataframe):
-    builds = (
-        dataframe.groupby(
-            ["project", "pr_name", "build_id"],
-            as_index=False,
-        )
-        .agg(
-            num_changed_files=("num_changed_files", "first"),
-            num_changed_lines=("num_changed_lines", "first"),
-            failed_tests=("failed", "sum"),
-        )
+    builds = dataframe.groupby(
+        ["project", "pr_name", "build_id"],
+        as_index=False,
+    ).agg(
+        num_changed_files=("num_changed_files", "first"),
+        num_changed_lines=("num_changed_lines", "first"),
+        failed_tests=("failed", "sum"),
     )
 
     plt.figure(figsize=(10, 6))
@@ -329,10 +322,7 @@ def generate_test_statistics(dataframe):
         .reset_index()
     )
 
-    statistics["failure_rate"] = (
-        statistics["failures"]
-        / statistics["executions"]
-    )
+    statistics["failure_rate"] = statistics["failures"] / statistics["executions"]
 
     statistics = statistics.sort_values(
         ["failures", "executions"],
@@ -362,15 +352,9 @@ def generate_build_statistics(dataframe):
         .reset_index()
     )
 
-    statistics["passed_tests"] = (
-        statistics["total_tests"]
-        - statistics["failed_tests"]
-    )
+    statistics["passed_tests"] = statistics["total_tests"] - statistics["failed_tests"]
 
-    statistics["failure_rate"] = (
-        statistics["failed_tests"]
-        / statistics["total_tests"]
-    )
+    statistics["failure_rate"] = statistics["failed_tests"] / statistics["total_tests"]
 
     statistics = statistics.sort_values("timestamp")
 
@@ -393,15 +377,9 @@ def generate_report(
 
     report = {
         "total_executions": len(dataframe),
-        "unique_test_classes": int(
-            dataframe["test_id"].nunique()
-        ),
-        "suite_runs": int(
-            dataframe["run_id"].nunique()
-        ),
-        "unique_commits": int(
-            dataframe["commit_sha"].nunique()
-        ),
+        "unique_test_classes": int(dataframe["test_id"].nunique()),
+        "suite_runs": int(dataframe["run_id"].nunique()),
+        "unique_commits": int(dataframe["commit_sha"].nunique()),
         "passed_tests": passed,
         "failed_tests": failed,
         "failure_rate_percent": round(
@@ -412,44 +390,21 @@ def generate_report(
             max(passed, failed) / len(dataframe),
             6,
         ),
-        "class_imbalance_ratio": (
-            round(passed / failed, 2)
-            if failed
-            else None
-        ),
-        "mean_duration_seconds": float(
-            dataframe["duration_seconds"].mean()
-        ),
-        "median_duration_seconds": float(
-            dataframe["duration_seconds"].median()
-        ),
-        "max_duration_seconds": float(
-            dataframe["duration_seconds"].max()
-        ),
+        "class_imbalance_ratio": (round(passed / failed, 2) if failed else None),
+        "mean_duration_seconds": float(dataframe["duration_seconds"].mean()),
+        "median_duration_seconds": float(dataframe["duration_seconds"].median()),
+        "max_duration_seconds": float(dataframe["duration_seconds"].max()),
         "total_observed_test_time_hours": float(
             dataframe["duration_seconds"].sum() / 3600
         ),
-        "suite_runs_with_failures": int(
-            (build_statistics["failed_tests"] > 0).sum()
-        ),
-        "test_classes_with_failures": int(
-            (test_statistics["failures"] > 0).sum()
-        ),
-        "start_date": str(
-            dataframe["timestamp"].min()
-        ),
-        "end_date": str(
-            dataframe["timestamp"].max()
-        ),
-        "duplicate_executions": int(
-            dataframe.duplicated(
-                ["run_id", "test_id"]
-            ).sum()
-        ),
+        "suite_runs_with_failures": int((build_statistics["failed_tests"] > 0).sum()),
+        "test_classes_with_failures": int((test_statistics["failures"] > 0).sum()),
+        "start_date": str(dataframe["timestamp"].min()),
+        "end_date": str(dataframe["timestamp"].max()),
+        "duplicate_executions": int(dataframe.duplicated(["run_id", "test_id"]).sum()),
         "missing_values": {
             column: int(count)
-            for column, count in
-            dataframe.isna().sum().items()
+            for column, count in dataframe.isna().sum().items()
             if count > 0
         },
     }
@@ -495,13 +450,9 @@ def main():
     plot_code_changes(dataframe)
     plot_correlation_matrix(dataframe)
 
-    test_statistics = generate_test_statistics(
-        dataframe
-    )
+    test_statistics = generate_test_statistics(dataframe)
 
-    build_statistics = generate_build_statistics(
-        dataframe
-    )
+    build_statistics = generate_build_statistics(dataframe)
 
     generate_report(
         dataframe,

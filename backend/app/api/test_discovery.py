@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Header, HTTPException, Request
 
-from backend.app.intelligence.test_discovery import discover_tests
 from backend.app.intelligence.execution_policy import evaluate_execution
+from backend.app.intelligence.test_discovery import discover_tests
 
 router = APIRouter(
     prefix="/test-discovery",
@@ -25,7 +25,7 @@ def discover_uploaded_tests(
 
     try:
         store.get(upload_id, x_upload_token)
-    except (ValueError, KeyError):
+    except ValueError, KeyError:
         raise HTTPException(
             status_code=404,
             detail="Upload not found",

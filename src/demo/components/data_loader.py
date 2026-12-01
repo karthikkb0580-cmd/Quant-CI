@@ -4,7 +4,6 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-
 BASE_DIR = Path(__file__).resolve().parents[3]
 
 RESULTS_DIR = BASE_DIR / "results"
@@ -18,9 +17,7 @@ def read_json(relative_path):
     if not path.exists():
         return {}
 
-    return json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @st.cache_data(show_spinner=False)

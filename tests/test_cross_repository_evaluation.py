@@ -1,15 +1,14 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from scipy import sparse
 
 from src.ml.cross_repository_evaluation import (
-    experiment_type,
     calculate_ap_change,
-    validate_compatibility,
+    experiment_type,
     predict_in_batches,
     summarize_experiment,
+    validate_compatibility,
 )
 
 
@@ -18,9 +17,7 @@ class DummyPreprocessor:
         return ["a", "b"]
 
     def transform(self, dataframe):
-        return sparse.csr_matrix(
-            dataframe[["a", "b"]].to_numpy()
-        )
+        return sparse.csr_matrix(dataframe[["a", "b"]].to_numpy())
 
 
 class DummyModel:
@@ -34,18 +31,22 @@ class DummyModel:
             0.25,
         )
 
-        return np.column_stack([
-            1 - scores,
-            scores,
-        ])
+        return np.column_stack(
+            [
+                1 - scores,
+                scores,
+            ]
+        )
 
 
 @pytest.fixture
 def dataframe():
-    return pd.DataFrame({
-        "a": [1, 2, 3, 4, 5],
-        "b": [2, 3, 4, 5, 6],
-    })
+    return pd.DataFrame(
+        {
+            "a": [1, 2, 3, 4, 5],
+            "b": [2, 3, 4, 5, 6],
+        }
+    )
 
 
 @pytest.fixture
@@ -73,17 +74,23 @@ def metrics():
 
 
 def test_within_repository():
-    assert experiment_type(
-        "karaf",
-        "karaf",
-    ) == "within_repository"
+    assert (
+        experiment_type(
+            "karaf",
+            "karaf",
+        )
+        == "within_repository"
+    )
 
 
 def test_cross_repository():
-    assert experiment_type(
-        "karaf",
-        "hbase",
-    ) == "cross_repository"
+    assert (
+        experiment_type(
+            "karaf",
+            "hbase",
+        )
+        == "cross_repository"
+    )
 
 
 def test_positive_ap_change():
@@ -101,17 +108,23 @@ def test_negative_ap_change():
 
 
 def test_equal_ap():
-    assert calculate_ap_change(
-        0.1,
-        0.1,
-    ) == 0.0
+    assert (
+        calculate_ap_change(
+            0.1,
+            0.1,
+        )
+        == 0.0
+    )
 
 
 def test_zero_reference():
-    assert calculate_ap_change(
-        0.1,
-        0.0,
-    ) is None
+    assert (
+        calculate_ap_change(
+            0.1,
+            0.0,
+        )
+        is None
+    )
 
 
 def test_model_compatibility():
@@ -224,9 +237,7 @@ def test_summary(metrics):
 
     assert result["test_rows"] == 1000
 
-    assert result["relative_ap_change"] == (
-        pytest.approx(-0.5)
-    )
+    assert result["relative_ap_change"] == (pytest.approx(-0.5))
 
     assert result["beats_target_historical"]
 

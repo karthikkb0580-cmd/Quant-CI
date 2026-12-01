@@ -17,35 +17,15 @@ PROJECT_NAME = "activemq"
 
 LRTS_REPOSITORY = RAW_DATA_DIR / "LRTS"
 
-ACTIVEMQ_ROOT = (
-    RAW_DATA_DIR
-    / "activemq"
-    / "long_running_test_suites"
-)
+ACTIVEMQ_ROOT = RAW_DATA_DIR / "activemq" / "long_running_test_suites"
 
-TEST_RESULTS_DIR = (
-    ACTIVEMQ_ROOT
-    / "processed_test_result"
-    / PROJECT_NAME
-)
+TEST_RESULTS_DIR = ACTIVEMQ_ROOT / "processed_test_result" / PROJECT_NAME
 
-COMMIT_DATA_DIR = (
-    ACTIVEMQ_ROOT
-    / "shadata"
-    / PROJECT_NAME
-    / "compare_commits"
-)
+COMMIT_DATA_DIR = ACTIVEMQ_ROOT / "shadata" / PROJECT_NAME / "compare_commits"
 
-METADATA_FILE = (
-    LRTS_REPOSITORY
-    / "artifact"
-    / "metadata"
-    / "dataset.csv"
-)
+METADATA_FILE = LRTS_REPOSITORY / "artifact" / "metadata" / "dataset.csv"
 
-NORMALIZED_DATA_FILE = (
-    PROCESSED_DATA_DIR / "activemq_normalized.csv"
-)
+NORMALIZED_DATA_FILE = PROCESSED_DATA_DIR / "activemq_normalized.csv"
 
 TRAIN_RATIO = 0.70
 VALIDATION_RATIO = 0.15
@@ -142,7 +122,9 @@ RANDOM_FOREST_REPORT_FILE = RESULTS_DIR / "random_forest_report.json"
 
 RANDOM_FOREST_SUMMARY_FILE = RESULTS_DIR / "random_forest_summary.csv"
 
-RANDOM_FOREST_PREDICTIONS_FILE = RESULTS_DIR / "random_forest_validation_predictions.csv"
+RANDOM_FOREST_PREDICTIONS_FILE = (
+    RESULTS_DIR / "random_forest_validation_predictions.csv"
+)
 
 RANDOM_FOREST_IMPORTANCE_FILE = RESULTS_DIR / "random_forest_feature_importance.csv"
 
@@ -334,11 +316,17 @@ BENCHMARK_RESULTS_DIR = RESULTS_DIR / "benchmark"
 
 RANDOM_SAMPLING_RESULTS_DIR = BENCHMARK_RESULTS_DIR / "random_sampling"
 
-RANDOM_SAMPLING_REPORT_FILE = RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_report.json"
+RANDOM_SAMPLING_REPORT_FILE = (
+    RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_report.json"
+)
 
-RANDOM_SAMPLING_SUMMARY_FILE = RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_summary.csv"
+RANDOM_SAMPLING_SUMMARY_FILE = (
+    RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_summary.csv"
+)
 
-RANDOM_SAMPLING_AGGREGATE_FILE = RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_aggregate.csv"
+RANDOM_SAMPLING_AGGREGATE_FILE = (
+    RANDOM_SAMPLING_RESULTS_DIR / "random_sampling_aggregate.csv"
+)
 
 RANDOM_QAOA_COMPARISON_FILE = BENCHMARK_RESULTS_DIR / "random_qaoa_comparison.csv"
 
@@ -350,7 +338,9 @@ RANDOM_SAMPLING_TOLERANCE = 1e-7
 
 UNIFIED_BENCHMARK_REPORT = BENCHMARK_RESULTS_DIR / "unified_benchmark_report.json"
 UNIFIED_BENCHMARK_SUMMARY = BENCHMARK_RESULTS_DIR / "unified_benchmark_summary.csv"
-UNIFIED_BENCHMARK_SELECTIONS = BENCHMARK_RESULTS_DIR / "unified_benchmark_selections.csv"
+UNIFIED_BENCHMARK_SELECTIONS = (
+    BENCHMARK_RESULTS_DIR / "unified_benchmark_selections.csv"
+)
 
 UNIFIED_OBJECTIVE_PLOT = PLOTS_DIR / "unified_objective_comparison.png"
 UNIFIED_RATIO_PLOT = PLOTS_DIR / "unified_approximation_comparison.png"
@@ -377,4 +367,3 @@ HELDOUT_RANDOM_SEED = 42
 HELDOUT_EXPECTED_ROWS = 27786
 HELDOUT_EXPECTED_FAILURES = 15
 HELDOUT_EXPECTED_RUNS = 32
-

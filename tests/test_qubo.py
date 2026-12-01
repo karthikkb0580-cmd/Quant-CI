@@ -7,19 +7,17 @@ from src.optimization.objective import (
     OptimizationProblem,
     objective_value,
 )
-
-from src.quantum.qubo import (
-    create_qubo,
-    create_slack_weights,
-    discretize_durations,
-    calculate_penalty,
-    qubo_energy,
-    direct_energy,
-    decode_state,
-)
-
 from src.quantum.exact_solver import (
     solve_exact_qubo,
+)
+from src.quantum.qubo import (
+    calculate_penalty,
+    create_qubo,
+    create_slack_weights,
+    decode_state,
+    direct_energy,
+    discretize_durations,
+    qubo_energy,
 )
 
 
@@ -27,12 +25,8 @@ from src.quantum.exact_solver import (
 def problem():
     return OptimizationProblem(
         test_ids=["A", "B", "C"],
-        risks=np.array(
-            [0.9, 0.7, 0.4]
-        ),
-        durations=np.array(
-            [10.0, 20.0, 30.0]
-        ),
+        risks=np.array([0.9, 0.7, 0.4]),
+        durations=np.array([10.0, 20.0, 30.0]),
         similarity=np.array(
             [
                 [0.0, 0.5, 0.0],
@@ -52,9 +46,7 @@ def test_duration_discretization():
         5.0,
     )
 
-    assert durations.tolist() == [
-        1, 1, 2
-    ]
+    assert durations.tolist() == [1, 1, 2]
 
     assert budget == 2
 
@@ -62,9 +54,7 @@ def test_duration_discretization():
 def test_slack_weights():
     weights = create_slack_weights(24)
 
-    assert weights.tolist() == [
-        1, 2, 4, 8, 9
-    ]
+    assert weights.tolist() == [1, 2, 4, 8, 9]
 
     assert weights.sum() == 24
 
@@ -78,35 +68,23 @@ def test_slack_representation():
         [0, 1],
         repeat=len(weights),
     ):
-        values.add(
-            int(
-                weights @ np.array(bits)
-            )
-        )
+        values.add(int(weights @ np.array(bits)))
 
-    assert values == set(
-        range(25)
-    )
+    assert values == set(range(25))
 
 
 def test_zero_budget_slack():
-    assert len(
-        create_slack_weights(0)
-    ) == 0
+    assert len(create_slack_weights(0)) == 0
 
 
 def test_penalty(problem):
-    penalty = calculate_penalty(
-        problem
-    )
+    penalty = calculate_penalty(problem)
 
     assert penalty > problem.risks.sum()
 
 
 def test_matrix_shape(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     assert qubo.matrix.shape == (
         qubo.size,
@@ -115,9 +93,7 @@ def test_matrix_shape(problem):
 
 
 def test_upper_triangular_matrix(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     assert np.allclose(
         np.tril(
@@ -129,9 +105,7 @@ def test_upper_triangular_matrix(problem):
 
 
 def test_matrix_energy_equivalence(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     for bits in itertools.product(
         [0, 1],
@@ -150,13 +124,9 @@ def test_matrix_energy_equivalence(problem):
 
 
 def test_invalid_state(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    state = np.zeros(
-        qubo.size
-    )
+    state = np.zeros(qubo.size)
 
     state[0] = 2
 
@@ -168,9 +138,7 @@ def test_invalid_state(problem):
 
 
 def test_invalid_state_size(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     with pytest.raises(ValueError):
         qubo_energy(
@@ -188,47 +156,29 @@ def test_insufficient_penalty(problem):
 
 
 def test_exact_solution(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    selection, result = solve_exact_qubo(
-        qubo
-    )
+    selection, result = solve_exact_qubo(qubo)
 
-    assert selection.tolist() == [
-        1, 1, 0
-    ]
+    assert selection.tolist() == [1, 1, 0]
 
-    assert result["objective_value"] == pytest.approx(
-        1.55
-    )
+    assert result["objective_value"] == pytest.approx(1.55)
 
     assert result["feasible"]
 
 
 def test_exact_energy(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    _, result = solve_exact_qubo(
-        qubo
-    )
+    _, result = solve_exact_qubo(qubo)
 
-    assert result["energy"] == pytest.approx(
-        -1.55
-    )
+    assert result["energy"] == pytest.approx(-1.55)
 
 
 def test_exact_constraint(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    _, result = solve_exact_qubo(
-        qubo
-    )
+    _, result = solve_exact_qubo(qubo)
 
     decoded = decode_state(
         qubo,
@@ -239,29 +189,19 @@ def test_exact_constraint(problem):
 
 
 def test_exact_state_count(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    _, result = solve_exact_qubo(
-        qubo
-    )
+    _, result = solve_exact_qubo(qubo)
 
-    assert result["states_evaluated"] == (
-        2 ** qubo.size
-    )
+    assert result["states_evaluated"] == (2**qubo.size)
 
 
 def test_zero_budget(problem):
     problem.budget = 0.0
 
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    selection, result = solve_exact_qubo(
-        qubo
-    )
+    selection, result = solve_exact_qubo(qubo)
 
     assert selection.sum() == 0
 
@@ -271,12 +211,8 @@ def test_zero_budget(problem):
 def test_conservative_duration_rounding():
     problem = OptimizationProblem(
         test_ids=["A", "B"],
-        risks=np.array(
-            [0.9, 0.8]
-        ),
-        durations=np.array(
-            [5.1, 5.1]
-        ),
+        risks=np.array([0.9, 0.8]),
+        durations=np.array([5.1, 5.1]),
         similarity=np.zeros((2, 2)),
         budget=15.0,
         redundancy_penalty=0.1,
@@ -287,9 +223,7 @@ def test_conservative_duration_rounding():
         unit_seconds=5.0,
     )
 
-    selection, result = solve_exact_qubo(
-        qubo
-    )
+    selection, result = solve_exact_qubo(qubo)
 
     assert selection.sum() == 1
 
@@ -297,9 +231,7 @@ def test_conservative_duration_rounding():
 
 
 def test_exact_against_discrete_brute_force(problem):
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     best = float("-inf")
 
@@ -309,10 +241,7 @@ def test_exact_against_discrete_brute_force(problem):
     ):
         selection = np.array(bits)
 
-        if (
-            qubo.duration_units @ selection
-            <= qubo.budget_units
-        ):
+        if qubo.duration_units @ selection <= qubo.budget_units:
             best = max(
                 best,
                 objective_value(
@@ -321,10 +250,6 @@ def test_exact_against_discrete_brute_force(problem):
                 ),
             )
 
-    _, result = solve_exact_qubo(
-        qubo
-    )
+    _, result = solve_exact_qubo(qubo)
 
-    assert result["objective_value"] == pytest.approx(
-        best
-    )
+    assert result["objective_value"] == pytest.approx(best)

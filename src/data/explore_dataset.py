@@ -1,6 +1,5 @@
-from pathlib import Path
 from collections import Counter
-from zipfile import ZipFile, is_zipfile
+from zipfile import BadZipFile, ZipFile, is_zipfile
 
 import pandas as pd
 
@@ -26,7 +25,7 @@ def inspect_csv(path):
         print(dataframe.columns.tolist())
         print(dataframe.to_string(index=False, max_colwidth=60))
 
-    except Exception as error:
+    except (OSError, ValueError, pd.errors.ParserError) as error:
         print(f"Unable to inspect CSV: {error}")
 
 
@@ -42,23 +41,16 @@ def inspect_zip(path):
             print(f"\nZIP: {path.name}")
             print(f"Total entries: {len(entries)}")
 
-            total_size = sum(
-                entry.file_size for entry in entries
-            )
+            total_size = sum(entry.file_size for entry in entries)
 
-            print(
-                f"Uncompressed size: {format_size(total_size)}"
-            )
+            print(f"Uncompressed size: {format_size(total_size)}")
 
             print("First 20 entries:")
 
             for entry in entries[:20]:
-                print(
-                    f"  {entry.filename} "
-                    f"({format_size(entry.file_size)})"
-                )
+                print(f"  {entry.filename} ({format_size(entry.file_size)})")
 
-    except Exception as error:
+    except (OSError, BadZipFile) as error:
         print(f"Unable to inspect ZIP: {error}")
 
 
@@ -75,26 +67,19 @@ def main():
     files = [
         path
         for path in RAW_DATA_DIR.rglob("*")
-        if path.is_file()
-        and ".git" not in path.parts
-        and path.name != ".gitkeep"
+        if path.is_file() and ".git" not in path.parts and path.name != ".gitkeep"
     ]
 
     if not files:
         print("No dataset files found.")
         return
 
-    total_size = sum(
-        path.stat().st_size for path in files
-    )
+    total_size = sum(path.stat().st_size for path in files)
 
     print(f"Total files: {len(files)}")
     print(f"Total size: {format_size(total_size)}")
 
-    extensions = Counter(
-        path.suffix.lower() or "no extension"
-        for path in files
-    )
+    extensions = Counter(path.suffix.lower() or "no extension" for path in files)
 
     print("\nFile formats:")
 
@@ -115,15 +100,9 @@ def main():
 
         print(f"{relative_path}: {size}")
 
-    csv_files = [
-        path for path in files
-        if path.suffix.lower() == ".csv"
-    ]
+    csv_files = [path for path in files if path.suffix.lower() == ".csv"]
 
-    zip_files = [
-        path for path in files
-        if path.suffix.lower() == ".zip"
-    ]
+    zip_files = [path for path in files if path.suffix.lower() == ".zip"]
 
     print(f"\nCSV files found: {len(csv_files)}")
     print(f"ZIP archives found: {len(zip_files)}")

@@ -1,10 +1,9 @@
 import json
-
 from dataclasses import dataclass
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
@@ -12,23 +11,21 @@ import matplotlib.pyplot as plt
 
 from src.config import (
     MAX_QAOA_CANDIDATES,
-    QUBO_DURATION_UNIT_SECONDS,
     QUBO_BUDGET_SECONDS,
-    QUBO_PENALTY_MARGIN,
-    QUBO_RESULTS_DIR,
-    QUBO_REPORT_FILE,
-    QUBO_MATRIX_FILE,
-    QUBO_VARIABLES_FILE,
     QUBO_CANDIDATES_FILE,
+    QUBO_DURATION_UNIT_SECONDS,
+    QUBO_MATRIX_FILE,
     QUBO_MATRIX_PLOT,
+    QUBO_PENALTY_MARGIN,
+    QUBO_REPORT_FILE,
+    QUBO_RESULTS_DIR,
+    QUBO_VARIABLES_FILE,
 )
-
 from src.optimization.candidates import (
+    get_run_ids,
     load_predictions,
     prepare_candidates,
-    get_run_ids,
 )
-
 from src.optimization.objective import (
     OptimizationProblem,
     create_problem,
@@ -79,15 +76,9 @@ def discretize_durations(
     if (durations <= 0).any():
         raise ValueError("Durations must be positive.")
 
-    duration_units = np.ceil(
-        durations / unit_seconds
-    ).astype(np.int64)
+    duration_units = np.ceil(durations / unit_seconds).astype(np.int64)
 
-    budget_units = int(
-        np.floor(
-            budget / unit_seconds
-        )
-    )
+    budget_units = int(np.floor(budget / unit_seconds))
 
     return duration_units, budget_units
 
@@ -128,9 +119,7 @@ def calculate_penalty(
     if not np.isfinite(margin) or margin <= 0:
         raise ValueError("Invalid penalty margin.")
 
-    return float(
-        problem.risks.sum() + margin
-    )
+    return float(problem.risks.sum() + margin)
 
 
 def create_qubo(
@@ -144,18 +133,12 @@ def create_qubo(
         unit_seconds,
     )
 
-    slack_weights = create_slack_weights(
-        budget_units
-    )
+    slack_weights = create_slack_weights(budget_units)
 
-    minimum_penalty = float(
-        problem.risks.sum()
-    )
+    minimum_penalty = float(problem.risks.sum())
 
     if penalty is None:
-        penalty = calculate_penalty(
-            problem
-        )
+        penalty = calculate_penalty(problem)
 
     penalty = float(penalty)
 
@@ -163,9 +146,7 @@ def create_qubo(
         raise ValueError("Invalid QUBO penalty.")
 
     if penalty <= minimum_penalty:
-        raise ValueError(
-            "Penalty must exceed total risk."
-        )
+        raise ValueError("Penalty must exceed total risk.")
 
     weights = np.concatenate(
         [
@@ -188,41 +169,20 @@ def create_qubo(
 
     for i in range(test_count):
         for j in range(i + 1, test_count):
-            matrix[i, j] += (
-                problem.redundancy_penalty
-                * problem.similarity[i, j]
-            )
+            matrix[i, j] += problem.redundancy_penalty * problem.similarity[i, j]
 
     for i in range(size):
-        matrix[i, i] += penalty * (
-            weights[i] ** 2
-            - 2 * budget_units * weights[i]
-        )
+        matrix[i, i] += penalty * (weights[i] ** 2 - 2 * budget_units * weights[i])
 
     for i in range(size):
         for j in range(i + 1, size):
-            matrix[i, j] += (
-                2
-                * penalty
-                * weights[i]
-                * weights[j]
-            )
+            matrix[i, j] += 2 * penalty * weights[i] * weights[j]
 
-    offset = float(
-        penalty * budget_units ** 2
-    )
+    offset = float(penalty * budget_units**2)
 
-    variable_names = [
-        f"x_{i}"
-        for i in range(test_count)
-    ]
+    variable_names = [f"x_{i}" for i in range(test_count)]
 
-    variable_names.extend(
-        [
-            f"slack_{i}"
-            for i in range(len(slack_weights))
-        ]
-    )
+    variable_names.extend([f"slack_{i}" for i in range(len(slack_weights))])
 
     if not np.isfinite(matrix).all():
         raise ValueError("Invalid QUBO matrix.")
@@ -262,10 +222,7 @@ def qubo_energy(qubo, state):
         state,
     )
 
-    return float(
-        state @ qubo.matrix @ state
-        + qubo.offset
-    )
+    return float(state @ qubo.matrix @ state + qubo.offset)
 
 
 def decode_state(qubo, state):
@@ -274,27 +231,15 @@ def decode_state(qubo, state):
         state,
     ).astype(np.int8)
 
-    selection = state[
-        :qubo.test_count
-    ]
+    selection = state[: qubo.test_count]
 
-    slack_bits = state[
-        qubo.test_count:
-    ]
+    slack_bits = state[qubo.test_count :]
 
-    used_units = int(
-        qubo.duration_units @ selection
-    )
+    used_units = int(qubo.duration_units @ selection)
 
-    slack_units = int(
-        qubo.slack_weights @ slack_bits
-    )
+    slack_units = int(qubo.slack_weights @ slack_bits)
 
-    residual = (
-        used_units
-        + slack_units
-        - qubo.budget_units
-    )
+    residual = used_units + slack_units - qubo.budget_units
 
     return {
         "selection": selection,
@@ -302,9 +247,7 @@ def decode_state(qubo, state):
         "used_duration_units": used_units,
         "slack_units": slack_units,
         "constraint_residual": residual,
-        "discrete_feasible": (
-            used_units <= qubo.budget_units
-        ),
+        "discrete_feasible": (used_units <= qubo.budget_units),
         "constraint_satisfied": residual == 0,
     }
 
@@ -319,25 +262,14 @@ def direct_energy(qubo, state):
 
     problem = qubo.original_problem
 
-    risk = float(
-        problem.risks @ selection
-    )
+    risk = float(problem.risks @ selection)
 
-    redundancy = float(
-        0.5
-        * selection
-        @ problem.similarity
-        @ selection
-    )
+    redundancy = float(0.5 * selection @ problem.similarity @ selection)
 
-    violation = decoded[
-        "constraint_residual"
-    ]
+    violation = decoded["constraint_residual"]
 
     return float(
-        -risk
-        + problem.redundancy_penalty * redundancy
-        + qubo.penalty * violation ** 2
+        -risk + problem.redundancy_penalty * redundancy + qubo.penalty * violation**2
     )
 
 
@@ -355,9 +287,7 @@ def generate_matrix_plot(qubo):
         aspect="auto",
     )
 
-    plt.colorbar(
-        label="QUBO coefficient"
-    )
+    plt.colorbar(label="QUBO coefficient")
 
     plt.xticks(
         range(qubo.size),
@@ -392,13 +322,9 @@ def main():
         exist_ok=True,
     )
 
-    predictions = load_predictions(
-        "validation"
-    )
+    predictions = load_predictions("validation")
 
-    run_id = get_run_ids(
-        predictions
-    )[0]
+    run_id = get_run_ids(predictions)[0]
 
     candidates = prepare_candidates(
         predictions,
@@ -411,9 +337,7 @@ def main():
         QUBO_BUDGET_SECONDS,
     )
 
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
     candidates.to_csv(
         QUBO_CANDIDATES_FILE,
@@ -424,17 +348,12 @@ def main():
         qubo.matrix,
         index=qubo.variable_names,
         columns=qubo.variable_names,
-    ).to_csv(
-        QUBO_MATRIX_FILE
-    )
+    ).to_csv(QUBO_MATRIX_FILE)
 
     variables = pd.DataFrame(
         {
             "variable": qubo.variable_names,
-            "type": (
-                ["test"] * qubo.test_count
-                + ["slack"] * qubo.slack_count
-            ),
+            "type": (["test"] * qubo.test_count + ["slack"] * qubo.slack_count),
             "weight": np.concatenate(
                 [
                     qubo.duration_units,
@@ -460,10 +379,7 @@ def main():
             size=qubo.size,
         )
 
-        error = abs(
-            qubo_energy(qubo, state)
-            - direct_energy(qubo, state)
-        )
+        error = abs(qubo_energy(qubo, state) - direct_energy(qubo, state))
 
         maximum_error = max(
             maximum_error,
@@ -471,9 +387,7 @@ def main():
         )
 
     if maximum_error > 1e-7:
-        raise RuntimeError(
-            "QUBO energy verification failed."
-        )
+        raise RuntimeError("QUBO energy verification failed.")
 
     report = {
         "partition": "validation",
@@ -481,37 +395,19 @@ def main():
         "test_variables": qubo.test_count,
         "slack_variables": qubo.slack_count,
         "total_binary_variables": qubo.size,
-        "possible_states": 2 ** qubo.size,
-        "matrix_shape": list(
-            qubo.matrix.shape
-        ),
+        "possible_states": 2**qubo.size,
+        "matrix_shape": list(qubo.matrix.shape),
         "budget_seconds": problem.budget,
-        "duration_unit_seconds": (
-            qubo.duration_unit_seconds
-        ),
+        "duration_unit_seconds": (qubo.duration_unit_seconds),
         "budget_units": qubo.budget_units,
-        "duration_units": (
-            qubo.duration_units.tolist()
-        ),
-        "slack_weights": (
-            qubo.slack_weights.tolist()
-        ),
+        "duration_units": (qubo.duration_units.tolist()),
+        "slack_weights": (qubo.slack_weights.tolist()),
         "constraint_penalty": qubo.penalty,
         "constant_offset": qubo.offset,
-        "total_risk": float(
-            problem.risks.sum()
-        ),
-        "redundancy_penalty": (
-            problem.redundancy_penalty
-        ),
-        "matrix_nonzero_coefficients": int(
-            np.count_nonzero(
-                qubo.matrix
-            )
-        ),
-        "maximum_energy_verification_error": (
-            maximum_error
-        ),
+        "total_risk": float(problem.risks.sum()),
+        "redundancy_penalty": (problem.redundancy_penalty),
+        "matrix_nonzero_coefficients": int(np.count_nonzero(qubo.matrix)),
+        "maximum_energy_verification_error": (maximum_error),
         "energy_verification_passed": True,
         "matrix_convention": "upper_triangular",
     }
@@ -525,9 +421,7 @@ def main():
         encoding="utf-8",
     )
 
-    generate_matrix_plot(
-        qubo
-    )
+    generate_matrix_plot(qubo)
 
     print(
         json.dumps(

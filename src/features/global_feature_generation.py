@@ -6,22 +6,19 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-
 from scipy import sparse
 
 from src.features.multi_repository_history import (
-    generate_features,
     FEATURE_COLUMNS,
+    generate_features,
 )
-
 from src.features.multi_repository_matrices import (
-    RepositoryPreprocessor,
     COMMIT_NUMERICAL_COLUMNS,
-    TEXT_COLUMNS,
     CONTEXT_COLUMNS,
+    TEXT_COLUMNS,
+    RepositoryPreprocessor,
     validate_features,
 )
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -71,60 +68,35 @@ def validate_assignments(assignments):
         "partition",
     }
 
-    if not required.issubset(
-        assignments.columns
-    ):
-        raise ValueError(
-            "Missing assignment columns"
-        )
+    if not required.issubset(assignments.columns):
+        raise ValueError("Missing assignment columns")
 
     if assignments.empty:
-        raise ValueError(
-            "Empty build assignments"
-        )
+        raise ValueError("Empty build assignments")
 
-    if assignments[
-        list(required)
-    ].isna().any().any():
-        raise ValueError(
-            "Missing assignment values"
-        )
+    if assignments[list(required)].isna().any().any():
+        raise ValueError("Missing assignment values")
 
-    if assignments.duplicated(
-        ["project", "build_key"]
-    ).any():
-        raise ValueError(
-            "Duplicate build assignments"
-        )
+    if assignments.duplicated(["project", "build_key"]).any():
+        raise ValueError("Duplicate build assignments")
 
-    if not assignments["partition"].isin(
-        PARTITIONS + ["embargoed"]
-    ).all():
-        raise ValueError(
-            "Invalid partition assignment"
-        )
+    if not assignments["partition"].isin(PARTITIONS + ["embargoed"]).all():
+        raise ValueError("Invalid partition assignment")
 
     return assignments
 
 
 def load_assignments():
-    path = (
-        RESULTS_DIR
-        / "global_build_assignments.csv"
-    )
+    path = RESULTS_DIR / "global_build_assignments.csv"
 
-    return validate_assignments(
-        pd.read_csv(path)
-    )
+    return validate_assignments(pd.read_csv(path))
 
 
 def assign_history_partitions(
     history,
     assignments,
 ):
-    assignments = validate_assignments(
-        assignments
-    )
+    assignments = validate_assignments(assignments)
 
     result = history.merge(
         assignments[
@@ -140,14 +112,10 @@ def assign_history_partitions(
     )
 
     if len(result) != len(history):
-        raise ValueError(
-            "History assignment mismatch"
-        )
+        raise ValueError("History assignment mismatch")
 
     if result["partition"].isna().any():
-        raise ValueError(
-            "Unassigned historical executions"
-        )
+        raise ValueError("Unassigned historical executions")
 
     return result
 
@@ -156,31 +124,20 @@ def generate_repository_history(
     project,
     assignments,
 ):
-    source = (
-        DATA_DIR
-        / f"{project}_normalized.csv"
-    )
+    source = DATA_DIR / f"{project}_normalized.csv"
 
     dataframe = pd.read_csv(
         source,
         usecols=HISTORY_COLUMNS,
     )
 
-    if not dataframe["project"].eq(
-        project
-    ).all():
-        raise ValueError(
-            "Repository identity mismatch"
-        )
+    if not dataframe["project"].eq(project).all():
+        raise ValueError("Repository identity mismatch")
 
-    history = generate_features(
-        dataframe
-    )
+    history = generate_features(dataframe)
 
     if len(history) != len(dataframe):
-        raise ValueError(
-            "Historical row count mismatch"
-        )
+        raise ValueError("Historical row count mismatch")
 
     history = assign_history_partitions(
         history,
@@ -197,25 +154,16 @@ def generate_repository_history(
     records = []
 
     for partition in PARTITIONS:
-        subset = history[
-            history["partition"].eq(
-                partition
-            )
-        ].copy()
+        subset = history[history["partition"].eq(partition)].copy()
 
         if subset.empty:
-            raise ValueError(
-                f"Empty {project}/{partition}"
-            )
+            raise ValueError(f"Empty {project}/{partition}")
 
         if subset[FEATURE_COLUMNS].isna().any().any():
-            raise ValueError(
-                "Missing historical features"
-            )
+            raise ValueError("Missing historical features")
 
         subset.to_csv(
-            directory
-            / f"{partition}_history.csv",
+            directory / f"{partition}_history.csv",
             index=False,
         )
 
@@ -223,18 +171,9 @@ def generate_repository_history(
             "project": project,
             "partition": partition,
             "rows": len(subset),
-            "failures": int(
-                subset["failed"].sum()
-            ),
-            "historical_features": len(
-                FEATURE_COLUMNS
-            ),
-            "missing_features": int(
-                subset[FEATURE_COLUMNS]
-                .isna()
-                .sum()
-                .sum()
-            ),
+            "failures": int(subset["failed"].sum()),
+            "historical_features": len(FEATURE_COLUMNS),
+            "missing_features": int(subset[FEATURE_COLUMNS].isna().sum().sum()),
         }
 
         records.append(record)
@@ -251,19 +190,11 @@ def merge_partition(
     history,
     commit_data,
 ):
-    if history.duplicated(
-        KEY_COLUMNS
-    ).any():
-        raise ValueError(
-            "Duplicate history records"
-        )
+    if history.duplicated(KEY_COLUMNS).any():
+        raise ValueError("Duplicate history records")
 
-    if commit_data.duplicated(
-        KEY_COLUMNS
-    ).any():
-        raise ValueError(
-            "Duplicate commit records"
-        )
+    if commit_data.duplicated(KEY_COLUMNS).any():
+        raise ValueError("Duplicate commit records")
 
     result = history.merge(
         commit_data,
@@ -274,53 +205,29 @@ def merge_partition(
     )
 
     if len(result) != len(commit_data):
-        raise ValueError(
-            "Partition row count mismatch"
-        )
+        raise ValueError("Partition row count mismatch")
 
-    if not result["_merge"].eq(
-        "both"
-    ).all():
-        raise ValueError(
-            "Unmatched partition records"
-        )
+    if not result["_merge"].eq("both").all():
+        raise ValueError("Unmatched partition records")
 
-    result = result.drop(
-        columns="_merge"
-    )
+    result = result.drop(columns="_merge")
 
-    return validate_features(
-        result
-    )
+    return validate_features(result)
 
 
 def load_global_partition(
     project,
     partition,
 ):
-    history_path = (
-        FEATURE_DIR
-        / project
-        / f"{partition}_history.csv"
-    )
+    history_path = FEATURE_DIR / project / f"{partition}_history.csv"
 
-    split_path = (
-        SPLIT_DIR
-        / project
-        / f"{partition}.csv"
-    )
+    split_path = SPLIT_DIR / project / f"{partition}.csv"
 
-    history = pd.read_csv(
-        history_path
-    )
+    history = pd.read_csv(history_path)
 
     commit_data = pd.read_csv(
         split_path,
-        usecols=(
-            KEY_COLUMNS
-            + TEXT_COLUMNS
-            + COMMIT_NUMERICAL_COLUMNS
-        ),
+        usecols=(KEY_COLUMNS + TEXT_COLUMNS + COMMIT_NUMERICAL_COLUMNS),
         keep_default_na=False,
     )
 
@@ -353,11 +260,9 @@ def load_combined_partition(
         ignore_index=True,
     )
 
-    dataframe["timestamp"] = (
-        pd.to_datetime(
-            dataframe["timestamp"],
-            utc=True,
-        )
+    dataframe["timestamp"] = pd.to_datetime(
+        dataframe["timestamp"],
+        utc=True,
     )
 
     dataframe = dataframe.sort_values(
@@ -370,35 +275,25 @@ def load_combined_partition(
         ]
     ).reset_index(drop=True)
 
-    return validate_features(
-        dataframe
-    )
+    return validate_features(dataframe)
 
 
 def verify_expected_counts(
     dataframe,
     partition,
 ):
-    expected_rows, expected_failures = (
-        EXPECTED_COUNTS[partition]
-    )
+    expected_rows, expected_failures = EXPECTED_COUNTS[partition]
 
     if len(dataframe) != expected_rows:
         raise ValueError(
-            f"{partition}: expected "
-            f"{expected_rows} rows, "
-            f"received {len(dataframe)}"
+            f"{partition}: expected {expected_rows} rows, received {len(dataframe)}"
         )
 
-    failures = int(
-        dataframe["failed"].sum()
-    )
+    failures = int(dataframe["failed"].sum())
 
     if failures != expected_failures:
         raise ValueError(
-            f"{partition}: expected "
-            f"{expected_failures} failures, "
-            f"received {failures}"
+            f"{partition}: expected {expected_failures} failures, received {failures}"
         )
 
     return True
@@ -410,14 +305,10 @@ def transform_in_batches(
     batch_size=BATCH_SIZE,
 ):
     if batch_size <= 0:
-        raise ValueError(
-            "Invalid batch size"
-        )
+        raise ValueError("Invalid batch size")
 
     if dataframe.empty:
-        raise ValueError(
-            "Empty transformation dataset"
-        )
+        raise ValueError("Empty transformation dataset")
 
     matrices = []
 
@@ -431,19 +322,14 @@ def transform_in_batches(
             len(dataframe),
         )
 
-        batch = dataframe.iloc[
-            start:end
-        ]
+        batch = dataframe.iloc[start:end]
 
-        matrix = preprocessor.transform(
-            batch
-        )
+        matrix = preprocessor.transform(batch)
 
         matrices.append(matrix)
 
         print(
-            f"Transformed {end:,}"
-            f"/{len(dataframe):,}",
+            f"Transformed {end:,}/{len(dataframe):,}",
             flush=True,
         )
 
@@ -453,12 +339,8 @@ def transform_in_batches(
         dtype=np.float32,
     )
 
-    if not np.isfinite(
-        result.data
-    ).all():
-        raise ValueError(
-            "Invalid sparse matrix"
-        )
+    if not np.isfinite(result.data).all():
+        raise ValueError("Invalid sparse matrix")
 
     return result
 
@@ -473,18 +355,12 @@ def save_matrix(
         exist_ok=True,
     )
 
-    labels = dataframe[
-        "failed"
-    ].to_numpy(dtype=np.int8)
+    labels = dataframe["failed"].to_numpy(dtype=np.int8)
 
-    context = dataframe[
-        CONTEXT_COLUMNS
-    ].copy()
+    context = dataframe[CONTEXT_COLUMNS].copy()
 
     if matrix.shape[0] != len(labels):
-        raise ValueError(
-            "Matrix-label count mismatch"
-        )
+        raise ValueError("Matrix-label count mismatch")
 
     sparse.save_npz(
         MATRIX_DIR / f"X_{partition}.npz",
@@ -498,21 +374,13 @@ def save_matrix(
     )
 
     context.to_csv(
-        MATRIX_DIR
-        / f"{partition}_context.csv",
+        MATRIX_DIR / f"{partition}_context.csv",
         index=False,
     )
 
-    density = matrix.nnz / (
-        matrix.shape[0]
-        * matrix.shape[1]
-    )
+    density = matrix.nnz / (matrix.shape[0] * matrix.shape[1])
 
-    memory_bytes = (
-        matrix.data.nbytes
-        + matrix.indices.nbytes
-        + matrix.indptr.nbytes
-    )
+    memory_bytes = matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes
 
     return {
         "partition": partition,
@@ -522,17 +390,11 @@ def save_matrix(
         "nonzero_values": int(matrix.nnz),
         "density": float(density),
         "sparsity": float(1 - density),
-        "memory_mb": float(
-            memory_bytes / 1024 ** 2
-        ),
+        "memory_mb": float(memory_bytes / 1024**2),
         "dtype": str(matrix.dtype),
         "repository_counts": {
             str(project): int(count)
-            for project, count in (
-                context["project"]
-                .value_counts()
-                .items()
-            )
+            for project, count in (context["project"].value_counts().items())
         },
     }
 
@@ -540,14 +402,10 @@ def save_matrix(
 def verify_global_contexts(contexts):
     for partition in PARTITIONS:
         if partition not in contexts:
-            raise ValueError(
-                "Missing partition context"
-            )
+            raise ValueError("Missing partition context")
 
         if contexts[partition].empty:
-            raise ValueError(
-                "Empty partition context"
-            )
+            raise ValueError("Empty partition context")
 
     build_sets = {
         partition: set(
@@ -559,29 +417,14 @@ def verify_global_contexts(contexts):
         for partition in PARTITIONS
     }
 
-    if (
-        build_sets["train"]
-        & build_sets["validation"]
-    ):
-        raise ValueError(
-            "Train-validation build overlap"
-        )
+    if build_sets["train"] & build_sets["validation"]:
+        raise ValueError("Train-validation build overlap")
 
-    if (
-        build_sets["train"]
-        & build_sets["test"]
-    ):
-        raise ValueError(
-            "Train-test build overlap"
-        )
+    if build_sets["train"] & build_sets["test"]:
+        raise ValueError("Train-test build overlap")
 
-    if (
-        build_sets["validation"]
-        & build_sets["test"]
-    ):
-        raise ValueError(
-            "Validation-test build overlap"
-        )
+    if build_sets["validation"] & build_sets["test"]:
+        raise ValueError("Validation-test build overlap")
 
     starts = {}
 
@@ -598,21 +441,11 @@ def verify_global_contexts(contexts):
             utc=True,
         )
 
-    if (
-        completions["train"].max()
-        >= starts["validation"].min()
-    ):
-        raise ValueError(
-            "Global training overlap"
-        )
+    if completions["train"].max() >= starts["validation"].min():
+        raise ValueError("Global training overlap")
 
-    if (
-        completions["validation"].max()
-        >= starts["test"].min()
-    ):
-        raise ValueError(
-            "Global validation overlap"
-        )
+    if completions["validation"].max() >= starts["test"].min():
+        raise ValueError("Global validation overlap")
 
     return True
 
@@ -642,9 +475,7 @@ def main():
     history_records = []
 
     for project in PROJECTS:
-        print(
-            f"\nGenerating history: {project}"
-        )
+        print(f"\nGenerating history: {project}")
 
         history_records.extend(
             generate_repository_history(
@@ -655,11 +486,8 @@ def main():
 
         gc.collect()
 
-    pd.DataFrame(
-        history_records
-    ).to_csv(
-        RESULTS_DIR
-        / "global_history_summary.csv",
+    pd.DataFrame(history_records).to_csv(
+        RESULTS_DIR / "global_history_summary.csv",
         index=False,
     )
 
@@ -671,9 +499,7 @@ def main():
         for project in PROJECTS:
             frames.append(
                 pd.read_csv(
-                    FEATURE_DIR
-                    / project
-                    / f"{partition}_history.csv",
+                    FEATURE_DIR / project / f"{partition}_history.csv",
                     usecols=[
                         "project",
                         "build_key",
@@ -699,13 +525,9 @@ def main():
     matrix_records = []
 
     for partition in PARTITIONS:
-        print(
-            f"\nProcessing combined {partition}"
-        )
+        print(f"\nProcessing combined {partition}")
 
-        dataframe = load_combined_partition(
-            partition
-        )
+        dataframe = load_combined_partition(partition)
 
         verify_expected_counts(
             dataframe,
@@ -718,20 +540,14 @@ def main():
                 flush=True,
             )
 
-            preprocessor.fit(
-                dataframe
-            )
+            preprocessor.fit(dataframe)
 
             joblib.dump(
                 preprocessor,
-                MODEL_DIR
-                / "preprocessor.joblib",
+                MODEL_DIR / "preprocessor.joblib",
             )
 
-            (
-                MODEL_DIR
-                / "feature_names.json"
-            ).write_text(
+            (MODEL_DIR / "feature_names.json").write_text(
                 json.dumps(
                     preprocessor.feature_names(),
                     indent=4,
@@ -752,9 +568,7 @@ def main():
 
         matrix_records.append(record)
 
-        print(
-            json.dumps(record, indent=4)
-        )
+        print(json.dumps(record, indent=4))
 
         del dataframe
 
@@ -762,13 +576,10 @@ def main():
 
         gc.collect()
 
-    summary = pd.DataFrame(
-        matrix_records
-    )
+    summary = pd.DataFrame(matrix_records)
 
     summary.to_csv(
-        RESULTS_DIR
-        / "global_matrix_summary.csv",
+        RESULTS_DIR / "global_matrix_summary.csv",
         index=False,
     )
 
@@ -777,44 +588,27 @@ def main():
         "preprocessing": "shared",
         "fit_partition": "global_train",
         "evaluation_mode": "walk_forward",
-        "historical_features": len(
-            FEATURE_COLUMNS
-        ),
-        "feature_count": len(
-            preprocessor.feature_names()
-        ),
+        "historical_features": len(FEATURE_COLUMNS),
+        "feature_count": len(preprocessor.feature_names()),
         "matrix_format": "csr",
         "matrix_dtype": "float32",
         "global_temporal_isolation": True,
-        "total_rows": int(
-            summary["rows"].sum()
-        ),
-        "total_failures": int(
-            summary["failures"].sum()
-        ),
+        "total_rows": int(summary["rows"].sum()),
+        "total_failures": int(summary["failures"].sum()),
         "partitions": matrix_records,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        RESULTS_DIR
-        / "global_feature_report.json"
-    ).write_text(
+    (RESULTS_DIR / "global_feature_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
 
     print("\nGlobal Matrix Summary\n")
 
-    print(
-        summary.to_string(index=False)
-    )
+    print(summary.to_string(index=False))
 
-    print(
-        "\nGLOBAL FEATURE GENERATION COMPLETED"
-    )
+    print("\nGLOBAL FEATURE GENERATION COMPLETED")
 
 
 if __name__ == "__main__":

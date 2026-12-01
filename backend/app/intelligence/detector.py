@@ -1,7 +1,6 @@
 from collections import Counter
 from pathlib import Path
 
-
 LANGUAGES = {
     ".py": "Python",
     ".js": "JavaScript",

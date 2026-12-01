@@ -1,25 +1,23 @@
 import json
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
 from src.config import (
-    TRAIN_CONTEXT_FILE,
-    VALIDATION_CONTEXT_FILE,
-    TRAIN_LABELS_FILE,
-    BASELINE_REPORT_FILE,
-    BASELINE_PREDICTIONS_DIR,
     BASELINE_PLOT_FILE,
+    BASELINE_PREDICTIONS_DIR,
+    BASELINE_REPORT_FILE,
     RANDOM_SEED,
+    TRAIN_CONTEXT_FILE,
+    TRAIN_LABELS_FILE,
+    VALIDATION_CONTEXT_FILE,
 )
-
 from src.ml.metrics import evaluate_predictions
-
 
 BASELINE_NAMES = [
     "majority_class",
@@ -51,16 +49,12 @@ def load_context(path):
     missing = required - set(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     if dataframe.empty:
         raise ValueError("Empty context dataset.")
 
-    if dataframe.duplicated(
-        ["run_id", "test_id"]
-    ).any():
+    if dataframe.duplicated(["run_id", "test_id"]).any():
         raise ValueError("Duplicate test executions.")
 
     if not dataframe["failed"].isin([0, 1]).all():
@@ -73,9 +67,7 @@ def generate_baseline_scores(
     dataframe,
     global_failure_rate,
 ):
-    rng = np.random.default_rng(
-        RANDOM_SEED
-    )
+    rng = np.random.default_rng(RANDOM_SEED)
 
     total = len(dataframe)
 
@@ -90,12 +82,12 @@ def generate_baseline_scores(
             global_failure_rate,
             dtype=np.float64,
         ),
-        "historical_failure_rate": dataframe[
-            "historical_failure_rate"
-        ].to_numpy(dtype=np.float64),
-        "smoothed_historical_probability": dataframe[
-            "smoothed_failure_rate"
-        ].to_numpy(dtype=np.float64),
+        "historical_failure_rate": dataframe["historical_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
+        "smoothed_historical_probability": dataframe["smoothed_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
     }
 
 
@@ -109,10 +101,7 @@ def save_predictions(
     for name, values in scores.items():
         output[f"score_{name}"] = values
 
-    path = (
-        BASELINE_PREDICTIONS_DIR
-        / f"{partition_name}_baseline_predictions.csv"
-    )
+    path = BASELINE_PREDICTIONS_DIR / f"{partition_name}_baseline_predictions.csv"
 
     output.to_csv(
         path,
@@ -146,38 +135,21 @@ def evaluate_partition(
 
         results[baseline_name] = metrics
 
-        classification = metrics[
-            "classification"
-        ]
+        classification = metrics["classification"]
 
         ranking = metrics["ranking"]
 
         print(f"\n{baseline_name}")
 
-        print(
-            f"Accuracy: "
-            f"{classification['accuracy']:.6f}"
-        )
+        print(f"Accuracy: {classification['accuracy']:.6f}")
 
-        print(
-            f"Average Precision: "
-            f"{classification['average_precision']:.6f}"
-        )
+        print(f"Average Precision: {classification['average_precision']:.6f}")
 
-        print(
-            f"ROC-AUC: "
-            f"{classification['roc_auc']:.6f}"
-        )
+        print(f"ROC-AUC: {classification['roc_auc']:.6f}")
 
-        print(
-            f"Recall@10%: "
-            f"{ranking['top_10_percent']['recall']:.6f}"
-        )
+        print(f"Recall@10%: {ranking['top_10_percent']['recall']:.6f}")
 
-        print(
-            f"Recall@20%: "
-            f"{ranking['top_20_percent']['recall']:.6f}"
-        )
+        print(f"Recall@20%: {ranking['top_20_percent']['recall']:.6f}")
 
     save_predictions(
         dataframe,
@@ -191,17 +163,9 @@ def evaluate_partition(
 def generate_comparison_plot(results):
     names = list(results)
 
-    values = [
-        results[name]["classification"][
-            "average_precision"
-        ]
-        for name in names
-    ]
+    values = [results[name]["classification"]["average_precision"] for name in names]
 
-    labels = [
-        name.replace("_", " ").title()
-        for name in names
-    ]
+    labels = [name.replace("_", " ").title() for name in names]
 
     plt.figure(figsize=(12, 6))
 
@@ -243,9 +207,7 @@ def generate_summary(results):
     rows = []
 
     for name, metrics in results.items():
-        classification = metrics[
-            "classification"
-        ]
+        classification = metrics["classification"]
 
         ranking = metrics["ranking"]
 
@@ -257,18 +219,10 @@ def generate_summary(results):
                 "recall": classification["recall"],
                 "f1_score": classification["f1_score"],
                 "roc_auc": classification["roc_auc"],
-                "average_precision": classification[
-                    "average_precision"
-                ],
-                "recall_at_10_percent": ranking[
-                    "top_10_percent"
-                ]["recall"],
-                "recall_at_20_percent": ranking[
-                    "top_20_percent"
-                ]["recall"],
-                "recall_at_50_percent": ranking[
-                    "top_50_percent"
-                ]["recall"],
+                "average_precision": classification["average_precision"],
+                "recall_at_10_percent": ranking["top_10_percent"]["recall"],
+                "recall_at_20_percent": ranking["top_20_percent"]["recall"],
+                "recall_at_50_percent": ranking["top_50_percent"]["recall"],
             }
         )
 
@@ -298,13 +252,9 @@ def main():
         exist_ok=True,
     )
 
-    train = load_context(
-        TRAIN_CONTEXT_FILE
-    )
+    train = load_context(TRAIN_CONTEXT_FILE)
 
-    validation = load_context(
-        VALIDATION_CONTEXT_FILE
-    )
+    validation = load_context(VALIDATION_CONTEXT_FILE)
 
     train_labels = np.load(
         TRAIN_LABELS_FILE,
@@ -317,14 +267,9 @@ def main():
     ):
         raise ValueError("Training label mismatch.")
 
-    global_failure_rate = float(
-        train_labels.mean()
-    )
+    global_failure_rate = float(train_labels.mean())
 
-    print(
-        f"\nTraining failure probability: "
-        f"{global_failure_rate:.8f}"
-    )
+    print(f"\nTraining failure probability: {global_failure_rate:.8f}")
 
     training_results = evaluate_partition(
         "training",
@@ -338,18 +283,12 @@ def main():
         global_failure_rate,
     )
 
-    summary = generate_summary(
-        validation_results
-    )
+    summary = generate_summary(validation_results)
 
-    best_baseline = str(
-        summary.iloc[0]["baseline"]
-    )
+    best_baseline = str(summary.iloc[0]["baseline"])
 
     report = {
-        "global_training_failure_rate": (
-            global_failure_rate
-        ),
+        "global_training_failure_rate": (global_failure_rate),
         "random_seed": RANDOM_SEED,
         "selection_metric": "average_precision",
         "selection_partition": "validation",
@@ -364,19 +303,14 @@ def main():
         encoding="utf-8",
     )
 
-    summary_path = (
-        BASELINE_REPORT_FILE.parent
-        / "baseline_summary.csv"
-    )
+    summary_path = BASELINE_REPORT_FILE.parent / "baseline_summary.csv"
 
     summary.to_csv(
         summary_path,
         index=False,
     )
 
-    generate_comparison_plot(
-        validation_results
-    )
+    generate_comparison_plot(validation_results)
 
     print("\nValidation Baseline Comparison:")
 

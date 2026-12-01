@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 from src.features.duration_estimator import (
     DurationEstimator,
-    DurationEstimate,
 )
 
 
@@ -27,21 +26,14 @@ class CompletionAwareDurationEstimator:
         executions,
         start_timestamp=None,
     ):
-        if (
-            start_timestamp is not None
-            and completion_timestamp < start_timestamp
-        ):
-            raise ValueError(
-                "Build completion cannot precede its start"
-            )
+        if start_timestamp is not None and completion_timestamp < start_timestamp:
+            raise ValueError("Build completion cannot precede its start")
 
         if (
             self.last_prediction is not None
             and completion_timestamp <= self.last_prediction
         ):
-            raise ValueError(
-                "Cannot schedule an already completed build"
-            )
+            raise ValueError("Cannot schedule an already completed build")
 
         records = tuple(executions)
 
@@ -50,16 +42,12 @@ class CompletionAwareDurationEstimator:
 
         for record in records:
             if not isinstance(record, CompletedExecution):
-                raise TypeError(
-                    "Executions must be CompletedExecution objects"
-                )
+                raise TypeError("Executions must be CompletedExecution objects")
 
             duration = float(record.duration_seconds)
 
             if not math.isfinite(duration) or duration <= 0:
-                raise ValueError(
-                    "Execution duration must be positive and finite"
-                )
+                raise ValueError("Execution duration must be positive and finite")
 
         heapq.heappush(
             self.pending,
@@ -73,13 +61,8 @@ class CompletionAwareDurationEstimator:
         self.sequence += 1
 
     def release_completed(self, prediction_timestamp):
-        while (
-            self.pending
-            and self.pending[0][0] < prediction_timestamp
-        ):
-            completed_at, _, records = heapq.heappop(
-                self.pending
-            )
+        while self.pending and self.pending[0][0] < prediction_timestamp:
+            completed_at, _, records = heapq.heappop(self.pending)
 
             for record in records:
                 self.estimator.observe(
@@ -93,9 +76,7 @@ class CompletionAwareDurationEstimator:
             self.last_prediction is not None
             and prediction_timestamp < self.last_prediction
         ):
-            raise ValueError(
-                "Prediction timestamps must be chronological"
-            )
+            raise ValueError("Prediction timestamps must be chronological")
 
         self.release_completed(prediction_timestamp)
 

@@ -1,15 +1,14 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from qiskit.quantum_info import SparsePauliOp
 
 from src.quantum.qaoa_solver import (
-    normalize_hamiltonian,
+    approximation_ratio,
     calculate_qubo_energy,
     decode_measurement,
-    approximation_ratio,
     find_best_feasible_measurement,
+    normalize_hamiltonian,
 )
 
 
@@ -32,29 +31,17 @@ def test_hamiltonian_normalization():
         ]
     )
 
-    normalized, scale = (
-        normalize_hamiltonian(
-            operator
-        )
-    )
+    normalized, scale = normalize_hamiltonian(operator)
 
     assert scale == 10.0
 
-    assert np.max(
-        np.abs(normalized.coeffs)
-    ) == pytest.approx(1.0)
+    assert np.max(np.abs(normalized.coeffs)) == pytest.approx(1.0)
 
 
 def test_zero_hamiltonian():
-    operator = SparsePauliOp.from_list(
-        [("II", 0.0)]
-    )
+    operator = SparsePauliOp.from_list([("II", 0.0)])
 
-    normalized, scale = (
-        normalize_hamiltonian(
-            operator
-        )
-    )
+    normalized, scale = normalize_hamiltonian(operator)
 
     assert scale == 1.0
 
@@ -75,9 +62,7 @@ def test_qubo_energy():
         [1, 1],
     )
 
-    assert energy == pytest.approx(
-        4.0
-    )
+    assert energy == pytest.approx(4.0)
 
 
 def test_invalid_binary_state():
@@ -104,17 +89,11 @@ def test_measurement_decoding(report):
         report,
     )
 
-    assert decoded[
-        "selection"
-    ].tolist() == [1, 1]
+    assert decoded["selection"].tolist() == [1, 1]
 
-    assert decoded[
-        "used_duration_units"
-    ] == 5
+    assert decoded["used_duration_units"] == 5
 
-    assert decoded[
-        "constraint_satisfied"
-    ]
+    assert decoded["constraint_satisfied"]
 
 
 def test_slack_decoding(report):
@@ -123,17 +102,11 @@ def test_slack_decoding(report):
         report,
     )
 
-    assert decoded[
-        "used_duration_units"
-    ] == 2
+    assert decoded["used_duration_units"] == 2
 
-    assert decoded[
-        "slack_units"
-    ] == 3
+    assert decoded["slack_units"] == 3
 
-    assert decoded[
-        "constraint_satisfied"
-    ]
+    assert decoded["constraint_satisfied"]
 
 
 def test_invalid_measurement(report):
@@ -150,13 +123,9 @@ def test_unsatisfied_constraint(report):
         report,
     )
 
-    assert decoded[
-        "budget_feasible"
-    ]
+    assert decoded["budget_feasible"]
 
-    assert not decoded[
-        "constraint_satisfied"
-    ]
+    assert not decoded["constraint_satisfied"]
 
 
 def test_approximation_ratio():
@@ -167,10 +136,13 @@ def test_approximation_ratio():
 
 
 def test_zero_optimal_objective():
-    assert approximation_ratio(
-        0.0,
-        0.0,
-    ) is None
+    assert (
+        approximation_ratio(
+            0.0,
+            0.0,
+        )
+        is None
+    )
 
 
 def test_best_feasible_measurement():
@@ -209,13 +181,9 @@ def test_best_feasible_measurement():
         }
     )
 
-    best = find_best_feasible_measurement(
-        measurements
-    )
+    best = find_best_feasible_measurement(measurements)
 
-    assert best[
-        "bitstring"
-    ] == "10"
+    assert best["bitstring"] == "10"
 
 
 def test_no_feasible_measurement():
@@ -230,6 +198,4 @@ def test_no_feasible_measurement():
         }
     )
 
-    assert find_best_feasible_measurement(
-        measurements
-    ) is None
+    assert find_best_feasible_measurement(measurements) is None

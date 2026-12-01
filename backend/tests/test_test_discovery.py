@@ -1,15 +1,11 @@
-from backend.app.intelligence.test_discovery import discover_tests
 from backend.app.intelligence.execution_policy import evaluate_execution
+from backend.app.intelligence.test_discovery import discover_tests
 
 
 def test_python_function_discovery(tmp_path):
     path = tmp_path / "test_example.py"
     path.write_text(
-        "def test_one():\n"
-        "    assert True\n"
-        "\n"
-        "def helper():\n"
-        "    pass\n",
+        "def test_one():\n    assert True\n\ndef helper():\n    pass\n",
         encoding="utf-8",
     )
 
@@ -23,18 +19,14 @@ def test_python_function_discovery(tmp_path):
 def test_python_class_discovery(tmp_path):
     path = tmp_path / "test_example.py"
     path.write_text(
-        "class TestExample:\n"
-        "    def test_method(self):\n"
-        "        assert True\n",
+        "class TestExample:\n    def test_method(self):\n        assert True\n",
         encoding="utf-8",
     )
 
     result = discover_tests(tmp_path)
 
     assert result["python_test_case_count"] == 1
-    assert "TestExample::test_method" in (
-        result["python_test_cases"][0]["id"]
-    )
+    assert "TestExample::test_method" in (result["python_test_cases"][0]["id"])
 
 
 def test_github_actions_detection(tmp_path):

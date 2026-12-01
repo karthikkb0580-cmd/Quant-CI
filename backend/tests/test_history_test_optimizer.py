@@ -1,6 +1,6 @@
-﻿import pytest
+import pytest
 
-from backend.app.history.test_optimizer import (
+from backend.app.history.optimizer import (
     TestCandidate,
     optimize_tests,
 )

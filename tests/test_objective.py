@@ -3,15 +3,15 @@ import pytest
 
 from src.optimization.objective import (
     OptimizationProblem,
-    compute_similarity,
     build_similarity_matrix,
-    calculate_risk,
     calculate_duration,
     calculate_redundancy,
-    objective_value,
+    calculate_risk,
+    compute_similarity,
+    evaluate_selection,
     is_feasible,
     marginal_gain,
-    evaluate_selection,
+    objective_value,
 )
 
 
@@ -19,12 +19,8 @@ from src.optimization.objective import (
 def problem():
     return OptimizationProblem(
         test_ids=["A", "B", "C"],
-        risks=np.array(
-            [0.9, 0.7, 0.4]
-        ),
-        durations=np.array(
-            [10.0, 20.0, 30.0]
-        ),
+        risks=np.array([0.9, 0.7, 0.4]),
+        durations=np.array([10.0, 20.0, 30.0]),
         similarity=np.array(
             [
                 [0.0, 0.5, 0.0],
@@ -42,10 +38,13 @@ def test_problem_size(problem):
 
 
 def test_empty_selection(problem):
-    assert objective_value(
-        problem,
-        [0, 0, 0],
-    ) == 0
+    assert (
+        objective_value(
+            problem,
+            [0, 0, 0],
+        )
+        == 0
+    )
 
 
 def test_risk_calculation(problem):
@@ -122,10 +121,13 @@ def test_identical_similarity():
 
 
 def test_unrelated_similarity():
-    assert compute_similarity(
-        "AuthenticationTest",
-        "MessageQueueTest",
-    ) == 0.0
+    assert (
+        compute_similarity(
+            "AuthenticationTest",
+            "MessageQueueTest",
+        )
+        == 0.0
+    )
 
 
 def test_similarity_matrix():
@@ -162,13 +164,9 @@ def test_selection_evaluation(problem):
 
     assert result["feasible"]
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(1.55)
+    assert result["objective_value"] == pytest.approx(1.55)
 
-    assert result[
-        "selected_tests"
-    ] == ["A", "B"]
+    assert result["selected_tests"] == ["A", "B"]
 
 
 def test_invalid_budget(problem):

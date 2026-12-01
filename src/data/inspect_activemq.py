@@ -1,9 +1,8 @@
 import json
-
-import pandas as pd
-
 from collections import Counter
 from zipfile import ZipFile
+
+import pandas as pd
 
 from src.config import RAW_DATA_DIR
 
@@ -21,9 +20,7 @@ def inspect_csv(path):
 def inspect_zip(path):
     with ZipFile(path) as archive:
         csv_files = [
-            name
-            for name in archive.namelist()
-            if name.lower().endswith(".csv")
+            name for name in archive.namelist() if name.lower().endswith(".csv")
         ]
 
         print(f"\nArchive: {path.relative_to(DATASET_DIR)}")
@@ -99,8 +96,7 @@ def main():
     files = sorted(
         path
         for path in DATASET_DIR.rglob("*")
-        if path.is_file()
-        and path.name != ".DS_Store"
+        if path.is_file() and path.name != ".DS_Store"
     )
 
     if not files:
@@ -110,12 +106,9 @@ def main():
 
     total_size = sum(path.stat().st_size for path in files)
 
-    print(f"Total size: {total_size / (1024 ** 2):.2f} MB")
+    print(f"Total size: {total_size / (1024**2):.2f} MB")
 
-    formats = Counter(
-        path.suffix.lower()
-        for path in files
-    )
+    formats = Counter(path.suffix.lower() for path in files)
 
     print("\nFile formats:")
 
@@ -133,29 +126,18 @@ def main():
     for directory, count in directory_groups.most_common():
         print(f"{directory}: {count}")
 
-    csv_files = [
-        path for path in files
-        if path.suffix.lower() == ".csv"
-    ]
+    csv_files = [path for path in files if path.suffix.lower() == ".csv"]
 
-    zip_files = [
-        path for path in files
-        if path.suffix.lower() == ".zip"
-    ]
+    zip_files = [path for path in files if path.suffix.lower() == ".zip"]
 
-    json_files = [
-        path for path in files
-        if path.suffix.lower() == ".json"
-    ]
+    json_files = [path for path in files if path.suffix.lower() == ".json"]
 
     test_archives = [
-        path for path in zip_files
-        if "processed_test_result" in str(path).lower()
+        path for path in zip_files if "processed_test_result" in str(path).lower()
     ]
 
     compare_files = [
-        path for path in json_files
-        if "compare_commits" in str(path).lower()
+        path for path in json_files if "compare_commits" in str(path).lower()
     ]
 
     print(f"\nCSV files: {len(csv_files)}")

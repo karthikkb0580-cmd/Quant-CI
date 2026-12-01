@@ -1,29 +1,27 @@
 import json
 import time
-
 from dataclasses import dataclass
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-
 from qiskit.quantum_info import SparsePauliOp
 
 from src.config import (
-    QUBO_RESULTS_DIR,
-    QUBO_REPORT_FILE,
-    QUBO_MATRIX_FILE,
-    QUBO_EXACT_SOLUTION_FILE,
+    ISING_ENERGY_PLOT,
+    ISING_MAX_VERIFICATION_VARIABLES,
     ISING_REPORT_FILE,
     ISING_TERMS_FILE,
-    ISING_ENERGY_PLOT,
-    ISING_VERIFICATION_TOLERANCE,
-    ISING_MAX_VERIFICATION_VARIABLES,
     ISING_VERIFICATION_BATCH_SIZE,
+    ISING_VERIFICATION_TOLERANCE,
+    QUBO_EXACT_SOLUTION_FILE,
+    QUBO_MATRIX_FILE,
+    QUBO_REPORT_FILE,
+    QUBO_RESULTS_DIR,
 )
 
 
@@ -46,24 +44,16 @@ def validate_qubo_matrix(matrix):
     )
 
     if matrix.ndim != 2:
-        raise ValueError(
-            "QUBO matrix must be two-dimensional."
-        )
+        raise ValueError("QUBO matrix must be two-dimensional.")
 
     if matrix.shape[0] != matrix.shape[1]:
-        raise ValueError(
-            "QUBO matrix must be square."
-        )
+        raise ValueError("QUBO matrix must be square.")
 
     if matrix.shape[0] == 0:
-        raise ValueError(
-            "QUBO matrix cannot be empty."
-        )
+        raise ValueError("QUBO matrix cannot be empty.")
 
     if not np.isfinite(matrix).all():
-        raise ValueError(
-            "QUBO matrix contains invalid values."
-        )
+        raise ValueError("QUBO matrix contains invalid values.")
 
     if not np.allclose(
         np.tril(matrix, -1),
@@ -71,9 +61,7 @@ def validate_qubo_matrix(matrix):
         atol=1e-12,
         rtol=0,
     ):
-        raise ValueError(
-            "Expected upper-triangular QUBO matrix."
-        )
+        raise ValueError("Expected upper-triangular QUBO matrix.")
 
     return matrix
 
@@ -83,9 +71,7 @@ def create_pauli_label(size, indices):
 
     for index in indices:
         if index < 0 or index >= size:
-            raise ValueError(
-                "Invalid qubit index."
-            )
+            raise ValueError("Invalid qubit index.")
 
         label[size - index - 1] = "Z"
 
@@ -118,9 +104,7 @@ def create_ising_operator(linear, quadratic):
                             size,
                             [i, j],
                         ),
-                        float(
-                            quadratic[i, j]
-                        ),
+                        float(quadratic[i, j]),
                     )
                 )
 
@@ -132,20 +116,14 @@ def create_ising_operator(linear, quadratic):
             )
         )
 
-    return SparsePauliOp.from_list(
-        terms
-    )
+    return SparsePauliOp.from_list(terms)
 
 
 def qubo_to_ising(matrix, offset=0.0):
-    matrix = validate_qubo_matrix(
-        matrix
-    )
+    matrix = validate_qubo_matrix(matrix)
 
     if not np.isfinite(offset):
-        raise ValueError(
-            "Invalid QUBO offset."
-        )
+        raise ValueError("Invalid QUBO offset.")
 
     size = matrix.shape[0]
 
@@ -164,33 +142,21 @@ def qubo_to_ising(matrix, offset=0.0):
     for i in range(size):
         coefficient = matrix[i, i]
 
-        ising_offset += (
-            coefficient / 2
-        )
+        ising_offset += coefficient / 2
 
-        linear[i] -= (
-            coefficient / 2
-        )
+        linear[i] -= coefficient / 2
 
     for i in range(size):
         for j in range(i + 1, size):
             coefficient = matrix[i, j]
 
-            ising_offset += (
-                coefficient / 4
-            )
+            ising_offset += coefficient / 4
 
-            linear[i] -= (
-                coefficient / 4
-            )
+            linear[i] -= coefficient / 4
 
-            linear[j] -= (
-                coefficient / 4
-            )
+            linear[j] -= coefficient / 4
 
-            quadratic[i, j] += (
-                coefficient / 4
-            )
+            quadratic[i, j] += coefficient / 4
 
     operator = create_ising_operator(
         linear,
@@ -212,14 +178,10 @@ def validate_state(state, size):
     )
 
     if state.shape != (size,):
-        raise ValueError(
-            "Invalid binary state size."
-        )
+        raise ValueError("Invalid binary state size.")
 
     if not np.isin(state, [0, 1]).all():
-        raise ValueError(
-            "State must be binary."
-        )
+        raise ValueError("State must be binary.")
 
     return state
 
@@ -231,9 +193,7 @@ def binary_to_spin(state):
     )
 
     if not np.isin(state, [0, 1]).all():
-        raise ValueError(
-            "State must be binary."
-        )
+        raise ValueError("State must be binary.")
 
     return 1 - 2 * state
 
@@ -245,13 +205,9 @@ def spin_to_binary(spins):
     )
 
     if not np.isin(spins, [-1, 1]).all():
-        raise ValueError(
-            "Spins must be -1 or 1."
-        )
+        raise ValueError("Spins must be -1 or 1.")
 
-    return (
-        (1 - spins) / 2
-    ).astype(np.int8)
+    return ((1 - spins) / 2).astype(np.int8)
 
 
 def ising_energy(ising, state):
@@ -260,55 +216,32 @@ def ising_energy(ising, state):
         ising.size,
     )
 
-    spins = binary_to_spin(
-        state
-    )
+    spins = binary_to_spin(state)
 
-    return float(
-        ising.offset
-        + ising.linear @ spins
-        + spins @ ising.quadratic @ spins
-    )
+    return float(ising.offset + ising.linear @ spins + spins @ ising.quadratic @ spins)
 
 
 def state_to_bitstring(state):
     state = np.asarray(state)
 
     if state.ndim != 1:
-        raise ValueError(
-            "Expected one-dimensional state."
-        )
+        raise ValueError("Expected one-dimensional state.")
 
     if not np.isin(state, [0, 1]).all():
-        raise ValueError(
-            "State must be binary."
-        )
+        raise ValueError("State must be binary.")
 
-    return "".join(
-        str(int(value))
-        for value in state[::-1]
-    )
+    return "".join(str(int(value)) for value in state[::-1])
 
 
 def bitstring_to_state(bitstring):
     if not bitstring:
-        raise ValueError(
-            "Bitstring cannot be empty."
-        )
+        raise ValueError("Bitstring cannot be empty.")
 
-    if any(
-        value not in "01"
-        for value in bitstring
-    ):
-        raise ValueError(
-            "Invalid bitstring."
-        )
+    if any(value not in "01" for value in bitstring):
+        raise ValueError("Invalid bitstring.")
 
     return np.array(
-        [
-            int(value)
-            for value in bitstring[::-1]
-        ],
+        [int(value) for value in bitstring[::-1]],
         dtype=np.int8,
     )
 
@@ -319,36 +252,23 @@ def operator_energy(ising, state):
         ising.size,
     )
 
-    spins = binary_to_spin(
-        state
-    )
+    spins = binary_to_spin(state)
 
     energy = 0.0
 
-    for label, coefficient in (
-        ising.operator.to_list()
-    ):
+    for label, coefficient in ising.operator.to_list():
         value = 1.0
 
-        for index, symbol in enumerate(
-            reversed(label)
-        ):
+        for index, symbol in enumerate(reversed(label)):
             if symbol == "Z":
                 value *= spins[index]
 
             elif symbol != "I":
-                raise ValueError(
-                    "Unexpected Pauli operator."
-                )
+                raise ValueError("Unexpected Pauli operator.")
 
-        energy += (
-            float(np.real(coefficient))
-            * value
-        )
+        energy += float(np.real(coefficient)) * value
 
-    return float(
-        energy + ising.offset
-    )
+    return float(energy + ising.offset)
 
 
 def verify_all_states(
@@ -356,23 +276,17 @@ def verify_all_states(
     qubo_offset,
     ising,
 ):
-    matrix = validate_qubo_matrix(
-        matrix
-    )
+    matrix = validate_qubo_matrix(matrix)
 
     size = matrix.shape[0]
 
     if size != ising.size:
-        raise ValueError(
-            "QUBO and Ising dimensions differ."
-        )
+        raise ValueError("QUBO and Ising dimensions differ.")
 
     if size > ISING_MAX_VERIFICATION_VARIABLES:
-        raise ValueError(
-            "Verification variable limit exceeded."
-        )
+        raise ValueError("Verification variable limit exceeded.")
 
-    total_states = 2 ** size
+    total_states = 2**size
 
     shifts = np.arange(
         size,
@@ -397,8 +311,7 @@ def verify_all_states(
         ISING_VERIFICATION_BATCH_SIZE,
     ):
         upper = min(
-            lower
-            + ISING_VERIFICATION_BATCH_SIZE,
+            lower + ISING_VERIFICATION_BATCH_SIZE,
             total_states,
         )
 
@@ -408,22 +321,20 @@ def verify_all_states(
             dtype=np.uint64,
         )
 
-        states = (
-            (
-                integers[:, None]
-                >> shifts
-            ) & 1
-        ).astype(float)
+        states = ((integers[:, None] >> shifts) & 1).astype(float)
 
         spins = 1 - 2 * states
 
-        qubo_energies = np.einsum(
-            "bi,ij,bj->b",
-            states,
-            matrix,
-            states,
-            optimize=True,
-        ) + qubo_offset
+        qubo_energies = (
+            np.einsum(
+                "bi,ij,bj->b",
+                states,
+                matrix,
+                states,
+                optimize=True,
+            )
+            + qubo_offset
+        )
 
         ising_energies = (
             ising.offset
@@ -437,12 +348,7 @@ def verify_all_states(
             )
         )
 
-        error = np.max(
-            np.abs(
-                qubo_energies
-                - ising_energies
-            )
-        )
+        error = np.max(np.abs(qubo_energies - ising_energies))
 
         maximum_error = max(
             maximum_error,
@@ -451,38 +357,25 @@ def verify_all_states(
 
         minimum_qubo_energy = min(
             minimum_qubo_energy,
-            float(
-                qubo_energies.min()
-            ),
+            float(qubo_energies.min()),
         )
 
         minimum_ising_energy = min(
             minimum_ising_energy,
-            float(
-                ising_energies.min()
-            ),
+            float(ising_energies.min()),
         )
 
-        sample_qubo.extend(
-            qubo_energies[::32].tolist()
-        )
+        sample_qubo.extend(qubo_energies[::32].tolist())
 
-        sample_ising.extend(
-            ising_energies[::32].tolist()
-        )
+        sample_ising.extend(ising_energies[::32].tolist())
 
     result = {
         "states_verified": total_states,
         "maximum_energy_error": maximum_error,
         "minimum_qubo_energy": minimum_qubo_energy,
         "minimum_ising_energy": minimum_ising_energy,
-        "verification_seconds": (
-            time.perf_counter() - start
-        ),
-        "verification_passed": (
-            maximum_error
-            <= ISING_VERIFICATION_TOLERANCE
-        ),
+        "verification_seconds": (time.perf_counter() - start),
+        "verification_passed": (maximum_error <= ISING_VERIFICATION_TOLERANCE),
     }
 
     return (
@@ -511,9 +404,7 @@ def generate_energy_plot(
         max(ising_energies),
     )
 
-    plt.figure(
-        figsize=(8, 7)
-    )
+    plt.figure(figsize=(8, 7))
 
     plt.scatter(
         qubo_energies,
@@ -534,9 +425,7 @@ def generate_energy_plot(
 
     plt.ylabel("Ising energy")
 
-    plt.title(
-        "QUBO-Ising Energy Equivalence"
-    )
+    plt.title("QUBO-Ising Energy Equivalence")
 
     plt.legend()
 
@@ -556,48 +445,30 @@ def main():
         exist_ok=True,
     )
 
-    qubo_report = json.loads(
-        QUBO_REPORT_FILE.read_text(
-            encoding="utf-8"
-        )
-    )
+    qubo_report = json.loads(QUBO_REPORT_FILE.read_text(encoding="utf-8"))
 
-    exact_report = json.loads(
-        QUBO_EXACT_SOLUTION_FILE.read_text(
-            encoding="utf-8"
-        )
-    )
+    exact_report = json.loads(QUBO_EXACT_SOLUTION_FILE.read_text(encoding="utf-8"))
 
     matrix = pd.read_csv(
         QUBO_MATRIX_FILE,
         index_col=0,
-    ).to_numpy(
-        dtype=float
-    )
+    ).to_numpy(dtype=float)
 
-    qubo_offset = qubo_report[
-        "constant_offset"
-    ]
+    qubo_offset = qubo_report["constant_offset"]
 
     ising = qubo_to_ising(
         matrix,
         qubo_offset,
     )
 
-    verification, qubo_values, ising_values = (
-        verify_all_states(
-            matrix,
-            qubo_offset,
-            ising,
-        )
+    verification, qubo_values, ising_values = verify_all_states(
+        matrix,
+        qubo_offset,
+        ising,
     )
 
-    if not verification[
-        "verification_passed"
-    ]:
-        raise RuntimeError(
-            "Ising energy verification failed."
-        )
+    if not verification["verification_passed"]:
+        raise RuntimeError("Ising energy verification failed.")
 
     exact_state = np.array(
         exact_report["binary_state"],
@@ -614,9 +485,7 @@ def main():
         exact_state,
     )
 
-    exact_qubo_energy = exact_report[
-        "energy"
-    ]
+    exact_qubo_energy = exact_report["energy"]
 
     if not np.isclose(
         exact_ising_energy,
@@ -624,9 +493,7 @@ def main():
         atol=ISING_VERIFICATION_TOLERANCE,
         rtol=0,
     ):
-        raise RuntimeError(
-            "Exact state energy mismatch."
-        )
+        raise RuntimeError("Exact state energy mismatch.")
 
     if not np.isclose(
         exact_operator_energy,
@@ -634,9 +501,7 @@ def main():
         atol=ISING_VERIFICATION_TOLERANCE,
         rtol=0,
     ):
-        raise RuntimeError(
-            "Pauli operator energy mismatch."
-        )
+        raise RuntimeError("Pauli operator energy mismatch.")
 
     if not np.isclose(
         verification["minimum_ising_energy"],
@@ -644,20 +509,15 @@ def main():
         atol=ISING_VERIFICATION_TOLERANCE,
         rtol=0,
     ):
-        raise RuntimeError(
-            "Minimum energy mismatch."
-        )
+        raise RuntimeError("Minimum energy mismatch.")
 
     terms = pd.DataFrame(
         [
             {
                 "pauli": label,
-                "coefficient": float(
-                    np.real(coefficient)
-                ),
+                "coefficient": float(np.real(coefficient)),
             }
-            for label, coefficient
-            in ising.operator.to_list()
+            for label, coefficient in ising.operator.to_list()
         ]
     )
 
@@ -669,41 +529,18 @@ def main():
     report = {
         "run_id": qubo_report["run_id"],
         "qubits": ising.size,
-        "test_qubits": qubo_report[
-            "test_variables"
-        ],
-        "slack_qubits": qubo_report[
-            "slack_variables"
-        ],
-        "linear_terms": int(
-            np.count_nonzero(
-                ising.linear
-            )
-        ),
-        "quadratic_terms": int(
-            np.count_nonzero(
-                ising.quadratic
-            )
-        ),
-        "pauli_terms": len(
-            ising.operator
-        ),
+        "test_qubits": qubo_report["test_variables"],
+        "slack_qubits": qubo_report["slack_variables"],
+        "linear_terms": int(np.count_nonzero(ising.linear)),
+        "quadratic_terms": int(np.count_nonzero(ising.quadratic)),
+        "pauli_terms": len(ising.operator),
         "ising_offset": ising.offset,
         "exact_qubo_energy": exact_qubo_energy,
         "exact_ising_energy": exact_ising_energy,
         "exact_operator_energy": exact_operator_energy,
-        "exact_operator_energy_without_offset": (
-            exact_operator_energy
-            - ising.offset
-        ),
-        "optimal_bitstring": (
-            state_to_bitstring(
-                exact_state
-            )
-        ),
-        "optimal_binary_state": (
-            exact_state.tolist()
-        ),
+        "exact_operator_energy_without_offset": (exact_operator_energy - ising.offset),
+        "optimal_bitstring": (state_to_bitstring(exact_state)),
+        "optimal_binary_state": (exact_state.tolist()),
         "bit_order": "qiskit_little_endian",
         "identity_offset_in_operator": False,
         "verification": verification,
@@ -725,9 +562,7 @@ def main():
 
     print("=" * 70)
 
-    print(
-        "QuantCI - Ising Hamiltonian Conversion"
-    )
+    print("QuantCI - Ising Hamiltonian Conversion")
 
     print("=" * 70)
 
@@ -740,9 +575,7 @@ def main():
 
     print("=" * 70)
 
-    print(
-        "ISING HAMILTONIAN VERIFICATION COMPLETE"
-    )
+    print("ISING HAMILTONIAN VERIFICATION COMPLETE")
 
     print("=" * 70)
 

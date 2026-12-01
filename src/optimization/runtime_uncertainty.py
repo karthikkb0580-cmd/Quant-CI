@@ -11,9 +11,8 @@ import numpy as np
 import pandas as pd
 
 from src.optimization.candidates import prepare_candidates
-from src.optimization.objective import create_problem
 from src.optimization.greedy import solve_greedy
-
+from src.optimization.objective import create_problem
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -51,14 +50,10 @@ def safe_divide(numerator, denominator):
 
 
 def validate_data(dataframe):
-    missing = set(REQUIRED_COLUMNS).difference(
-        dataframe.columns
-    )
+    missing = set(REQUIRED_COLUMNS).difference(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     if dataframe.empty:
         raise ValueError("Dataset is empty")
@@ -66,9 +61,7 @@ def validate_data(dataframe):
     if dataframe[REQUIRED_COLUMNS].isnull().any().any():
         raise ValueError("Missing required values")
 
-    if dataframe.duplicated(
-        ["run_id", "test_id"]
-    ).any():
+    if dataframe.duplicated(["run_id", "test_id"]).any():
         raise ValueError("Duplicate test executions")
 
     if not dataframe["failed"].isin([0, 1]).all():
@@ -80,26 +73,18 @@ def validate_data(dataframe):
         "estimated_duration_seconds",
     ]
 
-    values = dataframe[numeric_columns].to_numpy(
-        dtype=float
-    )
+    values = dataframe[numeric_columns].to_numpy(dtype=float)
 
     if not np.isfinite(values).all():
         raise ValueError("Invalid numerical values")
 
-    if (
-        dataframe["duration_seconds"] < 0
-    ).any():
+    if (dataframe["duration_seconds"] < 0).any():
         raise ValueError("Negative actual duration")
 
-    if (
-        dataframe["estimated_duration_seconds"] < 0
-    ).any():
+    if (dataframe["estimated_duration_seconds"] < 0).any():
         raise ValueError("Negative estimated duration")
 
-    if not dataframe["failure_score"].between(
-        0, 1
-    ).all():
+    if not dataframe["failure_score"].between(0, 1).all():
         raise ValueError("Invalid failure score")
 
     return dataframe.copy()
@@ -169,9 +154,7 @@ def fit_uncertainty_model(dataframe):
             method="higher",
         )
 
-        factors[name] = float(
-            max(1.0, factor)
-        )
+        factors[name] = float(max(1.0, factor))
 
     return factors
 
@@ -194,23 +177,16 @@ def conservative_duration(
     if (estimated < 0).any():
         raise ValueError("Negative estimated duration")
 
-    return (
-        np.maximum(estimated, MIN_DURATION)
-        * factor
-    )
+    return np.maximum(estimated, MIN_DURATION) * factor
 
 
 def evaluate_coverage(
     dataframe,
     factors,
 ):
-    actual = dataframe[
-        "duration_seconds"
-    ].to_numpy()
+    actual = dataframe["duration_seconds"].to_numpy()
 
-    estimated = dataframe[
-        "estimated_duration_seconds"
-    ].to_numpy()
+    estimated = dataframe["estimated_duration_seconds"].to_numpy()
 
     records = []
 
@@ -220,21 +196,17 @@ def evaluate_coverage(
             factor,
         )
 
-        coverage = float(
-            np.mean(actual <= adjusted)
-        )
+        coverage = float(np.mean(actual <= adjusted))
 
-        records.append({
-            "strategy": strategy,
-            "safety_factor": factor,
-            "individual_duration_coverage": coverage,
-            "mean_actual_duration": float(
-                actual.mean()
-            ),
-            "mean_adjusted_duration": float(
-                adjusted.mean()
-            ),
-        })
+        records.append(
+            {
+                "strategy": strategy,
+                "safety_factor": factor,
+                "individual_duration_coverage": coverage,
+                "mean_actual_duration": float(actual.mean()),
+                "mean_adjusted_duration": float(adjusted.mean()),
+            }
+        )
 
     return pd.DataFrame(records)
 
@@ -248,34 +220,20 @@ def evaluate_selection(
     if len(selected_ids) != len(set(selected_ids)):
         raise ValueError("Duplicate selected tests")
 
-    if not set(selected_ids).issubset(
-        set(candidates["test_id"])
-    ):
+    if not set(selected_ids).issubset(set(candidates["test_id"])):
         raise ValueError("Invalid selected test IDs")
 
-    selected = candidates[
-        candidates["test_id"].isin(selected_ids)
-    ]
+    selected = candidates[candidates["test_id"].isin(selected_ids)]
 
-    actual_duration = float(
-        selected["duration_seconds"].sum()
-    )
+    actual_duration = float(selected["duration_seconds"].sum())
 
-    adjusted_duration = float(
-        selected["estimated_duration_seconds"].sum()
-    )
+    adjusted_duration = float(selected["estimated_duration_seconds"].sum())
 
-    total_duration = float(
-        run["duration_seconds"].sum()
-    )
+    total_duration = float(run["duration_seconds"].sum())
 
-    total_failures = int(
-        run["failed"].sum()
-    )
+    total_failures = int(run["failed"].sum())
 
-    detected_failures = int(
-        selected["failed"].sum()
-    )
+    detected_failures = int(selected["failed"].sum())
 
     if adjusted_duration > budget + 1e-6:
         raise ValueError("Estimated budget exceeded")
@@ -285,16 +243,12 @@ def evaluate_selection(
         "selected_tests": len(selected),
         "total_failures": total_failures,
         "detected_failures": detected_failures,
-        "missed_failures": (
-            total_failures - detected_failures
-        ),
+        "missed_failures": (total_failures - detected_failures),
         "full_duration_seconds": total_duration,
         "actual_duration_seconds": actual_duration,
         "adjusted_duration_seconds": adjusted_duration,
         "estimated_budget_feasible": True,
-        "actual_budget_overrun": (
-            actual_duration > budget
-        ),
+        "actual_budget_overrun": (actual_duration > budget),
         "actual_overrun_seconds": max(
             0.0,
             actual_duration - budget,
@@ -313,9 +267,7 @@ def run_experiments(
     run_ids = dataframe["run_id"].unique()
 
     for run_id in run_ids:
-        run = dataframe[
-            dataframe["run_id"] == run_id
-        ].copy()
+        run = dataframe[dataframe["run_id"] == run_id].copy()
 
         shortlist = prepare_candidates(
             dataframe,
@@ -348,36 +300,24 @@ def run_experiments(
             for strategy, factor in factors.items():
                 candidates = shortlist.copy()
 
-                candidates[
-                    "estimated_duration_seconds"
-                ] = conservative_duration(
-                    candidates[
-                        "estimated_duration_seconds"
-                    ],
+                candidates["estimated_duration_seconds"] = conservative_duration(
+                    candidates["estimated_duration_seconds"],
                     factor,
                 )
 
                 problem = create_problem(
                     candidates,
                     budget=budget,
-                    redundancy_penalty=(
-                        REDUNDANCY_PENALTY
-                    ),
+                    redundancy_penalty=(REDUNDANCY_PENALTY),
                 )
 
                 started = time.perf_counter()
 
-                _, result, _ = solve_greedy(
-                    problem
-                )
+                _, result, _ = solve_greedy(problem)
 
-                elapsed = (
-                    time.perf_counter() - started
-                )
+                elapsed = time.perf_counter() - started
 
-                selected_ids = result[
-                    "selected_tests"
-                ]
+                selected_ids = result["selected_tests"]
 
                 metrics = evaluate_selection(
                     run,
@@ -386,14 +326,16 @@ def run_experiments(
                     budget,
                 )
 
-                records.append({
-                    "run_id": run_id,
-                    "strategy": strategy,
-                    "safety_factor": factor,
-                    "budget_seconds": budget,
-                    "solver_seconds": elapsed,
-                    **metrics,
-                })
+                records.append(
+                    {
+                        "run_id": run_id,
+                        "strategy": strategy,
+                        "safety_factor": factor,
+                        "budget_seconds": budget,
+                        "solver_seconds": elapsed,
+                        **metrics,
+                    }
+                )
 
     return pd.DataFrame(records)
 
@@ -408,77 +350,61 @@ def summarize_results(dataframe):
         ["strategy", "budget_seconds"],
         sort=False,
     ):
-        failures = int(
-            group["total_failures"].sum()
-        )
+        failures = int(group["total_failures"].sum())
 
-        detected = int(
-            group["detected_failures"].sum()
-        )
+        detected = int(group["detected_failures"].sum())
 
-        failure_runs = int(
-            group["failure_run"].sum()
-        )
+        failure_runs = int(group["failure_run"].sum())
 
-        detected_runs = int(
-            group["failure_run_detected"].sum()
-        )
+        detected_runs = int(group["failure_run_detected"].sum())
 
-        actual_duration = float(
-            group["actual_duration_seconds"].sum()
-        )
+        actual_duration = float(group["actual_duration_seconds"].sum())
 
-        full_duration = float(
-            group["full_duration_seconds"].sum()
-        )
+        full_duration = float(group["full_duration_seconds"].sum())
 
-        records.append({
-            "strategy": strategy,
-            "budget_seconds": int(budget),
-            "runs": len(group),
-            "total_failures": failures,
-            "detected_failures": detected,
-            "failure_recall": safe_divide(
-                detected,
-                failures,
-            ),
-            "failure_run_detection_rate": safe_divide(
-                detected_runs,
-                failure_runs,
-            ),
-            "missed_run_rate": (
-                1.0 - safe_divide(
+        records.append(
+            {
+                "strategy": strategy,
+                "budget_seconds": int(budget),
+                "runs": len(group),
+                "total_failures": failures,
+                "detected_failures": detected,
+                "failure_recall": safe_divide(
+                    detected,
+                    failures,
+                ),
+                "failure_run_detection_rate": safe_divide(
                     detected_runs,
                     failure_runs,
-                )
-                if failure_runs
-                else 0.0
-            ),
-            "actual_budget_overrun_rate": float(
-                group["actual_budget_overrun"].mean()
-            ),
-            "actual_budget_overrun_runs": int(
-                group["actual_budget_overrun"].sum()
-            ),
-            "mean_overrun_seconds": float(
-                group["actual_overrun_seconds"].mean()
-            ),
-            "estimated_feasibility_rate": float(
-                group["estimated_budget_feasible"].mean()
-            ),
-            "actual_runtime_reduction": (
-                1.0 - safe_divide(
-                    actual_duration,
-                    full_duration,
-                )
-            ),
-            "mean_selected_tests": float(
-                group["selected_tests"].mean()
-            ),
-            "mean_solver_seconds": float(
-                group["solver_seconds"].mean()
-            ),
-        })
+                ),
+                "missed_run_rate": (
+                    1.0
+                    - safe_divide(
+                        detected_runs,
+                        failure_runs,
+                    )
+                    if failure_runs
+                    else 0.0
+                ),
+                "actual_budget_overrun_rate": float(
+                    group["actual_budget_overrun"].mean()
+                ),
+                "actual_budget_overrun_runs": int(group["actual_budget_overrun"].sum()),
+                "mean_overrun_seconds": float(group["actual_overrun_seconds"].mean()),
+                "estimated_feasibility_rate": float(
+                    group["estimated_budget_feasible"].mean()
+                ),
+                "actual_runtime_reduction": (
+                    1.0
+                    - safe_divide(
+                        actual_duration,
+                        full_duration,
+                    )
+                ),
+                "mean_selected_tests": float(group["selected_tests"].mean()),
+                "mean_solver_seconds": float(group["solver_seconds"].mean()),
+            }
+        )
 
     return pd.DataFrame(records)
 
@@ -494,12 +420,8 @@ def create_plots(summary):
     for metric in metrics:
         plt.figure(figsize=(10, 6))
 
-        for strategy, group in summary.groupby(
-            "strategy"
-        ):
-            group = group.sort_values(
-                "budget_seconds"
-            )
+        for strategy, group in summary.groupby("strategy"):
+            group = group.sort_values("budget_seconds")
 
             plt.plot(
                 group["budget_seconds"],
@@ -510,13 +432,9 @@ def create_plots(summary):
 
         plt.xlabel("Execution budget in seconds")
 
-        plt.ylabel(
-            metric.replace("_", " ").title()
-        )
+        plt.ylabel(metric.replace("_", " ").title())
 
-        plt.title(
-            f"Runtime Uncertainty: {metric}"
-        )
+        plt.title(f"Runtime Uncertainty: {metric}")
 
         plt.legend()
 
@@ -540,40 +458,24 @@ def main():
         exist_ok=True,
     )
 
-    validation = load_data(
-        VALIDATION_FILE
-    )
+    validation = load_data(VALIDATION_FILE)
 
-    test = load_data(
-        TEST_FILE
-    )
+    test = load_data(TEST_FILE)
 
     if len(validation) != 19738:
-        raise ValueError(
-            "Expected corrected validation partition"
-        )
+        raise ValueError("Expected corrected validation partition")
 
     if len(test) != 27786:
-        raise ValueError(
-            "Unexpected test partition size"
-        )
+        raise ValueError("Unexpected test partition size")
 
     if int(validation["failed"].sum()) != 37:
-        raise ValueError(
-            "Unexpected validation failure count"
-        )
+        raise ValueError("Unexpected validation failure count")
 
     if int(test["failed"].sum()) != 15:
-        raise ValueError(
-            "Unexpected test failure count"
-        )
+        raise ValueError("Unexpected test failure count")
 
-    if set(validation["run_id"]).intersection(
-        test["run_id"]
-    ):
-        raise ValueError(
-            "Validation and test runs overlap"
-        )
+    if set(validation["run_id"]).intersection(test["run_id"]):
+        raise ValueError("Validation and test runs overlap")
 
     validation_end = pd.to_datetime(
         validation["timestamp"],
@@ -586,13 +488,9 @@ def main():
     ).min()
 
     if validation_end >= test_start:
-        raise ValueError(
-            "Invalid chronological boundary"
-        )
+        raise ValueError("Invalid chronological boundary")
 
-    factors = fit_uncertainty_model(
-        validation
-    )
+    factors = fit_uncertainty_model(validation)
 
     validation_coverage = evaluate_coverage(
         validation,
@@ -609,9 +507,7 @@ def main():
         factors,
     )
 
-    summary = summarize_results(
-        experiments
-    )
+    summary = summarize_results(experiments)
 
     validation_coverage.to_csv(
         OUTPUT_DIR / "validation_coverage.csv",
@@ -638,20 +534,14 @@ def main():
     report = {
         "dataset": "LRTS",
         "project": "activemq",
-        "method": (
-            "empirical_duration_ratio_quantiles"
-        ),
+        "method": ("empirical_duration_ratio_quantiles"),
         "fitting_partition": "validation",
         "evaluation_partition": "test",
         "test_data_used_for_fitting": False,
         "validation_rows": len(validation),
         "test_rows": len(test),
-        "test_runs": int(
-            test["run_id"].nunique()
-        ),
-        "test_failures": int(
-            test["failed"].sum()
-        ),
+        "test_runs": int(test["run_id"].nunique()),
+        "test_failures": int(test["failed"].sum()),
         "safety_factors": factors,
         "budgets_seconds": BUDGETS,
         "maximum_candidates": MAX_CANDIDATES,
@@ -659,31 +549,15 @@ def main():
         "risk_score": "original_uncalibrated",
         "total_experiments": len(experiments),
         "all_estimated_budgets_feasible": bool(
-            experiments[
-                "estimated_budget_feasible"
-            ].all()
+            experiments["estimated_budget_feasible"].all()
         ),
-        "validation_coverage": (
-            validation_coverage.to_dict(
-                orient="records"
-            )
-        ),
-        "test_coverage": (
-            test_coverage.to_dict(
-                orient="records"
-            )
-        ),
-        "results": summary.to_dict(
-            orient="records"
-        ),
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "validation_coverage": (validation_coverage.to_dict(orient="records")),
+        "test_coverage": (test_coverage.to_dict(orient="records")),
+        "results": summary.to_dict(orient="records"),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    report_path = (
-        OUTPUT_DIR / "runtime_uncertainty_report.json"
-    )
+    report_path = OUTPUT_DIR / "runtime_uncertainty_report.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),
@@ -701,11 +575,7 @@ def main():
 
     print("\nHeld-Out Duration Coverage")
 
-    print(
-        test_coverage.to_string(
-            index=False
-        )
-    )
+    print(test_coverage.to_string(index=False))
 
     print("\nOptimization Results")
 

@@ -2,45 +2,41 @@ import json
 import time
 from itertools import product
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
 from src.config import (
-    QUANTUM_EXPERIMENTS_DIR,
-    PRUNED_REPORT_FILE,
-    PRUNED_MATRIX_FILE,
-    PRUNED_EXACT_FILE,
-    PRUNED_CANDIDATES_FILE,
-    QAOA_EXPERIMENT_SUMMARY_FILE,
-    HYBRID_RESULTS_DIR,
-    HYBRID_REPORT_FILE,
-    HYBRID_SUMMARY_FILE,
     HYBRID_AGGREGATE_FILE,
-    HYBRID_RATIO_PLOT,
     HYBRID_FEASIBILITY_PLOT,
+    HYBRID_RATIO_PLOT,
+    HYBRID_REPORT_FILE,
+    HYBRID_RESULTS_DIR,
+    HYBRID_SUMMARY_FILE,
     HYBRID_TOLERANCE,
+    PRUNED_CANDIDATES_FILE,
+    PRUNED_EXACT_FILE,
+    PRUNED_MATRIX_FILE,
+    PRUNED_REPORT_FILE,
+    QAOA_EXPERIMENT_SUMMARY_FILE,
+    QUANTUM_EXPERIMENTS_DIR,
 )
-
+from src.optimization.objective import (
+    create_problem,
+    evaluate_selection,
+)
 from src.quantum.ising import (
     bitstring_to_state,
     state_to_bitstring,
 )
 
-from src.optimization.objective import (
-    create_problem,
-    evaluate_selection,
-)
-
 
 def read_json(path):
-    return json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def encode_slack(value, weights):
@@ -76,9 +72,7 @@ def encode_slack(value, weights):
         if int(state @ weights) == value:
             return state
 
-    raise ValueError(
-        "Slack value cannot be represented."
-    )
+    raise ValueError("Slack value cannot be represented.")
 
 
 def repair_state(state, report):
@@ -95,9 +89,7 @@ def repair_state(state, report):
 
     state = state.astype(np.int8)
 
-    test_count = report[
-        "retained_test_variables"
-    ]
+    test_count = report["retained_test_variables"]
 
     durations = np.asarray(
         report["duration_units"],
@@ -117,24 +109,16 @@ def repair_state(state, report):
 
     selection = state[:test_count]
 
-    used_units = int(
-        selection @ durations
-    )
+    used_units = int(selection @ durations)
 
-    budget_units = int(
-        report["budget_units"]
-    )
+    budget_units = int(report["budget_units"])
 
     if used_units > budget_units:
         return None
 
-    required_slack = (
-        budget_units - used_units
-    )
+    required_slack = budget_units - used_units
 
-    original_slack = int(
-        state[test_count:] @ weights
-    )
+    original_slack = int(state[test_count:] @ weights)
 
     if original_slack == required_slack:
         return state.copy()
@@ -163,9 +147,7 @@ def evaluate_repaired_measurements(
 ):
     records = []
 
-    test_count = report[
-        "retained_test_variables"
-    ]
+    test_count = report["retained_test_variables"]
 
     durations = np.asarray(
         report["duration_units"],
@@ -177,16 +159,10 @@ def evaluate_repaired_measurements(
         dtype=int,
     )
 
-    budget_units = report[
-        "budget_units"
-    ]
+    budget_units = report["budget_units"]
 
-    for row in measurements.itertuples(
-        index=False
-    ):
-        state = bitstring_to_state(
-            str(row.bitstring)
-        )
+    for row in measurements.itertuples(index=False):
+        state = bitstring_to_state(str(row.bitstring))
 
         repaired = repair_state(
             state,
@@ -202,22 +178,14 @@ def evaluate_repaired_measurements(
             selection,
             state[:test_count],
         ):
-            raise RuntimeError(
-                "Repair changed test selection."
-            )
+            raise RuntimeError("Repair changed test selection.")
 
-        used_units = int(
-            selection @ durations
-        )
+        used_units = int(selection @ durations)
 
-        slack_units = int(
-            repaired[test_count:] @ weights
-        )
+        slack_units = int(repaired[test_count:] @ weights)
 
         if used_units + slack_units != budget_units:
-            raise RuntimeError(
-                "Repaired constraint violated."
-            )
+            raise RuntimeError("Repaired constraint violated.")
 
         evaluation = evaluate_selection(
             problem,
@@ -225,18 +193,11 @@ def evaluate_repaired_measurements(
         )
 
         if not evaluation["feasible"]:
-            raise RuntimeError(
-                "Repaired solution exceeds budget."
-            )
+            raise RuntimeError("Repaired solution exceeds budget.")
 
-        objective = float(
-            evaluation["objective_value"]
-        )
+        objective = float(evaluation["objective_value"])
 
-        energy = float(
-            repaired @ matrix @ repaired
-            + report["constant_offset"]
-        )
+        energy = float(repaired @ matrix @ repaired + report["constant_offset"])
 
         if not np.isclose(
             energy,
@@ -244,27 +205,17 @@ def evaluate_repaired_measurements(
             atol=HYBRID_TOLERANCE,
             rtol=0,
         ):
-            raise RuntimeError(
-                "Repaired energy mismatch."
-            )
+            raise RuntimeError("Repaired energy mismatch.")
 
         if objective > exact_objective + HYBRID_TOLERANCE:
-            raise RuntimeError(
-                "Objective exceeds exact optimum."
-            )
+            raise RuntimeError("Objective exceeds exact optimum.")
 
         records.append(
             {
-                "original_bitstring": str(
-                    row.bitstring
-                ),
-                "repaired_bitstring": (
-                    state_to_bitstring(repaired)
-                ),
+                "original_bitstring": str(row.bitstring),
+                "repaired_bitstring": (state_to_bitstring(repaired)),
                 "count": int(row.count),
-                "originally_feasible": bool(
-                    row.feasible
-                ),
+                "originally_feasible": bool(row.feasible),
                 "slack_changed": bool(
                     not np.array_equal(
                         state,
@@ -273,12 +224,8 @@ def evaluate_repaired_measurements(
                 ),
                 "used_duration_units": used_units,
                 "slack_units": slack_units,
-                "selected_count": evaluation[
-                    "selected_count"
-                ],
-                "estimated_duration_seconds": evaluation[
-                    "estimated_duration_seconds"
-                ],
+                "selected_count": evaluation["selected_count"],
+                "estimated_duration_seconds": evaluation["estimated_duration_seconds"],
                 "objective": objective,
                 "energy": energy,
                 "optimal": bool(
@@ -318,9 +265,7 @@ def summarize_repair(
     repaired,
     exact_objective,
 ):
-    total_shots = int(
-        original["count"].sum()
-    )
+    total_shots = int(original["count"].sum())
 
     if total_shots <= 0:
         raise ValueError("No measurements.")
@@ -339,9 +284,7 @@ def summarize_repair(
         ].sum()
     )
 
-    repaired_feasible_shots = int(
-        repaired["count"].sum()
-    )
+    repaired_feasible_shots = int(repaired["count"].sum())
 
     repaired_optimal_shots = int(
         repaired.loc[
@@ -350,59 +293,33 @@ def summarize_repair(
         ].sum()
     )
 
-    recovered_shots = (
-        repaired_feasible_shots
-        - raw_feasible_shots
-    )
+    recovered_shots = repaired_feasible_shots - raw_feasible_shots
 
     if recovered_shots < 0:
-        raise RuntimeError(
-            "Repair lost feasible measurements."
-        )
+        raise RuntimeError("Repair lost feasible measurements.")
 
     if repaired_feasible_shots > total_shots:
-        raise RuntimeError(
-            "Measurement count exceeded."
-        )
+        raise RuntimeError("Measurement count exceeded.")
 
     if repaired_optimal_shots < raw_optimal_shots:
-        raise RuntimeError(
-            "Repair lost optimal measurements."
-        )
+        raise RuntimeError("Repair lost optimal measurements.")
 
-    raw = original[
-        original["feasible"]
-    ]
+    raw = original[original["feasible"]]
 
-    raw_best = (
-        float(raw["objective"].max())
-        if not raw.empty
-        else None
-    )
+    raw_best = float(raw["objective"].max()) if not raw.empty else None
 
     result = {
         "total_shots": total_shots,
         "raw_feasible_shots": raw_feasible_shots,
         "hybrid_feasible_shots": repaired_feasible_shots,
         "recovered_shots": recovered_shots,
-        "rejected_shots": (
-            total_shots
-            - repaired_feasible_shots
-        ),
-        "raw_feasibility_rate": (
-            raw_feasible_shots / total_shots
-        ),
-        "hybrid_feasibility_rate": (
-            repaired_feasible_shots / total_shots
-        ),
+        "rejected_shots": (total_shots - repaired_feasible_shots),
+        "raw_feasibility_rate": (raw_feasible_shots / total_shots),
+        "hybrid_feasibility_rate": (repaired_feasible_shots / total_shots),
         "raw_optimal_shots": raw_optimal_shots,
         "hybrid_optimal_shots": repaired_optimal_shots,
-        "raw_optimal_rate": (
-            raw_optimal_shots / total_shots
-        ),
-        "hybrid_optimal_rate": (
-            repaired_optimal_shots / total_shots
-        ),
+        "raw_optimal_rate": (raw_optimal_shots / total_shots),
+        "hybrid_optimal_rate": (repaired_optimal_shots / total_shots),
         "raw_best_objective": raw_best,
         "hybrid_best_objective": None,
         "raw_approximation_ratio": None,
@@ -411,16 +328,12 @@ def summarize_repair(
         "hybrid_best_bitstring": None,
         "selected_count": None,
         "estimated_duration_seconds": None,
-        "feasible_solution_found": (
-            not repaired.empty
-        ),
+        "feasible_solution_found": (not repaired.empty),
     }
 
     if raw_best is not None:
         if exact_objective > 0:
-            result["raw_approximation_ratio"] = (
-                raw_best / exact_objective
-            )
+            result["raw_approximation_ratio"] = raw_best / exact_objective
         elif abs(raw_best) <= HYBRID_TOLERANCE:
             result["raw_approximation_ratio"] = 1.0
 
@@ -440,26 +353,18 @@ def summarize_repair(
         ],
     ).iloc[0]
 
-    best_objective = float(
-        best["objective"]
-    )
+    best_objective = float(best["objective"])
 
     if raw_best is not None:
         if best_objective < raw_best - HYBRID_TOLERANCE:
-            raise RuntimeError(
-                "Hybrid objective decreased."
-            )
+            raise RuntimeError("Hybrid objective decreased.")
 
-        result["objective_improvement"] = (
-            best_objective - raw_best
-        )
+        result["objective_improvement"] = best_objective - raw_best
 
     ratio = None
 
     if exact_objective > 0:
-        ratio = (
-            best_objective / exact_objective
-        )
+        ratio = best_objective / exact_objective
     elif abs(best_objective) <= HYBRID_TOLERANCE:
         ratio = 1.0
 
@@ -467,15 +372,9 @@ def summarize_repair(
         {
             "hybrid_best_objective": best_objective,
             "hybrid_approximation_ratio": ratio,
-            "hybrid_best_bitstring": str(
-                best["repaired_bitstring"]
-            ),
-            "selected_count": int(
-                best["selected_count"]
-            ),
-            "estimated_duration_seconds": float(
-                best["estimated_duration_seconds"]
-            ),
+            "hybrid_best_bitstring": str(best["repaired_bitstring"]),
+            "selected_count": int(best["selected_count"]),
+            "estimated_duration_seconds": float(best["estimated_duration_seconds"]),
         }
     )
 
@@ -492,34 +391,21 @@ def process_experiment(
 ):
     start = time.perf_counter()
 
-    path = (
-        QUANTUM_EXPERIMENTS_DIR
-        / experiment
-        / f"seed_{seed}"
-        / "measurements.csv"
-    )
+    path = QUANTUM_EXPERIMENTS_DIR / experiment / f"seed_{seed}" / "measurements.csv"
 
     measurements = pd.read_csv(
         path,
         dtype={"bitstring": str},
     )
 
-    if not measurements["bitstring"].str.len().eq(
-        report["reduced_qubits"]
-    ).all():
-        raise RuntimeError(
-            "Invalid measurement bitstring length."
-        )
+    if not measurements["bitstring"].str.len().eq(report["reduced_qubits"]).all():
+        raise RuntimeError("Invalid measurement bitstring length.")
 
     if not measurements["count"].gt(0).all():
-        raise RuntimeError(
-            "Invalid measurement counts."
-        )
+        raise RuntimeError("Invalid measurement counts.")
 
     if measurements["bitstring"].duplicated().any():
-        raise RuntimeError(
-            "Duplicate measurement bitstrings."
-        )
+        raise RuntimeError("Duplicate measurement bitstrings.")
 
     repaired = evaluate_repaired_measurements(
         measurements,
@@ -535,11 +421,7 @@ def process_experiment(
         exact_objective,
     )
 
-    output_dir = (
-        HYBRID_RESULTS_DIR
-        / experiment
-        / f"seed_{seed}"
-    )
+    output_dir = HYBRID_RESULTS_DIR / experiment / f"seed_{seed}"
 
     output_dir.mkdir(
         parents=True,
@@ -555,15 +437,11 @@ def process_experiment(
         {
             "experiment": experiment,
             "seed": seed,
-            "repair_seconds": (
-                time.perf_counter() - start
-            ),
+            "repair_seconds": (time.perf_counter() - start),
         }
     )
 
-    (
-        output_dir / "report.json"
-    ).write_text(
+    (output_dir / "report.json").write_text(
         json.dumps(
             summary,
             indent=4,
@@ -576,58 +454,54 @@ def process_experiment(
 
 
 def aggregate_results(dataframe):
-    return dataframe.groupby(
-        "experiment",
-        sort=False,
-    ).agg(
-        runs=("seed", "count"),
-        raw_mean_ratio=(
-            "raw_approximation_ratio",
-            "mean",
-        ),
-        hybrid_mean_ratio=(
-            "hybrid_approximation_ratio",
-            "mean",
-        ),
-        raw_mean_feasibility=(
-            "raw_feasibility_rate",
-            "mean",
-        ),
-        hybrid_mean_feasibility=(
-            "hybrid_feasibility_rate",
-            "mean",
-        ),
-        recovered_shots=(
-            "recovered_shots",
-            "sum",
-        ),
-        raw_optimal_runs=(
-            "raw_optimal_shots",
-            lambda values: int(
-                (values > 0).sum()
+    return (
+        dataframe.groupby(
+            "experiment",
+            sort=False,
+        )
+        .agg(
+            runs=("seed", "count"),
+            raw_mean_ratio=(
+                "raw_approximation_ratio",
+                "mean",
             ),
-        ),
-        hybrid_optimal_runs=(
-            "hybrid_optimal_shots",
-            lambda values: int(
-                (values > 0).sum()
+            hybrid_mean_ratio=(
+                "hybrid_approximation_ratio",
+                "mean",
             ),
-        ),
-        mean_repair_seconds=(
-            "repair_seconds",
-            "mean",
-        ),
-    ).reset_index()
+            raw_mean_feasibility=(
+                "raw_feasibility_rate",
+                "mean",
+            ),
+            hybrid_mean_feasibility=(
+                "hybrid_feasibility_rate",
+                "mean",
+            ),
+            recovered_shots=(
+                "recovered_shots",
+                "sum",
+            ),
+            raw_optimal_runs=(
+                "raw_optimal_shots",
+                lambda values: int((values > 0).sum()),
+            ),
+            hybrid_optimal_runs=(
+                "hybrid_optimal_shots",
+                lambda values: int((values > 0).sum()),
+            ),
+            mean_repair_seconds=(
+                "repair_seconds",
+                "mean",
+            ),
+        )
+        .reset_index()
+    )
 
 
 def generate_plots(aggregate):
-    configurations = aggregate[
-        "experiment"
-    ]
+    configurations = aggregate["experiment"]
 
-    positions = np.arange(
-        len(configurations)
-    )
+    positions = np.arange(len(configurations))
 
     width = 0.35
 
@@ -647,9 +521,7 @@ def generate_plots(aggregate):
     ]
 
     for raw, hybrid, label, path in specifications:
-        plt.figure(
-            figsize=(11, 6)
-        )
+        plt.figure(figsize=(11, 6))
 
         plt.bar(
             positions - width / 2,
@@ -674,9 +546,7 @@ def generate_plots(aggregate):
 
         plt.ylabel(label)
 
-        plt.title(
-            f"QuantCI - {label}"
-        )
+        plt.title(f"QuantCI - {label}")
 
         plt.ylim(0, 1.1)
 
@@ -700,43 +570,30 @@ def main():
         exist_ok=True,
     )
 
-    report = read_json(
-        PRUNED_REPORT_FILE
-    )
+    report = read_json(PRUNED_REPORT_FILE)
 
-    exact = read_json(
-        PRUNED_EXACT_FILE
-    )
+    exact = read_json(PRUNED_EXACT_FILE)
 
     matrix = pd.read_csv(
         PRUNED_MATRIX_FILE,
         index_col=0,
     ).to_numpy(dtype=float)
 
-    candidates = pd.read_csv(
-        PRUNED_CANDIDATES_FILE
-    )
+    candidates = pd.read_csv(PRUNED_CANDIDATES_FILE)
 
     problem = create_problem(
         candidates,
         budget=report["budget_seconds"],
-        redundancy_penalty=report[
-            "redundancy_penalty"
-        ],
+        redundancy_penalty=report["redundancy_penalty"],
     )
 
-    experiments = pd.read_csv(
-        QAOA_EXPERIMENT_SUMMARY_FILE
-    )
+    experiments = pd.read_csv(QAOA_EXPERIMENT_SUMMARY_FILE)
 
     results = []
 
-    for row in experiments.itertuples(
-        index=False
-    ):
+    for row in experiments.itertuples(index=False):
         print(
-            f"Processing {row.experiment} | "
-            f"seed={row.seed}",
+            f"Processing {row.experiment} | seed={row.seed}",
             flush=True,
         )
 
@@ -750,17 +607,12 @@ def main():
         )
 
         if result["total_shots"] != int(row.shots):
-            raise RuntimeError(
-                "Original shot count mismatch."
-            )
+            raise RuntimeError("Original shot count mismatch.")
 
-        result["original_qaoa_seconds"] = float(
-            row.total_seconds
-        )
+        result["original_qaoa_seconds"] = float(row.total_seconds)
 
         result["hybrid_total_seconds"] = (
-            float(row.total_seconds)
-            + result["repair_seconds"]
+            float(row.total_seconds) + result["repair_seconds"]
         )
 
         results.append(result)
@@ -780,18 +632,14 @@ def main():
             result["recovered_shots"],
         )
 
-    dataframe = pd.DataFrame(
-        results
-    )
+    dataframe = pd.DataFrame(results)
 
     dataframe.to_csv(
         HYBRID_SUMMARY_FILE,
         index=False,
     )
 
-    aggregate = aggregate_results(
-        dataframe
-    )
+    aggregate = aggregate_results(dataframe)
 
     aggregate.to_csv(
         HYBRID_AGGREGATE_FILE,
@@ -803,57 +651,27 @@ def main():
         "partition": report["partition"],
         "run_id": report["run_id"],
         "total_experiments": len(dataframe),
-        "total_shots": int(
-            dataframe["total_shots"].sum()
-        ),
-        "raw_feasible_shots": int(
-            dataframe["raw_feasible_shots"].sum()
-        ),
-        "hybrid_feasible_shots": int(
-            dataframe["hybrid_feasible_shots"].sum()
-        ),
-        "total_recovered_shots": int(
-            dataframe["recovered_shots"].sum()
-        ),
-        "raw_optimal_runs": int(
-            (
-                dataframe["raw_optimal_shots"] > 0
-            ).sum()
-        ),
-        "hybrid_optimal_runs": int(
-            (
-                dataframe["hybrid_optimal_shots"] > 0
-            ).sum()
-        ),
+        "total_shots": int(dataframe["total_shots"].sum()),
+        "raw_feasible_shots": int(dataframe["raw_feasible_shots"].sum()),
+        "hybrid_feasible_shots": int(dataframe["hybrid_feasible_shots"].sum()),
+        "total_recovered_shots": int(dataframe["recovered_shots"].sum()),
+        "raw_optimal_runs": int((dataframe["raw_optimal_shots"] > 0).sum()),
+        "hybrid_optimal_runs": int((dataframe["hybrid_optimal_shots"] > 0).sum()),
         "raw_mean_approximation_ratio": float(
-            dataframe[
-                "raw_approximation_ratio"
-            ].mean()
+            dataframe["raw_approximation_ratio"].mean()
         ),
         "hybrid_mean_approximation_ratio": float(
-            dataframe[
-                "hybrid_approximation_ratio"
-            ].mean()
+            dataframe["hybrid_approximation_ratio"].mean()
         ),
-        "raw_mean_feasibility_rate": float(
-            dataframe[
-                "raw_feasibility_rate"
-            ].mean()
-        ),
+        "raw_mean_feasibility_rate": float(dataframe["raw_feasibility_rate"].mean()),
         "hybrid_mean_feasibility_rate": float(
-            dataframe[
-                "hybrid_feasibility_rate"
-            ].mean()
+            dataframe["hybrid_feasibility_rate"].mean()
         ),
-        "exact_objective": exact[
-            "objective_value"
-        ],
+        "exact_objective": exact["objective_value"],
         "test_selection_modified": False,
         "quantum_circuit_rerun": False,
         "classical_fallback_used": False,
-        "total_repair_seconds": (
-            time.perf_counter() - start
-        ),
+        "total_repair_seconds": (time.perf_counter() - start),
     }
 
     HYBRID_REPORT_FILE.write_text(
@@ -871,11 +689,7 @@ def main():
     print("QuantCI - Hybrid Quantum Optimization")
     print("=" * 70)
 
-    print(
-        aggregate.to_string(
-            index=False
-        )
-    )
+    print(aggregate.to_string(index=False))
 
     print(
         json.dumps(

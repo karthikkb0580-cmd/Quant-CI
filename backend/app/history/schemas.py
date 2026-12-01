@@ -1,10 +1,9 @@
-﻿from datetime import datetime, timezone
+import re
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import PurePosixPath
-import re
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
 
 SHA_PATTERN = re.compile(r"^[0-9a-fA-F]{7,64}$")
 
@@ -58,7 +57,7 @@ class HistoricalBuild(BaseModel):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Timestamp must include timezone information")
 
-        return value.astimezone(timezone.utc)
+        return value.astimezone(UTC)
 
     @field_validator("changed_files")
     @classmethod
@@ -67,7 +66,7 @@ class HistoricalBuild(BaseModel):
 
         for value in values:
             if not isinstance(value, str):
-                raise ValueError("Changed file path must be a string")
+                raise ValueError("Changed file path must be a string")  # noqa: TRY004 -- Pydantic validators require ValueError.
 
             path = value.replace("\\", "/").strip()
 
@@ -107,10 +106,7 @@ class HistoricalDataset(BaseModel):
 
     @model_validator(mode="after")
     def validate_builds(self):
-        keys = [
-            (build.repository, build.build_id)
-            for build in self.builds
-        ]
+        keys = [(build.repository, build.build_id) for build in self.builds]
 
         if len(keys) != len(set(keys)):
             raise ValueError("Duplicate repository/build ID")

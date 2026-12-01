@@ -2,16 +2,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.optimization.objective import (
-    OptimizationProblem,
-)
-
 from src.evaluation.unified_benchmark import (
+    aggregate_results,
     calculate_ratio,
     create_discrete_problem,
     solve_exact_selection,
     validate_solution,
-    aggregate_results,
+)
+from src.optimization.objective import (
+    OptimizationProblem,
 )
 
 
@@ -37,31 +36,43 @@ def report():
 
 
 def test_perfect_ratio():
-    assert calculate_ratio(
-        2.0,
-        2.0,
-    ) == 1.0
+    assert (
+        calculate_ratio(
+            2.0,
+            2.0,
+        )
+        == 1.0
+    )
 
 
 def test_partial_ratio():
-    assert calculate_ratio(
-        1.0,
-        2.0,
-    ) == 0.5
+    assert (
+        calculate_ratio(
+            1.0,
+            2.0,
+        )
+        == 0.5
+    )
 
 
 def test_missing_objective():
-    assert calculate_ratio(
-        None,
-        2.0,
-    ) is None
+    assert (
+        calculate_ratio(
+            None,
+            2.0,
+        )
+        is None
+    )
 
 
 def test_zero_optimum():
-    assert calculate_ratio(
-        0.0,
-        0.0,
-    ) == 1.0
+    assert (
+        calculate_ratio(
+            0.0,
+            0.0,
+        )
+        == 1.0
+    )
 
 
 def test_invalid_ratio():
@@ -126,9 +137,7 @@ def test_exact_enumeration(
         report,
     )
 
-    selection, result = solve_exact_selection(
-        discrete
-    )
+    selection, result = solve_exact_selection(discrete)
 
     assert selection.tolist() == [
         1,
@@ -136,19 +145,13 @@ def test_exact_enumeration(
         0,
     ]
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(1.4)
+    assert result["objective_value"] == pytest.approx(1.4)
 
 
 def test_exact_state_count(problem):
-    selection, result = solve_exact_selection(
-        problem
-    )
+    _selection, result = solve_exact_selection(problem)
 
-    assert result[
-        "states_evaluated"
-    ] == 8
+    assert result["states_evaluated"] == 8
 
 
 def test_valid_solution(
@@ -203,19 +206,14 @@ def test_aggregation():
         }
     )
 
-    result = aggregate_results(
-        dataframe
-    )
+    result = aggregate_results(dataframe)
 
     assert len(result) == 1
 
-    assert result.iloc[0][
-        "mean_runtime_seconds"
-    ] == pytest.approx(0.15)
+    assert result.iloc[0]["mean_runtime_seconds"] == pytest.approx(0.15)
 
-    assert result.iloc[0][
-        "feasibility_rate"
-    ] == 1.0
+    assert result.iloc[0]["feasibility_rate"] == 1.0
+
 
 def test_missing_duration_unit(problem, report):
     report.pop("duration_unit_seconds")

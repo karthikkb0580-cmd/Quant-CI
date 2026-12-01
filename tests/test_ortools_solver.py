@@ -5,14 +5,13 @@ import pytest
 
 from src.optimization.objective import (
     OptimizationProblem,
-    objective_value,
     is_feasible,
+    objective_value,
 )
-
 from src.optimization.ortools_solver import (
-    solve_ortools,
     scale_durations,
     scale_objective,
+    solve_ortools,
 )
 
 
@@ -35,9 +34,7 @@ def problem():
 
 
 def test_duration_scaling(problem):
-    durations, budget = scale_durations(
-        problem
-    )
+    durations, budget = scale_durations(problem)
 
     assert durations.tolist() == [
         10000,
@@ -49,9 +46,7 @@ def test_duration_scaling(problem):
 
 
 def test_objective_scaling(problem):
-    risks, penalties = scale_objective(
-        problem
-    )
+    risks, penalties = scale_objective(problem)
 
     assert risks.tolist() == [
         900000,
@@ -63,9 +58,7 @@ def test_objective_scaling(problem):
 
 
 def test_feasible_solution(problem):
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert result["feasible"]
 
@@ -76,19 +69,13 @@ def test_feasible_solution(problem):
 
 
 def test_binary_selection(problem):
-    selection, _ = solve_ortools(
-        problem
-    )
+    selection, _ = solve_ortools(problem)
 
-    assert set(
-        selection.tolist()
-    ).issubset({0, 1})
+    assert set(selection.tolist()).issubset({0, 1})
 
 
 def test_known_optimum(problem):
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert selection.tolist() == [
         1,
@@ -96,17 +83,13 @@ def test_known_optimum(problem):
         0,
     ]
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(1.55)
+    assert result["objective_value"] == pytest.approx(1.55)
 
 
 def test_zero_budget(problem):
     problem.budget = 0.0
 
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert selection.sum() == 0
 
@@ -116,9 +99,7 @@ def test_zero_budget(problem):
 def test_no_feasible_candidates(problem):
     problem.budget = 1.0
 
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert selection.sum() == 0
 
@@ -128,9 +109,7 @@ def test_no_feasible_candidates(problem):
 def test_redundancy_penalty(problem):
     problem.redundancy_penalty = 2.0
 
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert selection.tolist() == [
         1,
@@ -138,9 +117,7 @@ def test_redundancy_penalty(problem):
         0,
     ]
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(0.9)
+    assert result["objective_value"] == pytest.approx(0.9)
 
 
 def test_brute_force_comparison(problem):
@@ -150,9 +127,7 @@ def test_brute_force_comparison(problem):
         [0, 1],
         repeat=problem.size,
     ):
-        selection = np.array(
-            values
-        )
+        selection = np.array(values)
 
         if is_feasible(
             problem,
@@ -166,31 +141,19 @@ def test_brute_force_comparison(problem):
                 ),
             )
 
-    _, result = solve_ortools(
-        problem
-    )
+    _, result = solve_ortools(problem)
 
-    assert result[
-        "objective_value"
-    ] == pytest.approx(best)
+    assert result["objective_value"] == pytest.approx(best)
 
 
 def test_optimality_status(problem):
-    _, result = solve_ortools(
-        problem
-    )
+    _, result = solve_ortools(problem)
 
-    assert result[
-        "solver_status"
-    ] == "OPTIMAL"
+    assert result["solver_status"] == "OPTIMAL"
 
-    assert result[
-        "optimal_scaled_model"
-    ]
+    assert result["optimal_scaled_model"]
 
-    assert result[
-        "scaled_optimality_gap"
-    ] == pytest.approx(0.0)
+    assert result["scaled_optimality_gap"] == pytest.approx(0.0)
 
 
 def test_invalid_time_limit(problem):
@@ -205,17 +168,13 @@ def test_fractional_budget_safety():
     problem = OptimizationProblem(
         test_ids=["A", "B"],
         risks=np.array([0.9, 0.8]),
-        durations=np.array(
-            [0.5004, 0.5004]
-        ),
+        durations=np.array([0.5004, 0.5004]),
         similarity=np.zeros((2, 2)),
         budget=1.0005,
         redundancy_penalty=0.1,
     )
 
-    selection, result = solve_ortools(
-        problem
-    )
+    selection, result = solve_ortools(problem)
 
     assert selection.sum() == 1
 

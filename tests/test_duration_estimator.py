@@ -1,5 +1,5 @@
-import pytest
 import pandas as pd
+import pytest
 
 from src.features.duration_estimator import DurationEstimator
 

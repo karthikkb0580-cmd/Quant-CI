@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 import math
 import sqlite3
@@ -20,9 +20,7 @@ class HistoricalMLModel:
         self.prior = 0.0
 
     def features(self, repository, test_id):
-        failures, executions, duration_sum = self.history[
-            (repository, test_id)
-        ]
+        failures, executions, duration_sum = self.history[(repository, test_id)]
 
         return [
             math.log1p(failures),
@@ -55,9 +53,7 @@ class HistoricalMLModel:
         if self.model is None:
             raise RuntimeError("Model not trained")
 
-        features = np.asarray(
-            [self.features(repository, test_id)]
-        )
+        features = np.asarray([self.features(repository, test_id)])
 
         return float(self.model.predict_proba(features)[0, 1])
 
@@ -123,9 +119,7 @@ def main():
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
-    manifest = json.loads(
-        Path(args.manifest).read_text(encoding="utf-8")
-    )
+    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
 
     if manifest.get("schema_version") != "1.1":
         raise ValueError("Unsupported split manifest")
@@ -158,9 +152,7 @@ def main():
                 "validation_executions": len(validation),
                 "validation_failures": sum(row[2] for row in validation),
                 "ml": evaluate_model(model, repository, validation),
-                "baseline": evaluate_model(
-                    baseline, repository, validation
-                ),
+                "baseline": evaluate_model(baseline, repository, validation),
             }
 
     output = Path(args.output)

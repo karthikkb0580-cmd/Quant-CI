@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 import math
 import sqlite3
@@ -9,7 +9,7 @@ from backend.app.history.ml_baseline import (
     load_partition,
     train_model,
 )
-from backend.app.history.test_optimizer import (
+from backend.app.history.optimizer import (
     TestCandidate,
     optimize_tests,
 )
@@ -36,8 +36,7 @@ def build_duration_history(training_rows):
     fallback = all_durations[len(all_durations) // 2]
 
     estimates = {
-        test_id: sum(values) / len(values)
-        for test_id, values in durations.items()
+        test_id: sum(values) / len(values) for test_id, values in durations.items()
     }
 
     return estimates, fallback
@@ -84,14 +83,10 @@ def evaluate_repository(repository, training, validation, fractions):
                 )
 
             full_duration = sum(
-                candidate.estimated_duration
-                for candidate in candidates
+                candidate.estimated_duration for candidate in candidates
             )
 
-            labels = {
-                test_id: failed
-                for test_id, failed, duration in rows
-            }
+            labels = {test_id: failed for test_id, failed, duration in rows}
 
             for fraction in fractions:
                 budget = full_duration * fraction
@@ -102,15 +97,14 @@ def evaluate_repository(repository, training, validation, fractions):
                 result["selected_tests"] += selected["selected_count"]
                 result["total_tests"] += len(candidates)
                 result["detected_failures"] += sum(
-                    labels[test_id]
-                    for test_id in selected["selected_tests"]
+                    labels[test_id] for test_id in selected["selected_tests"]
                 )
                 result["total_failures"] += sum(
                     failed for test_id, failed, duration in rows
                 )
-                result["estimated_selected_seconds"] += (
-                    selected["estimated_duration_seconds"]
-                )
+                result["estimated_selected_seconds"] += selected[
+                    "estimated_duration_seconds"
+                ]
                 result["estimated_full_seconds"] += full_duration
 
         for result in budgets.values():
@@ -119,18 +113,17 @@ def evaluate_repository(repository, training, validation, fractions):
             full_seconds = result["estimated_full_seconds"]
 
             result["failure_recall"] = (
-                result["detected_failures"] / total_failures
-                if total_failures else None
+                result["detected_failures"] / total_failures if total_failures else None
             )
 
             result["test_selection_rate"] = (
-                result["selected_tests"] / total_tests
-                if total_tests else None
+                result["selected_tests"] / total_tests if total_tests else None
             )
 
             result["estimated_runtime_reduction"] = (
                 1 - result["estimated_selected_seconds"] / full_seconds
-                if full_seconds else None
+                if full_seconds
+                else None
             )
 
         results[name] = budgets
@@ -151,9 +144,7 @@ def main():
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
-    manifest = json.loads(
-        Path(args.manifest).read_text(encoding="utf-8")
-    )
+    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
 
     if manifest.get("schema_version") != "1.1":
         raise ValueError("Unsupported manifest")

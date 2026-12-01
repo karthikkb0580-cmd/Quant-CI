@@ -1,13 +1,12 @@
 import numpy as np
 import pandas as pd
-
-from sklearn.linear_model import LogisticRegression
-from sklearn.feature_extraction.text import TfidfVectorizer
 from ortools.sat.python import cp_model
 from qiskit import QuantumCircuit, transpile
 from qiskit_aer import AerSimulator
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
 
-from src.config import RANDOM_SEED, MAX_WORKERS
+from src.config import MAX_WORKERS, RANDOM_SEED
 
 
 def test_numpy():

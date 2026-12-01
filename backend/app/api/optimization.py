@@ -1,23 +1,33 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+import json
+from pathlib import Path
 
-from backend.app.history.test_optimizer import (
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import bindparam, text
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.app.database import database_url, history_connection
+from backend.app.history.failure_baseline import HistoricalFailureBaseline
+from backend.app.history.optimizer import (
     TestCandidate,
     optimize_tests,
 )
-
 
 router = APIRouter(prefix="/api/optimization", tags=["Optimization"])
 
 
 class CandidateInput(BaseModel):
-    test_id: str = Field(min_length=1)
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+
+    test_id: str = Field(min_length=1, max_length=1024)
     risk_score: float = Field(ge=0, le=1)
     estimated_duration: float = Field(gt=0)
 
 
 class OptimizationRequest(BaseModel):
-    candidates: list[CandidateInput] = Field(min_length=1)
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    candidates: list[CandidateInput] = Field(min_length=1, max_length=10000)
     budget_seconds: float = Field(ge=0)
 
 
@@ -50,19 +60,16 @@ def select_tests(request: OptimizationRequest):
     }
 
 
-from pathlib import Path
-import json
-import sqlite3
-
-from backend.app.history.failure_baseline import HistoricalFailureBaseline
-
-
 class HistoricalCandidateInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+
     test_id: str = Field(min_length=1, max_length=1024)
     estimated_duration: float = Field(gt=0)
 
 
 class HistoricalOptimizationRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+
     repository: str = Field(min_length=1, max_length=256)
     candidates: list[HistoricalCandidateInput] = Field(min_length=1, max_length=10000)
     budget_seconds: float = Field(ge=0)
@@ -82,7 +89,7 @@ def select_tests_from_history(request: HistoricalOptimizationRequest):
     database = root / "data/processed/history/quantci_history.sqlite3"
     manifest_path = root / "results/history/chronological_split_v2.json"
 
-    if not database.is_file() or not manifest_path.is_file():
+    if (not database_url() and not database.is_file()) or not manifest_path.is_file():
         raise HTTPException(
             status_code=503,
             detail="Historical training data is unavailable",
@@ -92,7 +99,11 @@ def select_tests_from_history(request: HistoricalOptimizationRequest):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         partition = manifest["repositories"][request.repository]["train"]
         commit_shas = partition["commit_shas"]
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+    except OSError:
+        raise HTTPException(
+            status_code=503, detail="Historical training data is unavailable"
+        ) from None
+    except KeyError, TypeError, ValueError:
         raise HTTPException(
             status_code=422,
             detail="Repository has no configured training partition",
@@ -105,24 +116,19 @@ def select_tests_from_history(request: HistoricalOptimizationRequest):
         )
 
     baseline = HistoricalFailureBaseline()
-    placeholders = ",".join("?" for _ in commit_shas)
-
     try:
-        with sqlite3.connect(
-            f"file:{database.as_posix()}?mode=ro",
-            uri=True,
-        ) as connection:
+        with history_connection(database) as connection:
             rows = connection.execute(
-                f"""
+                text("""
                 SELECT test_id, failed
                 FROM ci_executions
-                WHERE project = ?
-                AND commit_sha IN ({placeholders})
+                WHERE project = :repository
+                AND commit_sha IN :commits
                 ORDER BY observed_at, run_id, test_id
-                """,
-                [request.repository, *commit_shas],
+                """).bindparams(bindparam("commits", expanding=True)),
+                {"repository": request.repository, "commits": commit_shas},
             ).fetchall()
-    except sqlite3.Error:
+    except SQLAlchemyError:
         raise HTTPException(
             status_code=503,
             detail="Historical database could not be read",
@@ -130,6 +136,14 @@ def select_tests_from_history(request: HistoricalOptimizationRequest):
 
     for test_id, failed in rows:
         baseline.update(request.repository, test_id, failed)
+
+    if any(
+        (request.repository, test_id) not in baseline.history for test_id in identifiers
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Candidates must belong to the selected repository's training history",
+        )
 
     candidates = [
         TestCandidate(
@@ -177,7 +191,7 @@ def get_historical_tests(
     database = root / "data/processed/history/quantci_history.sqlite3"
     manifest_path = root / "results/history/chronological_split_v2.json"
 
-    if not database.is_file() or not manifest_path.is_file():
+    if (not database_url() and not database.is_file()) or not manifest_path.is_file():
         raise HTTPException(
             status_code=503,
             detail="Historical training data is unavailable",
@@ -186,7 +200,11 @@ def get_historical_tests(
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         commit_shas = manifest["repositories"][repository]["train"]["commit_shas"]
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+    except OSError:
+        raise HTTPException(
+            status_code=503, detail="Historical training data is unavailable"
+        ) from None
+    except KeyError, TypeError, ValueError:
         raise HTTPException(
             status_code=422,
             detail="Repository has no configured training partition",
@@ -198,15 +216,10 @@ def get_historical_tests(
             detail="Training partition is empty",
         )
 
-    placeholders = ",".join("?" for _ in commit_shas)
-
     try:
-        with sqlite3.connect(
-            f"file:{database.as_posix()}?mode=ro",
-            uri=True,
-        ) as connection:
+        with history_connection(database) as connection:
             rows = connection.execute(
-                f"""
+                text("""
                 SELECT
                     test_id,
                     COUNT(*) AS executions,
@@ -219,27 +232,27 @@ def get_historical_tests(
                         END
                     ) AS average_duration
                 FROM ci_executions
-                WHERE project = ?
-                AND commit_sha IN ({placeholders})
+                WHERE project = :repository
+                AND commit_sha IN :commits
                 GROUP BY test_id
                 ORDER BY executions DESC, test_id
-                LIMIT ?
-                """,
-                [repository, *commit_shas, limit],
+                LIMIT :limit
+                """).bindparams(bindparam("commits", expanding=True)),
+                {"repository": repository, "commits": commit_shas, "limit": limit},
             ).fetchall()
 
             duration_rows = connection.execute(
-                f"""
+                text("""
                 SELECT duration_seconds
                 FROM ci_executions
-                WHERE project = ?
-                  AND commit_sha IN ({placeholders})
+                WHERE project = :repository
+                  AND commit_sha IN :commits
                   AND duration_seconds > 0
                 ORDER BY duration_seconds
-                """,
-                [repository, *commit_shas],
+                """).bindparams(bindparam("commits", expanding=True)),
+                {"repository": repository, "commits": commit_shas},
             ).fetchall()
-    except sqlite3.Error:
+    except SQLAlchemyError:
         raise HTTPException(
             status_code=503,
             detail="Historical database could not be read",

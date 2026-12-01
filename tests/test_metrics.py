@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 
 from src.ml.metrics import (
-    validate_predictions,
     classification_metrics,
-    ranking_metrics,
     evaluate_predictions,
+    ranking_metrics,
+    validate_predictions,
 )
 
 
@@ -34,8 +34,14 @@ def sample_context():
                 "test4",
             ],
             "failed": [
-                1, 0, 0, 0,
-                0, 1, 0, 0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
             ],
         }
     )
@@ -110,8 +116,14 @@ def test_perfect_ranking():
     context = sample_context()
 
     scores = [
-        0.9, 0.2, 0.1, 0.3,
-        0.1, 0.9, 0.2, 0.3,
+        0.9,
+        0.2,
+        0.1,
+        0.3,
+        0.1,
+        0.9,
+        0.2,
+        0.3,
     ]
 
     result = ranking_metrics(
@@ -120,21 +132,15 @@ def test_perfect_ranking():
         fractions=[0.25],
     )
 
-    assert result[
-        "top_25_percent"
-    ]["recall"] == 1.0
+    assert result["top_25_percent"]["recall"] == 1.0
 
-    assert result[
-        "top_25_percent"
-    ]["selected_tests"] == 2
+    assert result["top_25_percent"]["selected_tests"] == 2
 
 
 def test_full_selection():
     context = sample_context()
 
-    scores = np.zeros(
-        len(context)
-    )
+    scores = np.zeros(len(context))
 
     result = ranking_metrics(
         context,
@@ -142,21 +148,15 @@ def test_full_selection():
         fractions=[1.0],
     )
 
-    assert result[
-        "top_100_percent"
-    ]["recall"] == 1.0
+    assert result["top_100_percent"]["recall"] == 1.0
 
-    assert result[
-        "top_100_percent"
-    ]["selected_tests"] == len(context)
+    assert result["top_100_percent"]["selected_tests"] == len(context)
 
 
 def test_deterministic_ties():
     context = sample_context()
 
-    scores = np.zeros(
-        len(context)
-    )
+    scores = np.zeros(len(context))
 
     first = ranking_metrics(
         context,

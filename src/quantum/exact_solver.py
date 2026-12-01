@@ -6,22 +6,19 @@ import numpy as np
 from src.config import (
     MAX_QAOA_CANDIDATES,
     QUBO_BUDGET_SECONDS,
+    QUBO_EXACT_SOLUTION_FILE,
     QUBO_MAX_EXACT_VARIABLES,
     QUBO_RESULTS_DIR,
-    QUBO_EXACT_SOLUTION_FILE,
 )
-
 from src.optimization.candidates import (
+    get_run_ids,
     load_predictions,
     prepare_candidates,
-    get_run_ids,
 )
-
 from src.optimization.objective import (
     create_problem,
     evaluate_selection,
 )
-
 from src.quantum.qubo import (
     create_qubo,
     decode_state,
@@ -31,13 +28,11 @@ from src.quantum.qubo import (
 
 def solve_exact_qubo(qubo):
     if qubo.size > QUBO_MAX_EXACT_VARIABLES:
-        raise ValueError(
-            "QUBO exceeds exact enumeration limit."
-        )
+        raise ValueError("QUBO exceeds exact enumeration limit.")
 
     start = time.perf_counter()
 
-    total_states = 2 ** qubo.size
+    total_states = 2**qubo.size
 
     best_energy = float("inf")
 
@@ -68,52 +63,35 @@ def solve_exact_qubo(qubo):
             dtype=np.uint64,
         )
 
-        states = (
-            (
-                integers[:, None]
-                >> shifts
-            ) & 1
-        ).astype(float)
+        states = ((integers[:, None] >> shifts) & 1).astype(float)
 
-        energies = np.einsum(
-            "bi,ij,bj->b",
-            states,
-            qubo.matrix,
-            states,
-            optimize=True,
-        ) + qubo.offset
-
-        used_units = (
-            states[:, :qubo.test_count]
-            @ qubo.duration_units
+        energies = (
+            np.einsum(
+                "bi,ij,bj->b",
+                states,
+                qubo.matrix,
+                states,
+                optimize=True,
+            )
+            + qubo.offset
         )
 
-        slack_units = (
-            states[:, qubo.test_count:]
-            @ qubo.slack_weights
-        )
+        used_units = states[:, : qubo.test_count] @ qubo.duration_units
+
+        slack_units = states[:, qubo.test_count :] @ qubo.slack_weights
 
         feasible_states += int(
-            np.count_nonzero(
-                used_units + slack_units
-                == qubo.budget_units
-            )
+            np.count_nonzero(used_units + slack_units == qubo.budget_units)
         )
 
-        index = int(
-            np.argmin(energies)
-        )
+        index = int(np.argmin(energies))
 
-        energy = float(
-            energies[index]
-        )
+        energy = float(energies[index])
 
         if energy < best_energy:
             best_energy = energy
 
-            best_state = states[
-                index
-            ].astype(np.int8)
+            best_state = states[index].astype(np.int8)
 
     decoded = decode_state(
         qubo,
@@ -121,9 +99,7 @@ def solve_exact_qubo(qubo):
     )
 
     if not decoded["constraint_satisfied"]:
-        raise RuntimeError(
-            "Exact solution violates QUBO constraint."
-        )
+        raise RuntimeError("Exact solution violates QUBO constraint.")
 
     selection = decoded["selection"]
 
@@ -133,9 +109,7 @@ def solve_exact_qubo(qubo):
     )
 
     if not result["feasible"]:
-        raise RuntimeError(
-            "Original budget constraint violated."
-        )
+        raise RuntimeError("Original budget constraint violated.")
 
     result.update(
         {
@@ -146,27 +120,15 @@ def solve_exact_qubo(qubo):
             ),
             "binary_state": best_state.tolist(),
             "selection": selection.tolist(),
-            "slack_bits": (
-                decoded["slack_bits"].tolist()
-            ),
-            "slack_units": decoded[
-                "slack_units"
-            ],
-            "used_duration_units": decoded[
-                "used_duration_units"
-            ],
+            "slack_bits": (decoded["slack_bits"].tolist()),
+            "slack_units": decoded["slack_units"],
+            "used_duration_units": decoded["used_duration_units"],
             "budget_units": qubo.budget_units,
-            "constraint_satisfied": decoded[
-                "constraint_satisfied"
-            ],
+            "constraint_satisfied": decoded["constraint_satisfied"],
             "states_evaluated": total_states,
-            "constraint_satisfying_states": (
-                feasible_states
-            ),
+            "constraint_satisfying_states": (feasible_states),
             "optimal_qubo_solution": True,
-            "solver_seconds": (
-                time.perf_counter() - start
-            ),
+            "solver_seconds": (time.perf_counter() - start),
         }
     )
 
@@ -179,13 +141,9 @@ def main():
         exist_ok=True,
     )
 
-    predictions = load_predictions(
-        "validation"
-    )
+    predictions = load_predictions("validation")
 
-    run_id = get_run_ids(
-        predictions
-    )[0]
+    run_id = get_run_ids(predictions)[0]
 
     candidates = prepare_candidates(
         predictions,
@@ -198,13 +156,9 @@ def main():
         QUBO_BUDGET_SECONDS,
     )
 
-    qubo = create_qubo(
-        problem
-    )
+    qubo = create_qubo(problem)
 
-    _, result = solve_exact_qubo(
-        qubo
-    )
+    _, result = solve_exact_qubo(qubo)
 
     result["run_id"] = run_id
 

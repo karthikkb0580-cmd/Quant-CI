@@ -11,7 +11,6 @@ from backend.app.intelligence.github import (
 )
 from backend.app.uploads.storage import SESSION_SECONDS
 
-
 router = APIRouter(prefix="/intelligence", tags=["Project Intelligence"])
 
 

@@ -4,10 +4,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
-
-GITHUB_REPO_PATTERN = re.compile(
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
-)
+GITHUB_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 MAX_REPOSITORY_BYTES = 500_000_000
 CLONE_TIMEOUT_SECONDS = 90
@@ -37,8 +34,7 @@ def validate_github_url(url: str) -> str:
 
     repository = parsed.path.strip("/")
 
-    if repository.endswith(".git"):
-        repository = repository[:-4]
+    repository = repository.removesuffix(".git")
 
     if not GITHUB_REPO_PATTERN.fullmatch(repository):
         raise GitHubImportError("Invalid GitHub repository path")

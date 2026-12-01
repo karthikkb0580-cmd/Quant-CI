@@ -10,15 +10,16 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-
 SESSION_SECONDS = 3600
 MAX_WORKSPACE_BYTES = 2_000_000_000
 
 
 class UploadStore:
     def __init__(self, root: Path | None = None):
-        self.root = Path(root) if root is not None else (
-            Path(tempfile.gettempdir()) / "quantci_live_uploads"
+        self.root = (
+            Path(root)
+            if root is not None
+            else (Path(tempfile.gettempdir()) / "quantci_live_uploads")
         )
 
         self.root.mkdir(parents=True, exist_ok=True)
@@ -68,7 +69,7 @@ class UploadStore:
 
         try:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             raise HTTPException(status_code=404, detail="Upload not found")
 
         expected = metadata.get("token", "")
@@ -96,9 +97,7 @@ class UploadStore:
 
             try:
                 if metadata_path.exists():
-                    metadata = json.loads(
-                        metadata_path.read_text(encoding="utf-8")
-                    )
+                    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
                     expired = now >= metadata.get("expires_at", 0)
                 else:
                     expired = now - folder.stat().st_mtime >= SESSION_SECONDS
@@ -106,7 +105,7 @@ class UploadStore:
                 if expired:
                     shutil.rmtree(folder, ignore_errors=True)
 
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 continue
 
 

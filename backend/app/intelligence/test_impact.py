@@ -6,14 +6,9 @@ from backend.app.intelligence.module_graph import build_module_graph
 
 def _normalize_path(value):
     if not isinstance(value, str):
-        raise ValueError("Changed paths must be strings")
+        raise ValueError("Changed paths must be strings")  # noqa: TRY004 -- API callers handle validation as ValueError.
 
-    if (
-        not value
-        or "\x00" in value
-        or "\\" in value
-        or ":" in value
-    ):
+    if not value or "\x00" in value or "\\" in value or ":" in value:
         raise ValueError("Invalid changed path")
 
     parts = value.split("/")
@@ -33,8 +28,7 @@ def _is_test(relative):
     name = PurePosixPath(relative).name.lower()
 
     return (
-        name.startswith("test_") and name.endswith(".py")
-        or name.endswith("_test.py")
+        name.startswith("test_") and name.endswith(".py") or name.endswith("_test.py")
     )
 
 
@@ -42,7 +36,7 @@ def analyze_test_impact(root, changed_files):
     root = Path(root).resolve()
 
     if not isinstance(changed_files, list):
-        raise ValueError("changed_files must be a list")
+        raise ValueError("changed_files must be a list")  # noqa: TRY004 -- API callers handle validation as ValueError.
 
     if not changed_files:
         raise ValueError("At least one changed file is required")
@@ -50,10 +44,7 @@ def analyze_test_impact(root, changed_files):
     if len(changed_files) > 1000:
         raise ValueError("Too many changed files")
 
-    changes = sorted(set(
-        _normalize_path(value)
-        for value in changed_files
-    ))
+    changes = sorted({_normalize_path(value) for value in changed_files})
 
     graph = build_module_graph(root)
 
@@ -61,34 +52,22 @@ def analyze_test_impact(root, changed_files):
     path_to_module = graph["path_to_module"]
     dependencies = graph["dependencies"]
 
-    tests = {
-        relative
-        for relative in paths
-        if _is_test(relative)
-    }
+    tests = {relative for relative in paths if _is_test(relative)}
 
     uncertainty = []
 
     for changed in changes:
         if changed not in paths:
-            uncertainty.append(
-                f"Changed file unavailable: {changed}"
-            )
+            uncertainty.append(f"Changed file unavailable: {changed}")
 
         elif changed not in path_to_module:
-            uncertainty.append(
-                f"Change is not a resolved Python module: {changed}"
-            )
+            uncertainty.append(f"Change is not a resolved Python module: {changed}")
 
     if graph["skipped"]:
-        uncertainty.append(
-            "One or more Python files could not be analyzed"
-        )
+        uncertainty.append("One or more Python files could not be analyzed")
 
     changed_modules = {
-        path_to_module[path]
-        for path in changes
-        if path in path_to_module
+        path_to_module[path] for path in changes if path in path_to_module
     }
 
     reverse = defaultdict(set)
@@ -98,10 +77,7 @@ def analyze_test_impact(root, changed_files):
             reverse[imported].add(module)
 
     impacted = set(changed_modules)
-    chains = {
-        module: [module]
-        for module in changed_modules
-    }
+    chains = {module: [module] for module in changed_modules}
 
     queue = deque(sorted(changed_modules))
 
@@ -111,9 +87,7 @@ def analyze_test_impact(root, changed_files):
         for dependent in sorted(reverse[module]):
             if dependent not in impacted:
                 impacted.add(dependent)
-                chains[dependent] = (
-                    chains[module] + [dependent]
-                )
+                chains[dependent] = chains[module] + [dependent]
                 queue.append(dependent)
 
     selected = {}
@@ -137,9 +111,7 @@ def analyze_test_impact(root, changed_files):
     # Until coverage or historical outcomes are available, avoid
     # recommending that the entire suite be skipped.
     if changed_modules and tests and not selected:
-        uncertainty.append(
-            "No test dependency established for changed Python module"
-        )
+        uncertainty.append("No test dependency established for changed Python module")
 
     from backend.app.intelligence.dynamic_dependencies import (
         detect_dynamic_dependencies,
@@ -170,10 +142,13 @@ def analyze_test_impact(root, changed_files):
 
     if fallback:
         for test in sorted(tests):
-            selected.setdefault(test, {
-                "reason": "conservative_fallback",
-                "dependency_chain": [],
-            })
+            selected.setdefault(
+                test,
+                {
+                    "reason": "conservative_fallback",
+                    "dependency_chain": [],
+                },
+            )
 
     return {
         "analysis_type": "static_test_impact",
@@ -182,10 +157,7 @@ def analyze_test_impact(root, changed_files):
         "changed_files": changes,
         "discovered_test_files": len(tests),
         "selected_test_files": len(selected),
-        "selection_ratio": (
-            round(len(selected) / len(tests), 4)
-            if tests else 0.0
-        ),
+        "selection_ratio": (round(len(selected) / len(tests), 4) if tests else 0.0),
         "conservative_fallback": fallback,
         "uncertainty_reasons": sorted(set(uncertainty)),
         "selected_tests": [

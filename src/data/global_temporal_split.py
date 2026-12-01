@@ -5,7 +5,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DATA_DIR = BASE_DIR / "data" / "processed" / "multi_repository"
@@ -37,14 +36,10 @@ REQUIRED_COLUMNS = [
 
 
 def validate_data(dataframe):
-    missing = set(REQUIRED_COLUMNS).difference(
-        dataframe.columns
-    )
+    missing = set(REQUIRED_COLUMNS).difference(dataframe.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing columns: {sorted(missing)}")
 
     if dataframe.empty:
         raise ValueError("Empty dataset")
@@ -64,26 +59,19 @@ def validate_data(dataframe):
         utc=True,
     )
 
-    if dataframe.duplicated(
-        ["project", "run_id", "test_id"]
-    ).any():
+    if dataframe.duplicated(["project", "run_id", "test_id"]).any():
         raise ValueError("Duplicate executions")
 
     if not dataframe["failed"].isin([0, 1]).all():
         raise ValueError("Invalid failure labels")
 
-    if not np.isfinite(
-        dataframe["duration_seconds"]
-    ).all():
+    if not np.isfinite(dataframe["duration_seconds"]).all():
         raise ValueError("Invalid durations")
 
     if dataframe["duration_seconds"].lt(0).any():
         raise ValueError("Negative durations")
 
-    if (
-        dataframe["completion_timestamp"]
-        < dataframe["timestamp"]
-    ).any():
+    if (dataframe["completion_timestamp"] < dataframe["timestamp"]).any():
         raise ValueError("Invalid completion timestamp")
 
     return dataframe
@@ -108,26 +96,23 @@ def load_repository(project):
 def create_build_table(dataframe):
     dataframe = validate_data(dataframe)
 
-    builds = (
-        dataframe.groupby(
-            ["project", "build_key"],
-            as_index=False,
-        )
-        .agg(
-            timestamp=("timestamp", "min"),
-            completion_timestamp=(
-                "completion_timestamp",
-                "max",
-            ),
-            executions=("failed", "size"),
-            failures=("failed", "sum"),
-            runs=("run_id", "nunique"),
-        )
+    builds = dataframe.groupby(
+        ["project", "build_key"],
+        as_index=False,
+    ).agg(
+        timestamp=("timestamp", "min"),
+        completion_timestamp=(
+            "completion_timestamp",
+            "max",
+        ),
+        executions=("failed", "size"),
+        failures=("failed", "sum"),
+        runs=("run_id", "nunique"),
     )
 
-    return builds.sort_values(
-        ["timestamp", "project", "build_key"]
-    ).reset_index(drop=True)
+    return builds.sort_values(["timestamp", "project", "build_key"]).reset_index(
+        drop=True
+    )
 
 
 def calculate_boundaries(builds):
@@ -136,32 +121,20 @@ def calculate_boundaries(builds):
     if total < 10:
         raise ValueError("Insufficient builds")
 
-    validation_index = (
-        total * TRAIN_PERCENT // 100
+    validation_index = total * TRAIN_PERCENT // 100
+
+    test_index = total * (TRAIN_PERCENT + VALIDATION_PERCENT) // 100
+
+    ordered = builds.sort_values(["timestamp", "project", "build_key"]).reset_index(
+        drop=True
     )
 
-    test_index = (
-        total
-        * (TRAIN_PERCENT + VALIDATION_PERCENT)
-        // 100
-    )
+    validation_start = ordered.iloc[validation_index]["timestamp"]
 
-    ordered = builds.sort_values(
-        ["timestamp", "project", "build_key"]
-    ).reset_index(drop=True)
-
-    validation_start = ordered.iloc[
-        validation_index
-    ]["timestamp"]
-
-    test_start = ordered.iloc[
-        test_index
-    ]["timestamp"]
+    test_start = ordered.iloc[test_index]["timestamp"]
 
     if validation_start >= test_start:
-        raise ValueError(
-            "Invalid chronological boundaries"
-        )
+        raise ValueError("Invalid chronological boundaries")
 
     return validation_start, test_start
 
@@ -185,23 +158,15 @@ def assign_partitions(
         default="test",
     )
 
-    builds["original_partition"] = (
-        builds["partition"]
+    builds["original_partition"] = builds["partition"]
+
+    train_overlap = builds["partition"].eq("train") & builds["completion_timestamp"].ge(
+        validation_start
     )
 
-    train_overlap = (
-        builds["partition"].eq("train")
-        & builds["completion_timestamp"].ge(
-            validation_start
-        )
-    )
-
-    validation_overlap = (
-        builds["partition"].eq("validation")
-        & builds["completion_timestamp"].ge(
-            test_start
-        )
-    )
+    validation_overlap = builds["partition"].eq("validation") & builds[
+        "completion_timestamp"
+    ].ge(test_start)
 
     builds.loc[
         train_overlap | validation_overlap,
@@ -212,18 +177,11 @@ def assign_partitions(
 
 
 def verify_partitions(builds):
-    partitions = {
-        name: builds[
-            builds["partition"] == name
-        ]
-        for name in PARTITIONS
-    }
+    partitions = {name: builds[builds["partition"] == name] for name in PARTITIONS}
 
     for name, subset in partitions.items():
         if subset.empty:
-            raise ValueError(
-                f"Empty partition: {name}"
-            )
+            raise ValueError(f"Empty partition: {name}")
 
     train = partitions["train"]
 
@@ -231,28 +189,14 @@ def verify_partitions(builds):
 
     test = partitions["test"]
 
-    if (
-        train["completion_timestamp"].max()
-        >= validation["timestamp"].min()
-    ):
-        raise ValueError(
-            "Global train-validation overlap"
-        )
+    if train["completion_timestamp"].max() >= validation["timestamp"].min():
+        raise ValueError("Global train-validation overlap")
 
-    if (
-        validation["completion_timestamp"].max()
-        >= test["timestamp"].min()
-    ):
-        raise ValueError(
-            "Global validation-test overlap"
-        )
+    if validation["completion_timestamp"].max() >= test["timestamp"].min():
+        raise ValueError("Global validation-test overlap")
 
-    if builds.duplicated(
-        ["project", "build_key"]
-    ).any():
-        raise ValueError(
-            "Duplicate build assignments"
-        )
+    if builds.duplicated(["project", "build_key"]).any():
+        raise ValueError("Duplicate build assignments")
 
     return True
 
@@ -260,71 +204,48 @@ def verify_partitions(builds):
 def summarize_partitions(builds):
     records = []
 
-    for project in sorted(
-        builds["project"].unique()
-    ):
+    for project in sorted(builds["project"].unique()):
         for partition in PARTITIONS:
             subset = builds[
-                builds["project"].eq(project)
-                & builds["partition"].eq(partition)
+                builds["project"].eq(project) & builds["partition"].eq(partition)
             ]
 
-            rows = int(
-                subset["executions"].sum()
-            )
+            rows = int(subset["executions"].sum())
 
-            failures = int(
-                subset["failures"].sum()
-            )
+            failures = int(subset["failures"].sum())
 
-            records.append({
-                "project": project,
-                "partition": partition,
-                "rows": rows,
-                "failures": failures,
-                "passes": rows - failures,
-                "failure_rate": (
-                    failures / rows
-                    if rows
-                    else 0.0
-                ),
-                "builds": len(subset),
-                "runs": int(
-                    subset["runs"].sum()
-                ),
-                "earliest_start": (
-                    str(subset["timestamp"].min())
-                    if rows
-                    else None
-                ),
-                "latest_start": (
-                    str(subset["timestamp"].max())
-                    if rows
-                    else None
-                ),
-                "latest_completion": (
-                    str(
-                        subset[
-                            "completion_timestamp"
-                        ].max()
-                    )
-                    if rows
-                    else None
-                ),
-            })
+            records.append(
+                {
+                    "project": project,
+                    "partition": partition,
+                    "rows": rows,
+                    "failures": failures,
+                    "passes": rows - failures,
+                    "failure_rate": (failures / rows if rows else 0.0),
+                    "builds": len(subset),
+                    "runs": int(subset["runs"].sum()),
+                    "earliest_start": (
+                        str(subset["timestamp"].min()) if rows else None
+                    ),
+                    "latest_start": (str(subset["timestamp"].max()) if rows else None),
+                    "latest_completion": (
+                        str(subset["completion_timestamp"].max()) if rows else None
+                    ),
+                }
+            )
 
     return pd.DataFrame(records)
 
 
 def export_repository(project, builds):
-    project_builds = builds[
-        builds["project"] == project
-    ]
+    project_builds = builds[builds["project"] == project]
 
-    assignments = dict(zip(
-        project_builds["build_key"],
-        project_builds["partition"],
-    ))
+    assignments = dict(
+        zip(
+            project_builds["build_key"],
+            project_builds["partition"],
+        )
+    )
 
     directory = OUTPUT_DIR / project
 
@@ -336,14 +257,10 @@ def export_repository(project, builds):
     source = DATA_DIR / f"{project}_normalized.csv"
 
     temporary_paths = {
-        partition: directory / f"{partition}.csv.tmp"
-        for partition in PARTITIONS
+        partition: directory / f"{partition}.csv.tmp" for partition in PARTITIONS
     }
 
-    counts = {
-        partition: 0
-        for partition in PARTITIONS
-    }
+    counts = {partition: 0 for partition in PARTITIONS}
 
     for path in temporary_paths.values():
         path.unlink(missing_ok=True)
@@ -353,26 +270,18 @@ def export_repository(project, builds):
         chunksize=CHUNK_SIZE,
         keep_default_na=False,
     ):
-        labels = chunk["build_key"].map(
-            assignments
-        )
+        labels = chunk["build_key"].map(assignments)
 
         if labels.isna().any():
-            raise ValueError(
-                "Unassigned build"
-            )
+            raise ValueError("Unassigned build")
 
         for partition in PARTITIONS:
-            subset = chunk[
-                labels == partition
-            ]
+            subset = chunk[labels == partition]
 
             if subset.empty:
                 continue
 
-            path = temporary_paths[
-                partition
-            ]
+            path = temporary_paths[partition]
 
             subset.to_csv(
                 path,
@@ -386,26 +295,19 @@ def export_repository(project, builds):
     for partition in PARTITIONS:
         expected = int(
             project_builds.loc[
-                project_builds["partition"]
-                == partition,
+                project_builds["partition"] == partition,
                 "executions",
             ].sum()
         )
 
         if counts[partition] != expected:
-            raise ValueError(
-                "Export row count mismatch"
-            )
+            raise ValueError("Export row count mismatch")
 
         if expected == 0:
-            raise ValueError(
-                f"Empty {project}/{partition}"
-            )
+            raise ValueError(f"Empty {project}/{partition}")
 
     for partition in PARTITIONS:
-        temporary_paths[partition].replace(
-            directory / f"{partition}.csv"
-        )
+        temporary_paths[partition].replace(directory / f"{partition}.csv")
 
     return counts
 
@@ -432,23 +334,15 @@ def main():
     for project in PROJECTS:
         print(f"\nLoading {project}")
 
-        dataframe = load_repository(
-            project
-        )
+        dataframe = load_repository(project)
 
-        builds = create_build_table(
-            dataframe
-        )
+        builds = create_build_table(dataframe)
 
         build_tables.append(builds)
 
-        print(
-            f"Executions: {len(dataframe):,}"
-        )
+        print(f"Executions: {len(dataframe):,}")
 
-        print(
-            f"Builds: {len(builds):,}"
-        )
+        print(f"Builds: {len(builds):,}")
 
         del dataframe
 
@@ -457,9 +351,7 @@ def main():
         ignore_index=True,
     )
 
-    validation_start, test_start = (
-        calculate_boundaries(builds)
-    )
+    validation_start, test_start = calculate_boundaries(builds)
 
     builds = assign_partitions(
         builds,
@@ -469,48 +361,27 @@ def main():
 
     verify_partitions(builds)
 
-    summary = summarize_partitions(
-        builds
-    )
+    summary = summarize_partitions(builds)
 
     if summary["rows"].eq(0).any():
-        raise ValueError(
-            "Repository missing from a partition"
-        )
+        raise ValueError("Repository missing from a partition")
 
     if summary["failures"].eq(0).any():
-        raise ValueError(
-            "Repository partition has no failures"
-        )
+        raise ValueError("Repository partition has no failures")
 
     if summary["passes"].eq(0).any():
-        raise ValueError(
-            "Repository partition has no passing executions"
-        )
+        raise ValueError("Repository partition has no passing executions")
 
-    embargoed = builds[
-        builds["partition"] == "embargoed"
-    ]
+    embargoed = builds[builds["partition"] == "embargoed"]
 
-    original_rows = int(
-        builds["executions"].sum()
-    )
+    original_rows = int(builds["executions"].sum())
 
-    retained_rows = int(
-        summary["rows"].sum()
-    )
+    retained_rows = int(summary["rows"].sum())
 
-    excluded_rows = int(
-        embargoed["executions"].sum()
-    )
+    excluded_rows = int(embargoed["executions"].sum())
 
-    if (
-        retained_rows + excluded_rows
-        != original_rows
-    ):
-        raise ValueError(
-            "Dataset accounting mismatch"
-        )
+    if retained_rows + excluded_rows != original_rows:
+        raise ValueError("Dataset accounting mismatch")
 
     print(
         "\nValidation starts:",
@@ -568,44 +439,28 @@ def main():
         "test_start": str(test_start),
         "original_builds": len(builds),
         "original_rows": original_rows,
-        "original_failures": int(
-            builds["failures"].sum()
-        ),
+        "original_failures": int(builds["failures"].sum()),
         "retained_rows": retained_rows,
-        "retained_failures": int(
-            summary["failures"].sum()
-        ),
+        "retained_failures": int(summary["failures"].sum()),
         "embargoed_builds": len(embargoed),
         "embargoed_rows": excluded_rows,
-        "embargoed_failures": int(
-            embargoed["failures"].sum()
-        ),
+        "embargoed_failures": int(embargoed["failures"].sum()),
         "train_validation_isolation": True,
         "validation_test_isolation": True,
-        "partitions": summary.to_dict(
-            orient="records"
-        ),
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "partitions": summary.to_dict(orient="records"),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        RESULTS_DIR / "global_split_report.json"
-    ).write_text(
+    (RESULTS_DIR / "global_split_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
 
     print("\nGlobal Split Report\n")
 
-    print(
-        json.dumps(report, indent=4)
-    )
+    print(json.dumps(report, indent=4))
 
-    print(
-        "\nGLOBAL TEMPORAL SPLITTING COMPLETED"
-    )
+    print("\nGLOBAL TEMPORAL SPLITTING COMPLETED")
 
 
 if __name__ == "__main__":

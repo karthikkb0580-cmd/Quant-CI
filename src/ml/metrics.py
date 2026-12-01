@@ -1,20 +1,18 @@
 import numpy as np
-import pandas as pd
-
 from sklearn.metrics import (
     accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    roc_auc_score,
     average_precision_score,
     confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
 )
 
 from src.config import (
     PREDICTION_THRESHOLD,
-    TOP_K_FRACTIONS,
     RANDOM_SEED,
+    TOP_K_FRACTIONS,
 )
 
 
@@ -53,9 +51,7 @@ def classification_metrics(
         scores,
     )
 
-    predictions = (
-        scores >= threshold
-    ).astype(np.int8)
+    predictions = (scores >= threshold).astype(np.int8)
 
     tn, fp, fn, tp = confusion_matrix(
         labels,
@@ -63,15 +59,11 @@ def classification_metrics(
         labels=[0, 1],
     ).ravel()
 
-    both_classes = len(
-        np.unique(labels)
-    ) == 2
+    both_classes = len(np.unique(labels)) == 2
 
     return {
         "threshold": float(threshold),
-        "accuracy": float(
-            accuracy_score(labels, predictions)
-        ),
+        "accuracy": float(accuracy_score(labels, predictions)),
         "precision": float(
             precision_score(
                 labels,
@@ -93,11 +85,7 @@ def classification_metrics(
                 zero_division=0,
             )
         ),
-        "roc_auc": (
-            float(roc_auc_score(labels, scores))
-            if both_classes
-            else None
-        ),
+        "roc_auc": (float(roc_auc_score(labels, scores)) if both_classes else None),
         "average_precision": (
             float(
                 average_precision_score(
@@ -112,9 +100,7 @@ def classification_metrics(
         "false_positives": int(fp),
         "false_negatives": int(fn),
         "true_positives": int(tp),
-        "predicted_failures": int(
-            predictions.sum()
-        ),
+        "predicted_failures": int(predictions.sum()),
     }
 
 
@@ -128,19 +114,13 @@ def ranking_metrics(
         scores,
     )
 
-    dataframe = context[
-        ["run_id", "test_id", "failed"]
-    ].copy()
+    dataframe = context[["run_id", "test_id", "failed"]].copy()
 
     dataframe["score"] = scores
 
-    rng = np.random.default_rng(
-        RANDOM_SEED
-    )
+    rng = np.random.default_rng(RANDOM_SEED)
 
-    dataframe["tie_breaker"] = rng.random(
-        len(dataframe)
-    )
+    dataframe["tie_breaker"] = rng.random(len(dataframe))
 
     total_failures = int(labels.sum())
 
@@ -171,9 +151,7 @@ def ranking_metrics(
 
             selected = ranked.head(count)
 
-            failures = int(
-                selected["failed"].sum()
-            )
+            failures = int(selected["failed"].sum())
 
             selected_tests += len(selected)
             detected_failures += failures
@@ -190,28 +168,15 @@ def ranking_metrics(
             "selected_tests": selected_tests,
             "detected_failures": detected_failures,
             "total_failures": total_failures,
-            "recall": (
-                detected_failures / total_failures
-                if total_failures
-                else 0.0
-            ),
+            "recall": (detected_failures / total_failures if total_failures else 0.0),
             "precision": (
-                detected_failures / selected_tests
-                if selected_tests
-                else 0.0
+                detected_failures / selected_tests if selected_tests else 0.0
             ),
-            "selection_rate": (
-                selected_tests / len(dataframe)
-            ),
-            "failure_runs_detected": (
-                detected_failure_runs
-            ),
-            "total_failure_runs": (
-                runs_with_failures
-            ),
+            "selection_rate": (selected_tests / len(dataframe)),
+            "failure_runs_detected": (detected_failure_runs),
+            "total_failure_runs": (runs_with_failures),
             "failure_run_detection_rate": (
-                detected_failure_runs
-                / runs_with_failures
+                detected_failure_runs / runs_with_failures
                 if runs_with_failures
                 else 0.0
             ),

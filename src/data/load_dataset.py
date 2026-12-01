@@ -1,18 +1,17 @@
 import json
 import re
-
 from zipfile import ZipFile
 
 import pandas as pd
 
 from src.config import (
-    PROJECT_NAME,
-    METADATA_FILE,
-    TEST_RESULTS_DIR,
     COMMIT_DATA_DIR,
+    METADATA_FILE,
     NORMALIZED_DATA_FILE,
     PROCESSED_DATA_DIR,
+    PROJECT_NAME,
     RESULTS_DIR,
+    TEST_RESULTS_DIR,
 )
 
 
@@ -22,9 +21,7 @@ def load_metadata():
         dtype={"stage_id": str},
     )
 
-    dataframe = dataframe[
-        dataframe["project"] == PROJECT_NAME
-    ].copy()
+    dataframe = dataframe[dataframe["project"] == PROJECT_NAME].copy()
 
     dataframe["build_id"] = dataframe["build_id"].astype(int)
 
@@ -53,18 +50,14 @@ def load_test_results(pr_name, build_id, stage_id):
     build_folder = f"{pr_name}_build{build_id}"
 
     archive_path = (
-        TEST_RESULTS_DIR
-        / build_folder
-        / f"stage_{stage_id}"
-        / "test_class.csv.zip"
+        TEST_RESULTS_DIR / build_folder / f"stage_{stage_id}" / "test_class.csv.zip"
     )
 
     if not archive_path.exists():
         raise FileNotFoundError(archive_path)
 
-    with ZipFile(archive_path) as archive:
-        with archive.open("test_class.csv") as source:
-            dataframe = pd.read_csv(source)
+    with ZipFile(archive_path) as archive, archive.open("test_class.csv") as source:
+        dataframe = pd.read_csv(source)
 
     required_columns = {
         "testclass",
@@ -74,9 +67,7 @@ def load_test_results(pr_name, build_id, stage_id):
     }
 
     if not required_columns.issubset(dataframe.columns):
-        raise ValueError(
-            f"Missing required columns: {archive_path}"
-        )
+        raise ValueError(f"Missing required columns: {archive_path}")
 
     dataframe = dataframe.rename(
         columns={
@@ -87,9 +78,7 @@ def load_test_results(pr_name, build_id, stage_id):
         }
     )
 
-    dataframe["test_id"] = (
-        dataframe["test_id"].astype("string").str.strip()
-    )
+    dataframe["test_id"] = dataframe["test_id"].astype("string").str.strip()
 
     dataframe["duration_seconds"] = pd.to_numeric(
         dataframe["duration_seconds"],
@@ -113,9 +102,7 @@ def load_test_results(pr_name, build_id, stage_id):
     if (
         dataframe["duration_seconds"].isna().any()
         or dataframe["duration_seconds"].lt(0).any()
-        or dataframe["duration_seconds"].isin(
-            [float("inf"), float("-inf")]
-        ).any()
+        or dataframe["duration_seconds"].isin([float("inf"), float("-inf")]).any()
     ):
         raise ValueError("Invalid execution durations.")
 
@@ -146,16 +133,10 @@ def load_commit_data(
 
     commit_folder = COMMIT_DATA_DIR / build_folder
 
-    json_files = sorted(
-        commit_folder.glob(
-            f"{trunk_sha}_{commit_sha}_page*.json"
-        )
-    )
+    json_files = sorted(commit_folder.glob(f"{trunk_sha}_{commit_sha}_page*.json"))
 
     if not json_files:
-        raise FileNotFoundError(
-            f"No matching commit comparison: {build_folder}"
-        )
+        raise FileNotFoundError(f"No matching commit comparison: {build_folder}")
 
     commits = {}
     changed_files = {}
@@ -170,9 +151,7 @@ def load_commit_data(
             if not sha:
                 continue
 
-            message = commit.get("commit", {}).get(
-                "message", ""
-            )
+            message = commit.get("commit", {}).get("message", "")
 
             commits[sha] = clean_text(message)
 
@@ -189,46 +168,28 @@ def load_commit_data(
                 "status": file.get("status", "unknown"),
             }
 
-    additions = sum(
-        file["additions"]
-        for file in changed_files.values()
-    )
+    additions = sum(file["additions"] for file in changed_files.values())
 
-    deletions = sum(
-        file["deletions"]
-        for file in changed_files.values()
-    )
+    deletions = sum(file["deletions"] for file in changed_files.values())
 
-    changes = sum(
-        file["changes"]
-        for file in changed_files.values()
-    )
+    changes = sum(file["changes"] for file in changed_files.values())
 
     return {
-        "commit_message": " ".join(
-            message
-            for message in commits.values()
-            if message
-        ),
-        "changed_files_text": " ".join(
-            sorted(changed_files)
-        ),
+        "commit_message": " ".join(message for message in commits.values() if message),
+        "changed_files_text": " ".join(sorted(changed_files)),
         "num_commits": len(commits),
         "num_changed_files": len(changed_files),
         "num_additions": additions,
         "num_deletions": deletions,
         "num_changed_lines": changes,
         "num_added_files": sum(
-            file["status"] == "added"
-            for file in changed_files.values()
+            file["status"] == "added" for file in changed_files.values()
         ),
         "num_modified_files": sum(
-            file["status"] == "modified"
-            for file in changed_files.values()
+            file["status"] == "modified" for file in changed_files.values()
         ),
         "num_removed_files": sum(
-            file["status"] == "removed"
-            for file in changed_files.values()
+            file["status"] == "removed" for file in changed_files.values()
         ),
     }
 
@@ -262,14 +223,10 @@ def normalize_dataset():
         actual_passed = len(dataframe) - actual_failed
 
         if actual_failed != int(row.num_fail_class):
-            raise ValueError(
-                f"Failure count mismatch: {row.pr_name}"
-            )
+            raise ValueError(f"Failure count mismatch: {row.pr_name}")
 
         if actual_passed != int(row.num_pass_class):
-            raise ValueError(
-                f"Pass count mismatch: {row.pr_name}"
-            )
+            raise ValueError(f"Pass count mismatch: {row.pr_name}")
 
         dataframe["project"] = PROJECT_NAME
         dataframe["pr_name"] = row.pr_name
@@ -280,10 +237,7 @@ def normalize_dataset():
         dataframe["trunk_sha"] = row.trunk_sha
 
         dataframe["run_id"] = (
-            f"{PROJECT_NAME}:"
-            f"{row.pr_name}:"
-            f"{row.build_id}:"
-            f"{row.stage_id}"
+            f"{PROJECT_NAME}:{row.pr_name}:{row.build_id}:{row.stage_id}"
         )
 
         for key, value in commit_data.items():
@@ -292,9 +246,7 @@ def normalize_dataset():
         frames.append(dataframe)
 
         if index % 20 == 0 or index == total_runs:
-            print(
-                f"Processed suite runs: {index}/{total_runs}"
-            )
+            print(f"Processed suite runs: {index}/{total_runs}")
 
     if not frames:
         raise RuntimeError("No dataset records loaded.")
@@ -331,9 +283,9 @@ def normalize_dataset():
 
     dataset = dataset[columns]
 
-    dataset = dataset.sort_values(
-        ["timestamp", "run_id", "test_id"]
-    ).reset_index(drop=True)
+    dataset = dataset.sort_values(["timestamp", "run_id", "test_id"]).reset_index(
+        drop=True
+    )
 
     return dataset
 
@@ -342,9 +294,7 @@ def validate_normalized_dataset(dataset):
     if dataset.empty:
         raise ValueError("Normalized dataset is empty.")
 
-    if dataset.duplicated(
-        ["run_id", "test_id"]
-    ).any():
+    if dataset.duplicated(["run_id", "test_id"]).any():
         raise ValueError("Duplicate test executions found.")
 
     required_columns = [
@@ -402,38 +352,21 @@ def save_dataset(dataset):
             failed / len(dataset) * 100,
             6,
         ),
-        "missing_values": int(
-            dataset.isna().sum().sum()
-        ),
-        "duplicate_executions": int(
-            dataset.duplicated(
-                ["run_id", "test_id"]
-            ).sum()
-        ),
+        "missing_values": int(dataset.isna().sum().sum()),
+        "duplicate_executions": int(dataset.duplicated(["run_id", "test_id"]).sum()),
         "start_date": str(dataset["timestamp"].min()),
         "end_date": str(dataset["timestamp"].max()),
-        "mean_duration_seconds": float(
-            dataset["duration_seconds"].mean()
-        ),
-        "median_duration_seconds": float(
-            dataset["duration_seconds"].median()
-        ),
-        "empty_commit_message_rows": int(
-            dataset["commit_message"].eq("").sum()
-        ),
-        "empty_changed_file_rows": int(
-            dataset["changed_files_text"].eq("").sum()
-        ),
+        "mean_duration_seconds": float(dataset["duration_seconds"].mean()),
+        "median_duration_seconds": float(dataset["duration_seconds"].median()),
+        "empty_commit_message_rows": int(dataset["commit_message"].eq("").sum()),
+        "empty_changed_file_rows": int(dataset["changed_files_text"].eq("").sum()),
         "file_size_mb": round(
-            NORMALIZED_DATA_FILE.stat().st_size
-            / (1024 ** 2),
+            NORMALIZED_DATA_FILE.stat().st_size / (1024**2),
             2,
         ),
     }
 
-    report_path = (
-        RESULTS_DIR / "normalized_dataset_report.json"
-    )
+    report_path = RESULTS_DIR / "normalized_dataset_report.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),

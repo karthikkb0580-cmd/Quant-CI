@@ -41,10 +41,12 @@ def test_normal_nested_project_allowed(tmp_path):
     path = tmp_path / "normal.zip"
 
     path.write_bytes(
-        make_zip([
-            ("src/main.py", b"print('ok')"),
-            ("tests/test_main.py", b"def test_ok(): pass"),
-        ])
+        make_zip(
+            [
+                ("src/main.py", b"print('ok')"),
+                ("tests/test_main.py", b"def test_ok(): pass"),
+            ]
+        )
     )
 
     result = validate_archive(path)
@@ -55,7 +57,7 @@ def test_normal_nested_project_allowed(tmp_path):
 def test_workspace_usage(tmp_path):
     store = UploadStore(tmp_path / "uploads")
 
-    upload_id, token, folder = store.create()
+    upload_id, _token, folder = store.create()
 
     (folder / "test.bin").write_bytes(b"x" * 128)
 
@@ -67,7 +69,6 @@ def test_workspace_usage(tmp_path):
 
 
 def test_expired_upload_cleanup(tmp_path):
-    import json
     import time
 
     store = UploadStore(tmp_path / "uploads")

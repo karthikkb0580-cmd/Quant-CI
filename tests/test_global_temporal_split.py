@@ -2,12 +2,12 @@ import pandas as pd
 import pytest
 
 from src.data.global_temporal_split import (
-    validate_data,
-    create_build_table,
-    calculate_boundaries,
     assign_partitions,
-    verify_partitions,
+    calculate_boundaries,
+    create_build_table,
     summarize_partitions,
+    validate_data,
+    verify_partitions,
 )
 
 
@@ -21,44 +21,33 @@ def sample_data():
     )
 
     for index in range(40):
-        project = (
-            "karaf"
-            if index % 2 == 0
-            else "hbase"
-        )
+        project = "karaf" if index % 2 == 0 else "hbase"
 
-        timestamp = start + pd.Timedelta(
-            days=index
-        )
+        timestamp = start + pd.Timedelta(days=index)
 
         for stage in range(2):
             for test in range(2):
-                records.append({
-                    "project": project,
-                    "run_id": f"{project}:{index}:{stage}",
-                    "build_key": f"{project}:{index}",
-                    "test_id": f"Test{test}",
-                    "timestamp": timestamp,
-                    "completion_timestamp": (
-                        timestamp
-                        + pd.Timedelta(hours=2)
-                    ),
-                    "failed": test % 2,
-                    "duration_seconds": 10.0,
-                })
+                records.append(
+                    {
+                        "project": project,
+                        "run_id": f"{project}:{index}:{stage}",
+                        "build_key": f"{project}:{index}",
+                        "test_id": f"Test{test}",
+                        "timestamp": timestamp,
+                        "completion_timestamp": (timestamp + pd.Timedelta(hours=2)),
+                        "failed": test % 2,
+                        "duration_seconds": 10.0,
+                    }
+                )
 
     return pd.DataFrame(records)
 
 
 @pytest.fixture
 def assigned_builds(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
-    validation_start, test_start = (
-        calculate_boundaries(builds)
-    )
+    validation_start, test_start = calculate_boundaries(builds)
 
     return assign_partitions(
         builds,
@@ -68,32 +57,26 @@ def assigned_builds(sample_data):
 
 
 def test_valid_data(sample_data):
-    assert len(
-        validate_data(sample_data)
-    ) == 160
+    assert len(validate_data(sample_data)) == 160
 
 
 def test_empty_data(sample_data):
     with pytest.raises(ValueError):
-        validate_data(
-            sample_data.iloc[:0]
-        )
+        validate_data(sample_data.iloc[:0])
 
 
 def test_missing_column(sample_data):
     with pytest.raises(ValueError):
-        validate_data(
-            sample_data.drop(
-                columns=["failed"]
-            )
-        )
+        validate_data(sample_data.drop(columns=["failed"]))
 
 
 def test_duplicate_execution(sample_data):
-    dataframe = pd.concat([
-        sample_data,
-        sample_data.iloc[[0]],
-    ])
+    dataframe = pd.concat(
+        [
+            sample_data,
+            sample_data.iloc[[0]],
+        ]
+    )
 
     with pytest.raises(ValueError):
         validate_data(dataframe)
@@ -120,19 +103,14 @@ def test_invalid_completion(sample_data):
     sample_data.loc[
         0,
         "completion_timestamp",
-    ] = (
-        sample_data.loc[0, "timestamp"]
-        - pd.Timedelta(hours=1)
-    )
+    ] = sample_data.loc[0, "timestamp"] - pd.Timedelta(hours=1)
 
     with pytest.raises(ValueError):
         validate_data(sample_data)
 
 
 def test_build_grouping(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
     assert len(builds) == 40
 
@@ -142,27 +120,17 @@ def test_build_grouping(sample_data):
 
 
 def test_boundaries(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
-    validation_start, test_start = (
-        calculate_boundaries(builds)
-    )
+    validation_start, test_start = calculate_boundaries(builds)
 
-    assert validation_start == (
-        builds.iloc[28]["timestamp"]
-    )
+    assert validation_start == (builds.iloc[28]["timestamp"])
 
-    assert test_start == (
-        builds.iloc[34]["timestamp"]
-    )
+    assert test_start == (builds.iloc[34]["timestamp"])
 
 
 def test_partition_counts(assigned_builds):
-    counts = assigned_builds[
-        "partition"
-    ].value_counts()
+    counts = assigned_builds["partition"].value_counts()
 
     assert counts["train"] == 28
 
@@ -172,19 +140,13 @@ def test_partition_counts(assigned_builds):
 
 
 def test_global_isolation(assigned_builds):
-    assert verify_partitions(
-        assigned_builds
-    )
+    assert verify_partitions(assigned_builds)
 
 
 def test_training_embargo(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
-    validation_start, test_start = (
-        calculate_boundaries(builds)
-    )
+    validation_start, test_start = calculate_boundaries(builds)
 
     builds.loc[
         27,
@@ -197,22 +159,21 @@ def test_training_embargo(sample_data):
         test_start,
     )
 
-    assert result.loc[
-        27,
-        "partition",
-    ] == "embargoed"
+    assert (
+        result.loc[
+            27,
+            "partition",
+        ]
+        == "embargoed"
+    )
 
     assert verify_partitions(result)
 
 
 def test_validation_embargo(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
-    validation_start, test_start = (
-        calculate_boundaries(builds)
-    )
+    validation_start, test_start = calculate_boundaries(builds)
 
     builds.loc[
         33,
@@ -225,18 +186,19 @@ def test_validation_embargo(sample_data):
         test_start,
     )
 
-    assert result.loc[
-        33,
-        "partition",
-    ] == "embargoed"
+    assert (
+        result.loc[
+            33,
+            "partition",
+        ]
+        == "embargoed"
+    )
 
     assert verify_partitions(result)
 
 
 def test_partition_accounting(assigned_builds):
-    summary = summarize_partitions(
-        assigned_builds
-    )
+    summary = summarize_partitions(assigned_builds)
 
     assert summary["rows"].sum() == 160
 
@@ -244,9 +206,7 @@ def test_partition_accounting(assigned_builds):
 
 
 def test_repository_coverage(assigned_builds):
-    summary = summarize_partitions(
-        assigned_builds
-    )
+    summary = summarize_partitions(assigned_builds)
 
     assert len(summary) == 6
 
@@ -254,23 +214,21 @@ def test_repository_coverage(assigned_builds):
 
 
 def test_insufficient_builds(sample_data):
-    builds = create_build_table(
-        sample_data
-    )
+    builds = create_build_table(sample_data)
 
     with pytest.raises(ValueError):
-        calculate_boundaries(
-            builds.iloc[:5]
-        )
+        calculate_boundaries(builds.iloc[:5])
 
 
 def test_duplicate_build_assignment(
     assigned_builds,
 ):
-    builds = pd.concat([
-        assigned_builds,
-        assigned_builds.iloc[[0]],
-    ])
+    builds = pd.concat(
+        [
+            assigned_builds,
+            assigned_builds.iloc[[0]],
+        ]
+    )
 
     with pytest.raises(ValueError):
         verify_partitions(builds)
@@ -278,8 +236,7 @@ def test_duplicate_build_assignment(
 
 def test_temporal_overlap(assigned_builds):
     validation_start = assigned_builds.loc[
-        assigned_builds["partition"]
-        == "validation",
+        assigned_builds["partition"] == "validation",
         "timestamp",
     ].min()
 

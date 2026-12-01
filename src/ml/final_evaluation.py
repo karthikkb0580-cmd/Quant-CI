@@ -2,70 +2,61 @@ import json
 import time
 
 import joblib
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-
 from scipy.sparse import load_npz
-
+from sklearn.calibration import calibration_curve
 from sklearn.metrics import (
-    precision_recall_curve,
-    roc_curve,
-    confusion_matrix,
     ConfusionMatrixDisplay,
     brier_score_loss,
+    confusion_matrix,
+    precision_recall_curve,
+    roc_curve,
 )
 
-from sklearn.calibration import calibration_curve
-
 from src.config import (
-    RANDOM_SEED,
-    VALIDATION_MATRIX_FILE,
-    VALIDATION_LABELS_FILE,
-    VALIDATION_CONTEXT_FILE,
-    TEST_MATRIX_FILE,
-    TEST_LABELS_FILE,
-    TEST_CONTEXT_FILE,
     BASELINE_REPORT_FILE,
+    FINAL_AP_PLOT,
+    FINAL_CALIBRATION_PLOT,
+    FINAL_CONFUSION_PLOT,
+    FINAL_EVALUATION_REPORT,
+    FINAL_EVALUATION_SUMMARY,
+    FINAL_MODEL_FILE,
+    FINAL_MODEL_METADATA_FILE,
+    FINAL_PR_PLOT,
+    FINAL_RECALL_PLOT,
+    FINAL_ROC_PLOT,
+    FINAL_TEST_PREDICTIONS,
+    FINAL_VALIDATION_PREDICTIONS,
     LOGISTIC_MODEL_FILE,
     LOGISTIC_REPORT_FILE,
     RANDOM_FOREST_MODEL_FILE,
     RANDOM_FOREST_REPORT_FILE,
-    FINAL_MODEL_FILE,
-    FINAL_MODEL_METADATA_FILE,
-    FINAL_EVALUATION_REPORT,
-    FINAL_EVALUATION_SUMMARY,
-    FINAL_TEST_PREDICTIONS,
-    FINAL_VALIDATION_PREDICTIONS,
-    FINAL_PR_PLOT,
-    FINAL_ROC_PLOT,
-    FINAL_RECALL_PLOT,
-    FINAL_AP_PLOT,
-    FINAL_CONFUSION_PLOT,
-    FINAL_CALIBRATION_PLOT,
+    RANDOM_SEED,
+    TEST_CONTEXT_FILE,
+    TEST_LABELS_FILE,
+    TEST_MATRIX_FILE,
+    VALIDATION_CONTEXT_FILE,
+    VALIDATION_LABELS_FILE,
+    VALIDATION_MATRIX_FILE,
 )
-
 from src.ml.metrics import evaluate_predictions
 
 
 def read_json(path):
-    return json.loads(
-        path.read_text(encoding="utf-8")
-    )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def select_final_model(validation_scores):
     if not validation_scores:
         raise ValueError("No model candidates.")
 
-    if not all(
-        np.isfinite(value)
-        for value in validation_scores.values()
-    ):
+    if not all(np.isfinite(value) for value in validation_scores.values()):
         raise ValueError("Invalid validation scores.")
 
     return max(
@@ -79,9 +70,7 @@ def load_partition(
     labels_path,
     context_path,
 ):
-    matrix = load_npz(
-        matrix_path
-    ).tocsr()
+    matrix = load_npz(matrix_path).tocsr()
 
     labels = np.load(
         labels_path,
@@ -94,53 +83,33 @@ def load_partition(
     )
 
     if matrix.shape[0] != len(labels):
-        raise ValueError(
-            "Matrix and label mismatch."
-        )
+        raise ValueError("Matrix and label mismatch.")
 
     if len(context) != len(labels):
-        raise ValueError(
-            "Context and label mismatch."
-        )
+        raise ValueError("Context and label mismatch.")
 
     if not np.array_equal(
         labels,
         context["failed"].to_numpy(),
     ):
-        raise ValueError(
-            "Context labels are not aligned."
-        )
+        raise ValueError("Context labels are not aligned.")
 
     if not np.isfinite(matrix.data).all():
-        raise ValueError(
-            "Invalid matrix values."
-        )
+        raise ValueError("Invalid matrix values.")
 
-    if context.duplicated(
-        ["run_id", "test_id"]
-    ).any():
-        raise ValueError(
-            "Duplicate test executions."
-        )
+    if context.duplicated(["run_id", "test_id"]).any():
+        raise ValueError("Duplicate test executions.")
 
-    if not context[
-        "estimated_duration_seconds"
-    ].gt(0).all():
-        raise ValueError(
-            "Invalid runtime estimates."
-        )
+    if not context["estimated_duration_seconds"].gt(0).all():
+        raise ValueError("Invalid runtime estimates.")
 
     return matrix, labels, context
 
 
 def load_artifacts():
-    logistic = joblib.load(
-        LOGISTIC_MODEL_FILE
-    )
+    logistic = joblib.load(LOGISTIC_MODEL_FILE)
 
-    random_forest = joblib.load(
-        RANDOM_FOREST_MODEL_FILE
-    )
+    random_forest = joblib.load(RANDOM_FOREST_MODEL_FILE)
 
     return {
         "logistic_regression": logistic,
@@ -152,27 +121,17 @@ def predict_model(
     artifact,
     matrix,
 ):
-    if matrix.shape[1] != artifact[
-        "feature_count"
-    ]:
-        raise ValueError(
-            "Model feature count mismatch."
-        )
+    if matrix.shape[1] != artifact["feature_count"]:
+        raise ValueError("Model feature count mismatch.")
 
     model = artifact["model"]
 
-    positive_index = list(
-        model.classes_
-    ).index(1)
+    positive_index = list(model.classes_).index(1)
 
-    scores = model.predict_proba(
-        matrix
-    )[:, positive_index]
+    scores = model.predict_proba(matrix)[:, positive_index]
 
     if not np.isfinite(scores).all():
-        raise ValueError(
-            "Non-finite prediction scores."
-        )
+        raise ValueError("Non-finite prediction scores.")
 
     return scores
 
@@ -183,27 +142,17 @@ def generate_scores(
     artifacts,
     global_failure_rate,
 ):
-    rng = np.random.default_rng(
-        RANDOM_SEED
-    )
+    rng = np.random.default_rng(RANDOM_SEED)
 
     scores = {
-        "majority_class": np.zeros(
-            len(context)
-        ),
-        "random_ranking": rng.random(
-            len(context)
-        ),
+        "majority_class": np.zeros(len(context)),
+        "random_ranking": rng.random(len(context)),
         "global_failure_probability": np.full(
             len(context),
             global_failure_rate,
         ),
-        "historical_failure_rate": context[
-            "historical_failure_rate"
-        ].to_numpy(),
-        "smoothed_historical_probability": context[
-            "smoothed_failure_rate"
-        ].to_numpy(),
+        "historical_failure_rate": context["historical_failure_rate"].to_numpy(),
+        "smoothed_historical_probability": context["smoothed_failure_rate"].to_numpy(),
     }
 
     timings = {}
@@ -216,9 +165,7 @@ def generate_scores(
             matrix,
         )
 
-        timings[name] = (
-            time.perf_counter() - start
-        )
+        timings[name] = time.perf_counter() - start
 
     return scores, timings
 
@@ -231,11 +178,7 @@ def evaluate_all(
     results = {}
 
     for name, predictions in scores.items():
-        threshold = (
-            artifacts[name]["threshold"]
-            if name in artifacts
-            else 0.5
-        )
+        threshold = artifacts[name]["threshold"] if name in artifacts else 0.5
 
         results[name] = evaluate_predictions(
             context,
@@ -253,48 +196,26 @@ def create_summary(
     rows = []
 
     for name, metrics in results.items():
-        classification = metrics[
-            "classification"
-        ]
+        classification = metrics["classification"]
 
         ranking = metrics["ranking"]
 
         rows.append(
             {
                 "model": name,
-                "threshold": classification[
-                    "threshold"
+                "threshold": classification["threshold"],
+                "accuracy": classification["accuracy"],
+                "precision": classification["precision"],
+                "recall": classification["recall"],
+                "f1_score": classification["f1_score"],
+                "roc_auc": classification["roc_auc"],
+                "average_precision": classification["average_precision"],
+                "recall_at_10_percent": ranking["top_10_percent"]["recall"],
+                "recall_at_20_percent": ranking["top_20_percent"]["recall"],
+                "recall_at_50_percent": ranking["top_50_percent"]["recall"],
+                "failures_detected_at_20_percent": ranking["top_20_percent"][
+                    "detected_failures"
                 ],
-                "accuracy": classification[
-                    "accuracy"
-                ],
-                "precision": classification[
-                    "precision"
-                ],
-                "recall": classification[
-                    "recall"
-                ],
-                "f1_score": classification[
-                    "f1_score"
-                ],
-                "roc_auc": classification[
-                    "roc_auc"
-                ],
-                "average_precision": classification[
-                    "average_precision"
-                ],
-                "recall_at_10_percent": ranking[
-                    "top_10_percent"
-                ]["recall"],
-                "recall_at_20_percent": ranking[
-                    "top_20_percent"
-                ]["recall"],
-                "recall_at_50_percent": ranking[
-                    "top_50_percent"
-                ]["recall"],
-                "failures_detected_at_20_percent": ranking[
-                    "top_20_percent"
-                ]["detected_failures"],
                 "prediction_seconds": timings.get(
                     name,
                     None,
@@ -317,14 +238,11 @@ def save_predictions(
     for name, values in scores.items():
         dataframe[f"score_{name}"] = values
 
-    dataframe["failure_score"] = scores[
-        selected_model
-    ]
+    dataframe["failure_score"] = scores[selected_model]
 
-    dataframe["predicted_failure"] = (
-        dataframe["failure_score"]
-        >= threshold
-    ).astype(np.int8)
+    dataframe["predicted_failure"] = (dataframe["failure_score"] >= threshold).astype(
+        np.int8
+    )
 
     dataframe.to_csv(
         path,
@@ -350,16 +268,12 @@ def generate_plots(
     plt.figure(figsize=(10, 6))
 
     for name in comparison_models:
-        precision, recall, _ = (
-            precision_recall_curve(
-                labels,
-                scores[name],
-            )
+        precision, recall, _ = precision_recall_curve(
+            labels,
+            scores[name],
         )
 
-        ap = results[name][
-            "classification"
-        ]["average_precision"]
+        ap = results[name]["classification"]["average_precision"]
 
         plt.plot(
             recall,
@@ -389,9 +303,7 @@ def generate_plots(
             scores[name],
         )
 
-        auc = results[name][
-            "classification"
-        ]["roc_auc"]
+        auc = results[name]["classification"]["roc_auc"]
 
         plt.plot(
             fpr,
@@ -442,12 +354,7 @@ def generate_plots(
 
     names = list(results)
 
-    values = [
-        results[name]["classification"][
-            "average_precision"
-        ]
-        for name in names
-    ]
+    values = [results[name]["classification"]["average_precision"] for name in names]
 
     plt.figure(figsize=(12, 7))
 
@@ -462,9 +369,7 @@ def generate_plots(
     plt.savefig(FINAL_AP_PLOT, dpi=200)
     plt.close()
 
-    predictions = (
-        scores[selected_model] >= threshold
-    ).astype(np.int8)
+    predictions = (scores[selected_model] >= threshold).astype(np.int8)
 
     matrix = confusion_matrix(
         labels,
@@ -537,39 +442,25 @@ def main():
         exist_ok=True,
     )
 
-    baseline_report = read_json(
-        BASELINE_REPORT_FILE
-    )
+    baseline_report = read_json(BASELINE_REPORT_FILE)
 
-    logistic_report = read_json(
-        LOGISTIC_REPORT_FILE
-    )
+    logistic_report = read_json(LOGISTIC_REPORT_FILE)
 
-    forest_report = read_json(
-        RANDOM_FOREST_REPORT_FILE
-    )
+    forest_report = read_json(RANDOM_FOREST_REPORT_FILE)
 
     validation_comparison = {
         "smoothed_historical_probability": (
-            baseline_report["validation"][
-                "smoothed_historical_probability"
-            ]["classification"]["average_precision"]
+            baseline_report["validation"]["smoothed_historical_probability"][
+                "classification"
+            ]["average_precision"]
         ),
         "logistic_regression": (
-            logistic_report["best_configuration"][
-                "average_precision"
-            ]
+            logistic_report["best_configuration"]["average_precision"]
         ),
-        "random_forest": (
-            forest_report["best_configuration"][
-                "average_precision"
-            ]
-        ),
+        "random_forest": (forest_report["best_configuration"]["average_precision"]),
     }
 
-    selected_model = select_final_model(
-        validation_comparison
-    )
+    selected_model = select_final_model(validation_comparison)
 
     print("\nValidation Model Comparison:")
 
@@ -580,22 +471,16 @@ def main():
 
     artifacts = load_artifacts()
 
-    global_failure_rate = baseline_report[
-        "global_training_failure_rate"
-    ]
+    global_failure_rate = baseline_report["global_training_failure_rate"]
 
     if selected_model in artifacts:
         artifact = artifacts[selected_model]
 
-        threshold = float(
-            artifact["threshold"]
-        )
+        threshold = float(artifact["threshold"])
 
         final_artifact = dict(artifact)
 
-        final_artifact["model_family"] = (
-            selected_model
-        )
+        final_artifact["model_family"] = selected_model
 
     else:
         threshold = 0.5
@@ -607,9 +492,7 @@ def main():
             "feature_count": None,
         }
 
-    final_artifact["score_type"] = (
-        "uncalibrated_risk_score"
-    )
+    final_artifact["score_type"] = "uncalibrated_risk_score"
 
     joblib.dump(
         final_artifact,
@@ -625,9 +508,7 @@ def main():
         ),
         "selection_partition": "validation",
         "selection_metric": "average_precision",
-        "validation_average_precision": (
-            validation_comparison[selected_model]
-        ),
+        "validation_average_precision": (validation_comparison[selected_model]),
         "threshold": threshold,
         "score_type": "uncalibrated_risk_score",
         "probability_calibration": "not_performed",
@@ -638,12 +519,10 @@ def main():
         encoding="utf-8",
     )
 
-    X_validation, y_validation, validation = (
-        load_partition(
-            VALIDATION_MATRIX_FILE,
-            VALIDATION_LABELS_FILE,
-            VALIDATION_CONTEXT_FILE,
-        )
+    X_validation, y_validation, validation = load_partition(
+        VALIDATION_MATRIX_FILE,
+        VALIDATION_LABELS_FILE,
+        VALIDATION_CONTEXT_FILE,
     )
 
     validation_scores, _ = generate_scores(
@@ -715,12 +594,8 @@ def main():
         "random_forest",
     ]:
         calibration_diagnostics[name] = {
-            "mean_score": float(
-                np.mean(scores[name])
-            ),
-            "observed_failure_rate": float(
-                np.mean(y_test)
-            ),
+            "mean_score": float(np.mean(scores[name])),
+            "observed_failure_rate": float(np.mean(y_test)),
             "brier_score": float(
                 brier_score_loss(
                     y_test,
@@ -733,25 +608,17 @@ def main():
         "selected_model": selected_model,
         "selection_partition": "validation",
         "selection_metric": "average_precision",
-        "validation_comparison": (
-            validation_comparison
-        ),
+        "validation_comparison": (validation_comparison),
         "test_rows": len(context),
         "test_failures": int(y_test.sum()),
-        "test_suite_runs": int(
-            context["run_id"].nunique()
-        ),
+        "test_suite_runs": int(context["run_id"].nunique()),
         "features": int(X_test.shape[1]),
         "threshold": threshold,
         "evaluation_mode": "walk_forward",
         "model_parameters_frozen": True,
         "test_results": results,
-        "selected_model_test_results": (
-            results[selected_model]
-        ),
-        "calibration_diagnostics": (
-            calibration_diagnostics
-        ),
+        "selected_model_test_results": (results[selected_model]),
+        "calibration_diagnostics": (calibration_diagnostics),
         "probability_calibration": "not_performed",
         "candidate_roster": "retrospectively_observed",
         "prediction_seconds": timings,
@@ -785,9 +652,7 @@ def main():
         ].to_string(index=False)
     )
 
-    selected_results = results[
-        selected_model
-    ]
+    selected_results = results[selected_model]
 
     print("\nSelected Model Test Results:")
 

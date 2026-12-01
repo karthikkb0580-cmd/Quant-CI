@@ -34,7 +34,7 @@ def dependency_graph(
 
     try:
         store.get(upload_id, x_upload_token)
-    except (ValueError, KeyError):
+    except ValueError, KeyError:
         raise HTTPException(
             status_code=404,
             detail="Upload not found",

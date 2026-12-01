@@ -2,43 +2,40 @@ import json
 import time
 
 import joblib
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import precision_recall_curve, roc_curve
 
 from src.config import (
-    RANDOM_SEED,
-    MAX_WORKERS,
-    FEATURE_NAMES_FILE,
     BASELINE_REPORT_FILE,
-    LOGISTIC_REPORT_FILE,
+    FEATURE_NAMES_FILE,
     LOGISTIC_PREDICTIONS_FILE,
-    RANDOM_FOREST_MODEL_FILE,
-    RANDOM_FOREST_REPORT_FILE,
-    RANDOM_FOREST_SUMMARY_FILE,
-    RANDOM_FOREST_PREDICTIONS_FILE,
-    RANDOM_FOREST_IMPORTANCE_FILE,
-    RANDOM_FOREST_PR_PLOT_FILE,
-    RANDOM_FOREST_ROC_PLOT_FILE,
-    RANDOM_FOREST_IMPORTANCE_PLOT_FILE,
+    LOGISTIC_REPORT_FILE,
+    MAX_WORKERS,
     RANDOM_FOREST_COMPARISON_PLOT_FILE,
     RANDOM_FOREST_CONFIGURATIONS,
+    RANDOM_FOREST_IMPORTANCE_FILE,
+    RANDOM_FOREST_IMPORTANCE_PLOT_FILE,
+    RANDOM_FOREST_MODEL_FILE,
+    RANDOM_FOREST_PR_PLOT_FILE,
+    RANDOM_FOREST_PREDICTIONS_FILE,
+    RANDOM_FOREST_REPORT_FILE,
+    RANDOM_FOREST_ROC_PLOT_FILE,
+    RANDOM_FOREST_SUMMARY_FILE,
+    RANDOM_SEED,
 )
-
-from src.ml.metrics import evaluate_predictions
-
 from src.ml.logistic_regression import (
+    find_best_threshold,
     load_training_data,
     predict_scores,
-    find_best_threshold,
 )
+from src.ml.metrics import evaluate_predictions
 
 
 def create_model(
@@ -73,17 +70,9 @@ def train_configuration(
         class_weight,
     ) = configuration
 
-    weight_name = (
-        "balanced"
-        if class_weight == "balanced"
-        else "unweighted"
-    )
+    weight_name = "balanced" if class_weight == "balanced" else "unweighted"
 
-    name = (
-        f"rf_{weight_name}"
-        f"_trees_{n_estimators}"
-        f"_depth_{max_depth}"
-    )
+    name = f"rf_{weight_name}_trees_{n_estimators}_depth_{max_depth}"
 
     print(f"\nTraining {name}")
 
@@ -101,9 +90,7 @@ def train_configuration(
         y_train,
     )
 
-    training_time = (
-        time.perf_counter() - start
-    )
+    training_time = time.perf_counter() - start
 
     start = time.perf_counter()
 
@@ -112,9 +99,7 @@ def train_configuration(
         X_validation,
     )
 
-    prediction_time = (
-        time.perf_counter() - start
-    )
+    prediction_time = time.perf_counter() - start
 
     metrics = evaluate_predictions(
         context,
@@ -139,48 +124,26 @@ def train_configuration(
         "f1_score": classification["f1_score"],
         "roc_auc": classification["roc_auc"],
         "average_precision": classification["average_precision"],
-        "recall_at_10_percent": ranking[
-            "top_10_percent"
-        ]["recall"],
-        "recall_at_20_percent": ranking[
-            "top_20_percent"
-        ]["recall"],
-        "recall_at_50_percent": ranking[
-            "top_50_percent"
-        ]["recall"],
+        "recall_at_10_percent": ranking["top_10_percent"]["recall"],
+        "recall_at_20_percent": ranking["top_20_percent"]["recall"],
+        "recall_at_50_percent": ranking["top_50_percent"]["recall"],
     }
 
     print(f"Training time: {training_time:.3f} seconds")
 
-    print(
-        f"Average Precision: "
-        f"{result['average_precision']:.6f}"
-    )
+    print(f"Average Precision: {result['average_precision']:.6f}")
 
-    print(
-        f"ROC-AUC: "
-        f"{result['roc_auc']:.6f}"
-    )
+    print(f"ROC-AUC: {result['roc_auc']:.6f}")
 
-    print(
-        f"Recall@10%: "
-        f"{result['recall_at_10_percent']:.6f}"
-    )
+    print(f"Recall@10%: {result['recall_at_10_percent']:.6f}")
 
-    print(
-        f"Recall@20%: "
-        f"{result['recall_at_20_percent']:.6f}"
-    )
+    print(f"Recall@20%: {result['recall_at_20_percent']:.6f}")
 
     return model, scores, result
 
 
 def save_feature_importance(model):
-    feature_names = json.loads(
-        FEATURE_NAMES_FILE.read_text(
-            encoding="utf-8"
-        )
-    )
+    feature_names = json.loads(FEATURE_NAMES_FILE.read_text(encoding="utf-8"))
 
     importance = model.feature_importances_
 
@@ -224,9 +187,7 @@ def load_logistic_scores(context):
     )
 
     if aligned["failure_score"].isna().any():
-        raise ValueError(
-            "Missing Logistic Regression predictions."
-        )
+        raise ValueError("Missing Logistic Regression predictions.")
 
     return aligned["failure_score"].to_numpy()
 
@@ -238,13 +199,9 @@ def generate_plots(
     summary,
     importance,
 ):
-    baseline_scores = context[
-        "smoothed_failure_rate"
-    ].to_numpy()
+    baseline_scores = context["smoothed_failure_rate"].to_numpy()
 
-    logistic_scores = load_logistic_scores(
-        context
-    )
+    logistic_scores = load_logistic_scores(context)
 
     models = {
         "Historical Baseline": baseline_scores,
@@ -319,9 +276,7 @@ def generate_plots(
 
     plt.close()
 
-    top_features = importance.head(20).sort_values(
-        "importance"
-    )
+    top_features = importance.head(20).sort_values("importance")
 
     plt.figure(figsize=(12, 8))
 
@@ -341,9 +296,7 @@ def generate_plots(
 
     plt.close()
 
-    ordered = summary.sort_values(
-        "average_precision"
-    )
+    ordered = summary.sort_values("average_precision")
 
     plt.figure(figsize=(12, 7))
 
@@ -454,27 +407,17 @@ def main():
         threshold=threshold,
     )
 
-    baseline_report = json.loads(
-        BASELINE_REPORT_FILE.read_text(
-            encoding="utf-8"
-        )
-    )
+    baseline_report = json.loads(BASELINE_REPORT_FILE.read_text(encoding="utf-8"))
 
-    logistic_report = json.loads(
-        LOGISTIC_REPORT_FILE.read_text(
-            encoding="utf-8"
-        )
-    )
+    logistic_report = json.loads(LOGISTIC_REPORT_FILE.read_text(encoding="utf-8"))
 
     baseline_name = baseline_report["best_baseline"]
 
-    baseline_ap = baseline_report[
-        "validation"
-    ][baseline_name]["classification"]["average_precision"]
+    baseline_ap = baseline_report["validation"][baseline_name]["classification"][
+        "average_precision"
+    ]
 
-    logistic_ap = logistic_report[
-        "best_configuration"
-    ]["average_precision"]
+    logistic_ap = logistic_report["best_configuration"]["average_precision"]
 
     comparison = {
         "historical_baseline": baseline_ap,
@@ -506,18 +449,14 @@ def main():
 
     predictions["failure_score"] = best_scores
 
-    predictions["predicted_failure"] = (
-        best_scores >= threshold
-    ).astype(np.int8)
+    predictions["predicted_failure"] = (best_scores >= threshold).astype(np.int8)
 
     predictions.to_csv(
         RANDOM_FOREST_PREDICTIONS_FILE,
         index=False,
     )
 
-    importance = save_feature_importance(
-        best_model
-    )
+    importance = save_feature_importance(best_model)
 
     report = {
         "model_family": "random_forest",
@@ -577,11 +516,7 @@ def main():
 
     print("\nTop 10 Important Features:")
 
-    print(
-        importance.head(10).to_string(
-            index=False
-        )
-    )
+    print(importance.head(10).to_string(index=False))
 
     print(f"\nSaved model: {RANDOM_FOREST_MODEL_FILE}")
     print(f"Saved report: {RANDOM_FOREST_REPORT_FILE}")

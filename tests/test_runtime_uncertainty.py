@@ -14,21 +14,17 @@ from src.optimization.runtime_uncertainty import (
 
 @pytest.fixture
 def sample_data():
-    return pd.DataFrame({
-        "run_id": ["run1"] * 5,
-        "test_id": ["A", "B", "C", "D", "E"],
-        "timestamp": ["2023-01-01"] * 5,
-        "failed": [0, 1, 0, 0, 1],
-        "failure_score": [
-            0.1, 0.8, 0.2, 0.3, 0.9
-        ],
-        "duration_seconds": [
-            10, 15, 20, 25, 30
-        ],
-        "estimated_duration_seconds": [
-            10, 10, 10, 10, 10
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "run_id": ["run1"] * 5,
+            "test_id": ["A", "B", "C", "D", "E"],
+            "timestamp": ["2023-01-01"] * 5,
+            "failed": [0, 1, 0, 0, 1],
+            "failure_score": [0.1, 0.8, 0.2, 0.3, 0.9],
+            "duration_seconds": [10, 15, 20, 25, 30],
+            "estimated_duration_seconds": [10, 10, 10, 10, 10],
+        }
+    )
 
 
 def test_safe_divide():
@@ -45,11 +41,7 @@ def test_valid_data(sample_data):
 
 def test_missing_column(sample_data):
     with pytest.raises(ValueError):
-        validate_data(
-            sample_data.drop(
-                columns=["failed"]
-            )
-        )
+        validate_data(sample_data.drop(columns=["failed"]))
 
 
 def test_invalid_failure_label(sample_data):
@@ -67,10 +59,12 @@ def test_negative_duration(sample_data):
 
 
 def test_duplicate_execution(sample_data):
-    duplicate = pd.concat([
-        sample_data,
-        sample_data.iloc[[0]],
-    ])
+    duplicate = pd.concat(
+        [
+            sample_data,
+            sample_data.iloc[[0]],
+        ]
+    )
 
     with pytest.raises(ValueError):
         validate_data(duplicate)
@@ -142,67 +136,45 @@ def test_invalid_factor():
 
 
 def test_quantile_order(sample_data):
-    factors = fit_uncertainty_model(
-        sample_data
-    )
+    factors = fit_uncertainty_model(sample_data)
 
     assert (
-        factors["point_estimate"]
-        <= factors["p80"]
-        <= factors["p90"]
-        <= factors["p95"]
+        factors["point_estimate"] <= factors["p80"] <= factors["p90"] <= factors["p95"]
     )
 
 
 def test_factor_lower_bound(sample_data):
-    factors = fit_uncertainty_model(
-        sample_data
-    )
+    factors = fit_uncertainty_model(sample_data)
 
-    assert all(
-        factor >= 1
-        for factor in factors.values()
-    )
+    assert all(factor >= 1 for factor in factors.values())
 
 
 def test_coverage_bounds(sample_data):
-    factors = fit_uncertainty_model(
-        sample_data
-    )
+    factors = fit_uncertainty_model(sample_data)
 
     coverage = evaluate_coverage(
         sample_data,
         factors,
     )
 
-    assert coverage[
-        "individual_duration_coverage"
-    ].between(0, 1).all()
+    assert coverage["individual_duration_coverage"].between(0, 1).all()
 
 
 def test_coverage_monotonicity(sample_data):
-    factors = fit_uncertainty_model(
-        sample_data
-    )
+    factors = fit_uncertainty_model(sample_data)
 
     coverage = evaluate_coverage(
         sample_data,
         factors,
     )
 
-    values = coverage[
-        "individual_duration_coverage"
-    ].to_numpy()
+    values = coverage["individual_duration_coverage"].to_numpy()
 
-    assert np.all(
-        np.diff(values) >= 0
-    )
+    assert np.all(np.diff(values) >= 0)
 
 
 def test_point_estimate_factor(sample_data):
-    factors = fit_uncertainty_model(
-        sample_data
-    )
+    factors = fit_uncertainty_model(sample_data)
 
     assert factors["point_estimate"] == 1.0
 

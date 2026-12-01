@@ -2,44 +2,46 @@ import pandas as pd
 import pytest
 
 from src.demo.views.multi_repository import (
-    format_percent,
-    format_number,
     filter_results,
+    format_number,
+    format_percent,
     metric_chart,
-    style_chart,
     read_csv,
     read_json,
+    style_chart,
 )
 
 
 @pytest.fixture
 def sample():
-    return pd.DataFrame({
-        "project": [
-            "karaf",
-            "karaf",
-            "hbase",
-            "hbase",
-        ],
-        "algorithm": [
-            "greedy",
-            "random",
-            "greedy",
-            "random",
-        ],
-        "budget_seconds": [
-            120,
-            600,
-            120,
-            600,
-        ],
-        "failure_recall": [
-            0.5,
-            0.6,
-            0.4,
-            0.3,
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "project": [
+                "karaf",
+                "karaf",
+                "hbase",
+                "hbase",
+            ],
+            "algorithm": [
+                "greedy",
+                "random",
+                "greedy",
+                "random",
+            ],
+            "budget_seconds": [
+                120,
+                600,
+                120,
+                600,
+            ],
+            "failure_recall": [
+                0.5,
+                0.6,
+                0.4,
+                0.3,
+            ],
+        }
+    )
 
 
 def test_percentage():
@@ -71,9 +73,7 @@ def test_repository_filter(sample):
 
     assert len(result) == 2
 
-    assert result["project"].eq(
-        "karaf"
-    ).all()
+    assert result["project"].eq("karaf").all()
 
 
 def test_budget_filter(sample):
@@ -142,23 +142,17 @@ def test_chart_style(sample):
 
     figure = style_chart(figure)
 
-    assert figure.layout.paper_bgcolor == (
-        "rgba(0,0,0,0)"
-    )
+    assert figure.layout.paper_bgcolor == ("rgba(0,0,0,0)")
 
 
 def test_missing_csv(tmp_path):
-    result = read_csv(
-        tmp_path / "missing.csv"
-    )
+    result = read_csv(tmp_path / "missing.csv")
 
     assert result.empty
 
 
 def test_missing_json(tmp_path):
-    result = read_json(
-        tmp_path / "missing.json"
-    )
+    result = read_json(tmp_path / "missing.json")
 
     assert result == {}
 

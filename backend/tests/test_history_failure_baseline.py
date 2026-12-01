@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.history.failure_baseline import HistoricalFailureBaseline
 
@@ -38,9 +38,7 @@ def test_repository_isolation():
 
     model.update("activemq", "test_a", 1)
 
-    assert model.predict("activemq", "test_a") != model.predict(
-        "hbase", "test_a"
-    )
+    assert model.predict("activemq", "test_a") != model.predict("hbase", "test_a")
 
 
 def test_invalid_outcome():
@@ -64,7 +62,4 @@ def test_batch_predictions():
     )
 
     assert len(predictions) == 2
-    assert all(
-        0 <= probability <= 1
-        for probability in predictions.values()
-    )
+    assert all(0 <= probability <= 1 for probability in predictions.values())

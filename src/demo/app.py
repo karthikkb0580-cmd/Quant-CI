@@ -1,29 +1,26 @@
-import streamlit as st
 import pandas as pd
 import plotly.express as px
+import streamlit as st
 
+from src.demo.components.data_loader import (
+    format_number,
+    format_percent,
+    read_csv,
+    read_json,
+    show_plot,
+)
+from src.demo.components.ui import (
+    brand,
+    feature_card,
+    hero,
+    load_theme,
+    metric_card,
+    page_heading,
+    section_label,
+)
 from src.demo.views.multi_repository import (
     render as render_multi_repository,
 )
-
-from src.demo.components.ui import (
-    load_theme,
-    brand,
-    hero,
-    section_label,
-    metric_card,
-    feature_card,
-    page_heading,
-)
-
-from src.demo.components.data_loader import (
-    read_json,
-    read_csv,
-    show_plot,
-    format_number,
-    format_percent,
-)
-
 
 st.set_page_config(
     page_title="QuantCI | Intelligence Laboratory",
@@ -51,28 +48,24 @@ def style_chart(figure):
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(
-            color="#BDBDBD",
-            family="Arial",
-        ),
-        margin=dict(
-            l=20,
-            r=20,
-            t=40,
-            b=20,
-        ),
-        legend=dict(
-            bgcolor="rgba(0,0,0,0)",
-        ),
+        font={
+            "color": "#BDBDBD",
+            "family": "Arial",
+        },
+        margin={
+            "l": 20,
+            "r": 20,
+            "t": 40,
+            "b": 20,
+        },
+        legend={
+            "bgcolor": "rgba(0,0,0,0)",
+        },
     )
 
-    figure.update_xaxes(
-        gridcolor="rgba(255,255,255,0.06)"
-    )
+    figure.update_xaxes(gridcolor="rgba(255,255,255,0.06)")
 
-    figure.update_yaxes(
-        gridcolor="rgba(255,255,255,0.06)"
-    )
+    figure.update_yaxes(gridcolor="rgba(255,255,255,0.06)")
 
     return figure
 
@@ -80,17 +73,11 @@ def style_chart(figure):
 def overview():
     hero()
 
-    evaluation = read_json(
-        "final_evaluation_report.json"
-    )
+    evaluation = read_json("final_evaluation_report.json")
 
-    benchmark = read_json(
-        "benchmark/unified_benchmark_report.json"
-    )
+    benchmark = read_json("benchmark/unified_benchmark_report.json")
 
-    normalized = read_csv(
-        "final_test_predictions.csv"
-    )
+    normalized = read_csv("final_test_predictions.csv")
 
     section_label("System intelligence")
 
@@ -99,36 +86,28 @@ def overview():
     with columns[0]:
         metric_card(
             "Test executions",
-            format_number(
-                evaluation.get("test_rows")
-            ),
+            format_number(evaluation.get("test_rows")),
             "Chronological evaluation partition",
         )
 
     with columns[1]:
         metric_card(
             "ML features",
-            format_number(
-                evaluation.get("features")
-            ),
+            format_number(evaluation.get("features")),
             "Historical and textual intelligence",
         )
 
     with columns[2]:
         metric_card(
             "Quantum variables",
-            format_number(
-                benchmark.get("qubo_variables")
-            ),
+            format_number(benchmark.get("qubo_variables")),
             "Reduced QUBO representation",
         )
 
     with columns[3]:
         metric_card(
             "Optimization variants",
-            format_number(
-                benchmark.get("algorithms_compared")
-            ),
+            format_number(benchmark.get("algorithms_compared")),
             "Unified experimental benchmark",
         )
 
@@ -182,14 +161,10 @@ def dataset_intelligence():
         "Explore the real-world Apache ActiveMQ test dataset.",
     )
 
-    predictions = read_csv(
-        "final_test_predictions.csv"
-    )
+    predictions = read_csv("final_test_predictions.csv")
 
     if predictions.empty:
-        st.warning(
-            "Test prediction artifacts are unavailable."
-        )
+        st.warning("Test prediction artifacts are unavailable.")
         return
 
     columns = st.columns(4)
@@ -231,9 +206,7 @@ def dataset_intelligence():
         .reset_index(name="executions")
     )
 
-    counts["outcome"] = counts["outcome"].map(
-        {0: "Passed", 1: "Failed"}
-    )
+    counts["outcome"] = counts["outcome"].map({0: "Passed", 1: "Failed"})
 
     figure = px.bar(
         counts,
@@ -259,9 +232,7 @@ def dataset_intelligence():
 
     section_label("Dataset explorer")
 
-    search = st.text_input(
-        "Search test classes"
-    )
+    search = st.text_input("Search test classes")
 
     filtered = predictions
 
@@ -275,14 +246,10 @@ def dataset_intelligence():
             )
         ]
 
-    failed_only = st.checkbox(
-        "Show failed executions only"
-    )
+    failed_only = st.checkbox("Show failed executions only")
 
     if failed_only:
-        filtered = filtered[
-            filtered["failed"] == 1
-        ]
+        filtered = filtered[filtered["failed"] == 1]
 
     st.dataframe(
         filtered.head(1000),
@@ -297,14 +264,10 @@ def ml_intelligence():
         "Failure-risk prediction and model evaluation.",
     )
 
-    report = read_json(
-        "final_evaluation_report.json"
-    )
+    report = read_json("final_evaluation_report.json")
 
     if not report:
-        st.warning(
-            "Model evaluation report is unavailable."
-        )
+        st.warning("Model evaluation report is unavailable.")
         return
 
     selected = report.get(
@@ -327,27 +290,23 @@ def ml_intelligence():
                     "selected_model",
                     "Unavailable",
                 )
-            ).replace("_", " ").title(),
+            )
+            .replace("_", " ")
+            .title(),
             "Selected using validation data",
         )
 
     with columns[1]:
         metric_card(
             "ROC AUC",
-            format_percent(
-                classification.get("roc_auc")
-            ),
+            format_percent(classification.get("roc_auc")),
             "Test partition discrimination",
         )
 
     with columns[2]:
         metric_card(
             "Average precision",
-            format_percent(
-                classification.get(
-                    "average_precision"
-                )
-            ),
+            format_percent(classification.get("average_precision")),
             "Imbalanced classification metric",
         )
 
@@ -378,13 +337,13 @@ def ml_intelligence():
             )
 
             if "average_precision" in metrics:
-                records.append({
-                    "model": name,
-                    "average_precision": metrics[
-                        "average_precision"
-                    ],
-                    "roc_auc": metrics.get("roc_auc"),
-                })
+                records.append(
+                    {
+                        "model": name,
+                        "average_precision": metrics["average_precision"],
+                        "roc_auc": metrics.get("roc_auc"),
+                    }
+                )
 
     if records:
         dataframe = pd.DataFrame(records)
@@ -430,27 +389,20 @@ def test_optimizer():
     from src.optimization.candidates import (
         prepare_candidates,
     )
-
-    from src.optimization.objective import (
-        create_problem,
-    )
-
     from src.optimization.greedy import (
         solve_greedy,
     )
-
+    from src.optimization.objective import (
+        create_problem,
+    )
     from src.optimization.ortools_solver import (
         solve_ortools,
     )
 
-    predictions = read_csv(
-        "final_test_predictions.csv"
-    )
+    predictions = read_csv("final_test_predictions.csv")
 
     if predictions.empty:
-        st.warning(
-            "Prediction data is unavailable."
-        )
+        st.warning("Prediction data is unavailable.")
         return
 
     first, second = st.columns(2)
@@ -491,9 +443,7 @@ def test_optimizer():
         step=0.05,
     )
 
-    run = predictions[
-        predictions["run_id"] == run_id
-    ].copy()
+    run = predictions[predictions["run_id"] == run_id].copy()
 
     candidates = prepare_candidates(
         run,
@@ -513,9 +463,7 @@ def test_optimizer():
         "Run Optimization",
         width="stretch",
     ):
-        with st.spinner(
-            "Optimizing test selection..."
-        ):
+        with st.spinner("Optimizing test selection..."):
             problem = create_problem(
                 candidates,
                 budget=budget,
@@ -523,13 +471,9 @@ def test_optimizer():
             )
 
             if algorithm == "Greedy":
-                selection, result, trace = solve_greedy(
-                    problem
-                )
+                selection, result, _trace = solve_greedy(problem)
             else:
-                selection, result = solve_ortools(
-                    problem
-                )
+                selection, result = solve_ortools(problem)
 
             selected_ids = [
                 test_id
@@ -540,9 +484,7 @@ def test_optimizer():
                 if value == 1
             ]
 
-            selected = run[
-                run["test_id"].isin(selected_ids)
-            ].copy()
+            selected = run[run["test_id"].isin(selected_ids)].copy()
 
         columns = st.columns(4)
 
@@ -575,28 +517,16 @@ def test_optimizer():
             )
 
         if result["feasible"]:
-            st.success(
-                "Estimated execution budget satisfied."
-            )
+            st.success("Estimated execution budget satisfied.")
         else:
-            st.error(
-                "Estimated execution budget exceeded."
-            )
+            st.error("Estimated execution budget exceeded.")
 
-        actual = selected[
-            "duration_seconds"
-        ].sum()
+        actual = selected["duration_seconds"].sum()
 
-        st.write(
-            f"Observed cumulative execution cost: "
-            f"{actual:.2f} seconds"
-        )
+        st.write(f"Observed cumulative execution cost: {actual:.2f} seconds")
 
         if actual > budget:
-            st.warning(
-                "Observed execution cost exceeded "
-                "the estimated budget."
-            )
+            st.warning("Observed execution cost exceeded the estimated budget.")
 
         section_label("Selected test classes")
 
@@ -629,13 +559,9 @@ def quantum_laboratory():
         "QUBO optimization and quantum-classical experiments.",
     )
 
-    report = read_json(
-        "benchmark/unified_benchmark_report.json"
-    )
+    report = read_json("benchmark/unified_benchmark_report.json")
 
-    summary = read_csv(
-        "benchmark/unified_benchmark_summary.csv"
-    )
+    summary = read_csv("benchmark/unified_benchmark_summary.csv")
 
     columns = st.columns(4)
 
@@ -656,9 +582,7 @@ def quantum_laboratory():
     with columns[2]:
         metric_card(
             "Exact objective",
-            f"{report['exact_objective']:.4f}"
-            if "exact_objective" in report
-            else "—",
+            f"{report['exact_objective']:.4f}" if "exact_objective" in report else "—",
             "Classical reference",
         )
 
@@ -754,26 +678,18 @@ def research_analytics():
         "Held-out optimization and experimental findings.",
     )
 
-    summary = read_csv(
-        "heldout/heldout_summary.csv"
-    )
+    summary = read_csv("heldout/heldout_summary.csv")
 
     if summary.empty:
-        st.info(
-            "Complete Step 13 to unlock held-out analytics."
-        )
+        st.info("Complete Step 13 to unlock held-out analytics.")
         return
 
     budget = st.selectbox(
         "Execution budget",
-        sorted(
-            summary["budget_seconds"].unique()
-        ),
+        sorted(summary["budget_seconds"].unique()),
     )
 
-    filtered = summary[
-        summary["budget_seconds"] == budget
-    ]
+    filtered = summary[summary["budget_seconds"] == budget]
 
     columns = st.columns(3)
 
@@ -787,18 +703,14 @@ def research_analytics():
     with columns[1]:
         metric_card(
             "Best failure recall",
-            format_percent(
-                filtered["failure_recall"].max()
-            ),
+            format_percent(filtered["failure_recall"].max()),
             "Descriptive held-out result",
         )
 
     with columns[2]:
         metric_card(
             "Maximum test reduction",
-            format_percent(
-                filtered["test_reduction"].max()
-            ),
+            format_percent(filtered["test_reduction"].max()),
             "Across evaluated strategies",
         )
 
@@ -898,13 +810,9 @@ with st.sidebar:
 
     st.write("")
 
-    st.caption(
-        "QuantCI / Research Edition 1.0"
-    )
+    st.caption("QuantCI / Research Edition 1.0")
 
-    st.caption(
-        "Machine Learning · Optimization · Quantum Computing"
-    )
+    st.caption("Machine Learning · Optimization · Quantum Computing")
 
 
 PAGES = {
@@ -921,6 +829,4 @@ PAGES[page]()
 
 st.divider()
 
-st.caption(
-    "QUANTCI © 2026 — AI & Quantum Optimization Research Platform"
-)
+st.caption("QUANTCI © 2026 — AI & Quantum Optimization Research Platform")

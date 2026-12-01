@@ -46,10 +46,7 @@ def test_relative_import(tmp_path):
 
     graph = build_dependency_graph(tmp_path)
 
-    edges = {
-        (edge["source"], edge["target"])
-        for edge in graph["edges"]
-    }
+    edges = {(edge["source"], edge["target"]) for edge in graph["edges"]}
 
     assert ("app.service", "app.core") in edges
 

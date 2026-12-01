@@ -31,13 +31,15 @@ Optimization: Greedy algorithm, OR-Tools
 
 Quantum Research: Qiskit
 
-Historical Data: SQLite
+Historical Data: PostgreSQL for the API; SQLite retained for research tools
 
-Testing: pytest
+Testing: pytest, Ruff, ESLint, Vitest, Playwright, axe-core
 
 ## Running the Backend
 
 Open PowerShell in the QuantCI project directory.
+
+Follow [PostgreSQL setup](docs/POSTGRESQL.md) for database configuration and migration. The full app and browser verification commands are in [app validation](docs/APP_VALIDATION.md).
 
 Activate the virtual environment and run:
 
@@ -64,7 +66,9 @@ The API accepts test identifiers, risk scores, estimated durations, and a runtim
 
 It selects tests using a greedy risk-per-estimated-second strategy.
 
-The React interface currently uses demonstration risk scores and estimated durations supplied by the user. Automatic ML inference is not yet connected to the frontend.
+The React interface supports manual scores, training-history scores for ActiveMQ and HBase, and CSV history previews scoped to one uploaded project. Historical API candidates must belong to the selected repository's training partition. Automatic ML inference is not connected to the frontend.
+
+The landing page is at `/`; the workspace routes are `/app`, `/app/projects`, and `/app/optimize`. Build the frontend before starting FastAPI to serve both through port 8000.
 
 ## Research
 
@@ -84,17 +88,11 @@ Runtime savings are estimates based on test durations, not measured CI wall-cloc
 
 ## Testing
 
-Backend tests: 159 passed
-
-Research tests: 466 passed
-
-Total automated tests: 625 passed
-
-Frontend production build: successful
+Latest local validation: 701 Python tests (including PostgreSQL), 20 frontend unit tests, and 11 browser tests passed. Ruff, ESLint, formatting checks, and the production build passed. See the [accuracy and code review](docs/QUALITY_REVIEW.md) for independent result verification, and [app validation](docs/APP_VALIDATION.md) to repeat the checks.
 
 ## Limitations
 
-- Frontend optimization currently uses request-supplied scores.
+- CSV history is session-only and is not persisted to PostgreSQL. Persistent project registration, listing, deletion, and project-linked imports remain unfinished.
 - ML ranking is not yet integrated into the React optimization workflow.
 - Estimated savings do not represent measured CI wall-clock savings.
 - Quantum optimization is an experimental research component.

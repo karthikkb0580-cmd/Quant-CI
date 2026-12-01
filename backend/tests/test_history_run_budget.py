@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.history.run_budget_metrics import (
     evaluate_per_run_budget,

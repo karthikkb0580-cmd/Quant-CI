@@ -59,6 +59,8 @@ results/quantum_experiments/**/measurements.csv
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
 *.pem
 *.key
 *.p12
@@ -67,6 +69,8 @@ data/raw/
 data/processed/
 data/exports/
 .validation/
+docker-data/
+.tools/
 
 README.before_phase_1_17.md
 

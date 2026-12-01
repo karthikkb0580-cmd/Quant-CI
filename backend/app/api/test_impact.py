@@ -30,7 +30,7 @@ def analyze_uploaded_test_impact(
 
     try:
         store.get(upload_id, x_upload_token)
-    except (ValueError, KeyError):
+    except ValueError, KeyError:
         raise HTTPException(
             status_code=404,
             detail="Upload not found",

@@ -1,5 +1,3 @@
-﻿from pathlib import Path
-
 from backend.app.intelligence.dynamic_dependencies import (
     detect_dynamic_dependencies,
 )
@@ -21,7 +19,7 @@ def test_detects_subprocess(tmp_path):
 def test_detects_embedded_import_code(tmp_path):
     path = tmp_path / "test_imports.py"
     path.write_text(
-        'import subprocess\n'
+        "import subprocess\n"
         'IMPORT_TEST = b"import click\\nclick.echo(1)"\n'
         'subprocess.Popen(["python", "-"])\n',
         encoding="utf-8",

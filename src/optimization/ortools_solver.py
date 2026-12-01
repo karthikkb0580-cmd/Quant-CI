@@ -1,74 +1,59 @@
 import json
 import time
 
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-
 from ortools.sat.python import cp_model
 
 from src.config import (
-    RANDOM_SEED,
-    MAX_CLASSICAL_CANDIDATES,
     BENCHMARK_BUDGETS_SECONDS,
-    OPTIMIZATION_TOLERANCE,
+    MAX_CLASSICAL_CANDIDATES,
     OPTIMIZATION_RESULTS_DIR,
-    ORTOOLS_REPORT_FILE,
-    ORTOOLS_SUMMARY_FILE,
-    ORTOOLS_SELECTION_FILE,
+    OPTIMIZATION_TOLERANCE,
     ORTOOLS_COMPARISON_FILE,
-    ORTOOLS_OBJECTIVE_PLOT,
-    ORTOOLS_RUNTIME_PLOT,
-    ORTOOLS_GAP_PLOT,
-    ORTOOLS_TIME_LIMIT_SECONDS,
     ORTOOLS_DURATION_SCALE,
+    ORTOOLS_GAP_PLOT,
+    ORTOOLS_OBJECTIVE_PLOT,
     ORTOOLS_OBJECTIVE_SCALE,
+    ORTOOLS_REPORT_FILE,
+    ORTOOLS_RUNTIME_PLOT,
+    ORTOOLS_SELECTION_FILE,
+    ORTOOLS_SUMMARY_FILE,
+    ORTOOLS_TIME_LIMIT_SECONDS,
     ORTOOLS_WORKERS,
+    RANDOM_SEED,
 )
-
 from src.optimization.candidates import (
+    get_run_ids,
     load_predictions,
     prepare_candidates,
-    get_run_ids,
 )
-
+from src.optimization.greedy import solve_greedy
 from src.optimization.objective import (
     create_problem,
     evaluate_selection,
-    objective_value,
     is_feasible,
 )
 
-from src.optimization.greedy import solve_greedy
-
 
 def scale_durations(problem):
-    durations = np.ceil(
-        problem.durations * ORTOOLS_DURATION_SCALE
-    ).astype(np.int64)
+    durations = np.ceil(problem.durations * ORTOOLS_DURATION_SCALE).astype(np.int64)
 
-    budget = int(
-        np.floor(
-            problem.budget * ORTOOLS_DURATION_SCALE
-        )
-    )
+    budget = int(np.floor(problem.budget * ORTOOLS_DURATION_SCALE))
 
     return durations, budget
 
 
 def scale_objective(problem):
-    risks = np.rint(
-        problem.risks * ORTOOLS_OBJECTIVE_SCALE
-    ).astype(np.int64)
+    risks = np.rint(problem.risks * ORTOOLS_OBJECTIVE_SCALE).astype(np.int64)
 
     penalties = np.rint(
-        problem.similarity
-        * problem.redundancy_penalty
-        * ORTOOLS_OBJECTIVE_SCALE
+        problem.similarity * problem.redundancy_penalty * ORTOOLS_OBJECTIVE_SCALE
     ).astype(np.int64)
 
     return risks, penalties
@@ -93,22 +78,13 @@ def solve_ortools(
 
     model = cp_model.CpModel()
 
-    variables = [
-        model.new_bool_var(f"x_{i}")
-        for i in range(problem.size)
-    ]
+    variables = [model.new_bool_var(f"x_{i}") for i in range(problem.size)]
 
     model.add(
-        sum(
-            int(durations[i]) * variables[i]
-            for i in range(problem.size)
-        ) <= budget
+        sum(int(durations[i]) * variables[i] for i in range(problem.size)) <= budget
     )
 
-    objective_terms = [
-        int(risks[i]) * variables[i]
-        for i in range(problem.size)
-    ]
+    objective_terms = [int(risks[i]) * variables[i] for i in range(problem.size)]
 
     auxiliary_variables = {}
 
@@ -119,23 +95,17 @@ def solve_ortools(
             if penalty <= 0:
                 continue
 
-            pair = model.new_bool_var(
-                f"y_{i}_{j}"
-            )
+            pair = model.new_bool_var(f"y_{i}_{j}")
 
             model.add(pair <= variables[i])
 
             model.add(pair <= variables[j])
 
-            model.add(
-                pair >= variables[i] + variables[j] - 1
-            )
+            model.add(pair >= variables[i] + variables[j] - 1)
 
             auxiliary_variables[(i, j)] = pair
 
-            objective_terms.append(
-                -penalty * pair
-            )
+            objective_terms.append(-penalty * pair)
 
     model.maximize(sum(objective_terms))
 
@@ -166,9 +136,7 @@ def solve_ortools(
 
     solver = cp_model.CpSolver()
 
-    solver.parameters.max_time_in_seconds = float(
-        time_limit
-    )
+    solver.parameters.max_time_in_seconds = float(time_limit)
 
     solver.parameters.num_search_workers = workers
 
@@ -187,20 +155,13 @@ def solve_ortools(
         cp_model.FEASIBLE,
     ):
         selection = np.array(
-            [
-                solver.value(variable)
-                for variable in variables
-            ],
+            [solver.value(variable) for variable in variables],
             dtype=np.int8,
         )
 
-        scaled_objective = float(
-            solver.objective_value
-        )
+        scaled_objective = float(solver.objective_value)
 
-        scaled_best_bound = float(
-            solver.best_objective_bound
-        )
+        scaled_best_bound = float(solver.best_objective_bound)
 
         optimality_gap = max(
             0.0,
@@ -218,19 +179,13 @@ def solve_ortools(
         solution_source = "greedy_fallback"
 
     else:
-        raise RuntimeError(
-            f"CP-SAT failed: {status_name}"
-        )
+        raise RuntimeError(f"CP-SAT failed: {status_name}")
 
     if not is_feasible(problem, selection):
-        raise RuntimeError(
-            "Original budget constraint violated."
-        )
+        raise RuntimeError("Original budget constraint violated.")
 
     if int(durations @ selection) > budget:
-        raise RuntimeError(
-            "Scaled budget constraint violated."
-        )
+        raise RuntimeError("Scaled budget constraint violated.")
 
     result = evaluate_selection(
         problem,
@@ -242,31 +197,18 @@ def solve_ortools(
             "algorithm": "ortools_cp_sat",
             "solver_status": status_name,
             "solution_source": solution_source,
-            "optimal_scaled_model": (
-                status == cp_model.OPTIMAL
-            ),
-            "solver_seconds": (
-                time.perf_counter() - start_time
-            ),
-            "cp_sat_wall_seconds": float(
-                solver.wall_time
-            ),
+            "optimal_scaled_model": (status == cp_model.OPTIMAL),
+            "solver_seconds": (time.perf_counter() - start_time),
+            "cp_sat_wall_seconds": float(solver.wall_time),
             "scaled_objective": scaled_objective,
             "scaled_best_bound": scaled_best_bound,
             "scaled_optimality_gap": optimality_gap,
             "binary_test_variables": problem.size,
-            "auxiliary_variables": len(
-                auxiliary_variables
-            ),
-            "branches": int(
-                solver.num_branches
-            ),
-            "conflicts": int(
-                solver.num_conflicts
-            ),
+            "auxiliary_variables": len(auxiliary_variables),
+            "branches": int(solver.num_branches),
+            "conflicts": int(solver.num_conflicts),
             "budget_utilization": (
-                result["estimated_duration_seconds"]
-                / problem.budget
+                result["estimated_duration_seconds"] / problem.budget
                 if problem.budget > 0
                 else 0.0
             ),
@@ -281,9 +223,7 @@ def export_selection(
     selection,
     budget,
 ):
-    selected = candidates.loc[
-        np.asarray(selection) == 1
-    ].copy()
+    selected = candidates.loc[np.asarray(selection) == 1].copy()
 
     selected["selected"] = 1
 
@@ -295,25 +235,15 @@ def export_selection(
 
 
 def compare_solvers(problem):
-    greedy_selection, greedy_result, _ = solve_greedy(
-        problem
-    )
+    _greedy_selection, greedy_result, _ = solve_greedy(problem)
 
-    ortools_selection, ortools_result = solve_ortools(
-        problem
-    )
+    ortools_selection, ortools_result = solve_ortools(problem)
 
-    greedy_objective = greedy_result[
-        "objective_value"
-    ]
+    greedy_objective = greedy_result["objective_value"]
 
-    ortools_objective = ortools_result[
-        "objective_value"
-    ]
+    ortools_objective = ortools_result["objective_value"]
 
-    improvement = (
-        ortools_objective - greedy_objective
-    )
+    improvement = ortools_objective - greedy_objective
 
     comparison = {
         "budget_seconds": problem.budget,
@@ -322,46 +252,21 @@ def compare_solvers(problem):
         "ortools_objective": ortools_objective,
         "objective_improvement": improvement,
         "objective_improvement_percent": (
-            improvement
-            / abs(greedy_objective)
-            * 100
-            if abs(greedy_objective)
-            > OPTIMIZATION_TOLERANCE
+            improvement / abs(greedy_objective) * 100
+            if abs(greedy_objective) > OPTIMIZATION_TOLERANCE
             else None
         ),
-        "greedy_selected": greedy_result[
-            "selected_count"
-        ],
-        "ortools_selected": ortools_result[
-            "selected_count"
-        ],
-        "greedy_duration": greedy_result[
-            "estimated_duration_seconds"
-        ],
-        "ortools_duration": ortools_result[
-            "estimated_duration_seconds"
-        ],
-        "greedy_solver_seconds": greedy_result[
-            "solver_seconds"
-        ],
-        "ortools_solver_seconds": ortools_result[
-            "solver_seconds"
-        ],
-        "solver_status": ortools_result[
-            "solver_status"
-        ],
-        "solution_source": ortools_result[
-            "solution_source"
-        ],
-        "optimality_gap": ortools_result[
-            "scaled_optimality_gap"
-        ],
-        "greedy_feasible": greedy_result[
-            "feasible"
-        ],
-        "ortools_feasible": ortools_result[
-            "feasible"
-        ],
+        "greedy_selected": greedy_result["selected_count"],
+        "ortools_selected": ortools_result["selected_count"],
+        "greedy_duration": greedy_result["estimated_duration_seconds"],
+        "ortools_duration": ortools_result["estimated_duration_seconds"],
+        "greedy_solver_seconds": greedy_result["solver_seconds"],
+        "ortools_solver_seconds": ortools_result["solver_seconds"],
+        "solver_status": ortools_result["solver_status"],
+        "solution_source": ortools_result["solution_source"],
+        "optimality_gap": ortools_result["scaled_optimality_gap"],
+        "greedy_feasible": greedy_result["feasible"],
+        "ortools_feasible": ortools_result["feasible"],
     }
 
     return (
@@ -377,9 +282,7 @@ def generate_plots(comparison):
         exist_ok=True,
     )
 
-    grouped = comparison.groupby(
-        "budget_seconds"
-    )
+    grouped = comparison.groupby("budget_seconds")
 
     objective = grouped[
         [
@@ -398,9 +301,7 @@ def generate_plots(comparison):
         figsize=(10, 6),
     )
 
-    plt.title(
-        "Classical Optimization Objective Comparison"
-    )
+    plt.title("Classical Optimization Objective Comparison")
 
     plt.xlabel("Budget in seconds")
 
@@ -435,9 +336,7 @@ def generate_plots(comparison):
         logy=True,
     )
 
-    plt.title(
-        "Classical Solver Runtime Comparison"
-    )
+    plt.title("Classical Solver Runtime Comparison")
 
     plt.xlabel("Budget in seconds")
 
@@ -454,9 +353,7 @@ def generate_plots(comparison):
 
     plt.close()
 
-    gaps = comparison[
-        "optimality_gap"
-    ].dropna() * 100
+    gaps = comparison["optimality_gap"].dropna() * 100
 
     plt.figure(figsize=(10, 6))
 
@@ -493,13 +390,9 @@ def main():
         exist_ok=True,
     )
 
-    predictions = load_predictions(
-        "validation"
-    )
+    predictions = load_predictions("validation")
 
-    run_ids = get_run_ids(
-        predictions
-    )
+    run_ids = get_run_ids(predictions)
 
     summaries = []
     selections = []
@@ -517,9 +410,7 @@ def main():
             MAX_CLASSICAL_CANDIDATES,
         )
 
-        print(
-            f"\nRun {index}/{len(run_ids)}: {run_id}"
-        )
+        print(f"\nRun {index}/{len(run_ids)}: {run_id}")
 
         for budget in BENCHMARK_BUDGETS_SECONDS:
             problem = create_problem(
@@ -527,20 +418,14 @@ def main():
                 budget,
             )
 
-            selection, result, comparison = compare_solvers(
-                problem
-            )
+            selection, result, comparison = compare_solvers(problem)
 
             result["run_id"] = run_id
 
             comparison["run_id"] = run_id
 
             summaries.append(
-                {
-                    key: value
-                    for key, value in result.items()
-                    if key != "selected_tests"
-                }
+                {key: value for key, value in result.items() if key != "selected_tests"}
             )
 
             selections.append(
@@ -551,9 +436,7 @@ def main():
                 )
             )
 
-            comparisons.append(
-                comparison
-            )
+            comparisons.append(comparison)
 
             print(
                 f"Budget: {budget:4}s | "
@@ -563,13 +446,9 @@ def main():
                 f"Time: {result['solver_seconds']:.3f}s"
             )
 
-    summary = pd.DataFrame(
-        summaries
-    )
+    summary = pd.DataFrame(summaries)
 
-    comparison = pd.DataFrame(
-        comparisons
-    )
+    comparison = pd.DataFrame(comparisons)
 
     selected_tests = pd.concat(
         selections,
@@ -591,90 +470,60 @@ def main():
         index=False,
     )
 
-    budget_summary = comparison.groupby(
-        "budget_seconds"
-    ).agg(
-        problems=("run_id", "size"),
-        mean_greedy_objective=(
-            "greedy_objective",
-            "mean",
-        ),
-        mean_ortools_objective=(
-            "ortools_objective",
-            "mean",
-        ),
-        mean_objective_improvement=(
-            "objective_improvement",
-            "mean",
-        ),
-        mean_greedy_seconds=(
-            "greedy_solver_seconds",
-            "mean",
-        ),
-        mean_ortools_seconds=(
-            "ortools_solver_seconds",
-            "mean",
-        ),
-        mean_optimality_gap=(
-            "optimality_gap",
-            "mean",
-        ),
-    ).reset_index()
+    budget_summary = (
+        comparison.groupby("budget_seconds")
+        .agg(
+            problems=("run_id", "size"),
+            mean_greedy_objective=(
+                "greedy_objective",
+                "mean",
+            ),
+            mean_ortools_objective=(
+                "ortools_objective",
+                "mean",
+            ),
+            mean_objective_improvement=(
+                "objective_improvement",
+                "mean",
+            ),
+            mean_greedy_seconds=(
+                "greedy_solver_seconds",
+                "mean",
+            ),
+            mean_ortools_seconds=(
+                "ortools_solver_seconds",
+                "mean",
+            ),
+            mean_optimality_gap=(
+                "optimality_gap",
+                "mean",
+            ),
+        )
+        .reset_index()
+    )
 
-    improvements = comparison[
-        "objective_improvement"
-    ]
+    improvements = comparison["objective_improvement"]
 
     report = {
         "algorithm": "ortools_cp_sat",
         "partition": "validation",
         "total_runs": len(run_ids),
         "total_problems": len(summary),
-        "feasible_solutions": int(
-            summary["feasible"].sum()
-        ),
-        "infeasible_solutions": int(
-            (~summary["feasible"]).sum()
-        ),
+        "feasible_solutions": int(summary["feasible"].sum()),
+        "infeasible_solutions": int((~summary["feasible"]).sum()),
         "solver_status_counts": {
             str(key): int(value)
-            for key, value in summary[
-                "solver_status"
-            ].value_counts().items()
+            for key, value in summary["solver_status"].value_counts().items()
         },
         "fallback_solutions": int(
-            (
-                summary["solution_source"]
-                == "greedy_fallback"
-            ).sum()
+            (summary["solution_source"] == "greedy_fallback").sum()
         ),
-        "better_than_greedy": int(
-            (
-                improvements
-                > OPTIMIZATION_TOLERANCE
-            ).sum()
-        ),
-        "equal_to_greedy": int(
-            (
-                improvements.abs()
-                <= OPTIMIZATION_TOLERANCE
-            ).sum()
-        ),
-        "worse_than_greedy": int(
-            (
-                improvements
-                < -OPTIMIZATION_TOLERANCE
-            ).sum()
-        ),
-        "mean_objective_improvement": float(
-            improvements.mean()
-        ),
-        "mean_solver_seconds": float(
-            summary["solver_seconds"].mean()
-        ),
-        "total_experiment_seconds": (
-            time.perf_counter() - total_start
-        ),
+        "better_than_greedy": int((improvements > OPTIMIZATION_TOLERANCE).sum()),
+        "equal_to_greedy": int((improvements.abs() <= OPTIMIZATION_TOLERANCE).sum()),
+        "worse_than_greedy": int((improvements < -OPTIMIZATION_TOLERANCE).sum()),
+        "mean_objective_improvement": float(improvements.mean()),
+        "mean_solver_seconds": float(summary["solver_seconds"].mean()),
+        "total_experiment_seconds": (time.perf_counter() - total_start),
         "time_limit_seconds": ORTOOLS_TIME_LIMIT_SECONDS,
         "workers": ORTOOLS_WORKERS,
         "duration_scale": ORTOOLS_DURATION_SCALE,
@@ -683,11 +532,7 @@ def main():
         "actual_failure_evaluation": "deferred",
     }
 
-    budget_records = json.loads(
-        budget_summary.to_json(
-            orient="records"
-        )
-    )
+    budget_records = json.loads(budget_summary.to_json(orient="records"))
 
     report["budget_summary"] = budget_records
 
@@ -700,17 +545,11 @@ def main():
         encoding="utf-8",
     )
 
-    generate_plots(
-        comparison
-    )
+    generate_plots(comparison)
 
     print("\nBudget Comparison:")
 
-    print(
-        budget_summary.to_string(
-            index=False
-        )
-    )
+    print(budget_summary.to_string(index=False))
 
     print("\nFinal Report:")
 

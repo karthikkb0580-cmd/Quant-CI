@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime
 
 import pytest
 from pydantic import ValidationError
@@ -84,15 +84,11 @@ def test_rejects_duplicate_builds():
     build = valid_build()
 
     with pytest.raises(ValidationError):
-        HistoricalDataset.model_validate({
-            "builds": [build, build.copy()]
-        })
+        HistoricalDataset.model_validate({"builds": [build, build.copy()]})
 
 
 def test_dataset_summary():
-    dataset = HistoricalDataset.model_validate({
-        "builds": [valid_build()]
-    })
+    dataset = HistoricalDataset.model_validate({"builds": [valid_build()]})
 
     result = summarize_historical_dataset(dataset)
 
@@ -106,9 +102,7 @@ def test_missing_duration_is_preserved():
     data = valid_build()
     data["tests"][0]["duration_seconds"] = None
 
-    dataset = HistoricalDataset.model_validate({
-        "builds": [data]
-    })
+    dataset = HistoricalDataset.model_validate({"builds": [data]})
 
     result = summarize_historical_dataset(dataset)
 

@@ -1,4 +1,4 @@
-﻿import math
+import math
 from collections import defaultdict
 
 from backend.app.history.ranking_metrics import validate_predictions
@@ -30,9 +30,7 @@ def expected_detected_at_budget(predictions, fraction):
             end += 1
 
         group_size = end - index
-        group_failures = sum(
-            label for _, label in ranked[index:end]
-        )
+        group_failures = sum(label for _, label in ranked[index:end])
 
         remaining = count - selected
         take = min(remaining, group_size)
@@ -55,10 +53,7 @@ def evaluate_per_run_budget(records, fractions=(0.10, 0.20, 0.50)):
     for run_id, score, failed in records:
         groups[run_id].append((score, failed))
 
-    total_failures = sum(
-        failed
-        for _, _, failed in records
-    )
+    total_failures = sum(failed for _, _, failed in records)
 
     results = {}
 
@@ -79,10 +74,7 @@ def evaluate_per_run_budget(records, fractions=(0.10, 0.20, 0.50)):
             "selected_tests": selected,
             "expected_detected_failures": detected,
             "total_failures": total_failures,
-            "expected_recall": (
-                detected / total_failures
-                if total_failures else None
-            ),
+            "expected_recall": (detected / total_failures if total_failures else None),
             "run_count": len(groups),
         }
 

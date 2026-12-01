@@ -47,9 +47,7 @@ def test_python_project_detection(tmp_path):
     (tmp_path / "tests").mkdir()
 
     (tmp_path / "src" / "main.py").write_text("print('hello')")
-    (tmp_path / "tests" / "test_main.py").write_text(
-        "def test_ok(): assert True"
-    )
+    (tmp_path / "tests" / "test_main.py").write_text("def test_ok(): assert True")
     (tmp_path / "pytest.ini").write_text("[pytest]")
 
     result = analyze_project(tmp_path)

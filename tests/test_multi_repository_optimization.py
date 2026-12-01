@@ -3,68 +3,58 @@ import pandas as pd
 import pytest
 
 from src.evaluation.multi_repository_optimization import (
-    validate_predictions,
-    prepare_run_candidates,
-    select_tests,
     ALGORITHMS,
     BUDGETS,
     MAX_CANDIDATES,
+    prepare_run_candidates,
+    select_tests,
+    validate_predictions,
 )
 
 
 @pytest.fixture
 def sample():
-    return pd.DataFrame({
-        "project": ["karaf"] * 5,
-        "run_id": ["run1"] * 5,
-        "test_id": [
-            "TestA",
-            "TestB",
-            "TestC",
-            "TestD",
-            "TestE",
-        ],
-        "failed": [1, 0, 1, 0, 0],
-        "duration_seconds": [
-            10.0, 20.0, 15.0, 30.0, 5.0
-        ],
-        "estimated_duration_seconds": [
-            10.0, 20.0, 15.0, 30.0, 5.0
-        ],
-        "failure_score": [
-            0.9, 0.2, 0.8, 0.1, 0.3
-        ],
-        "smoothed_failure_rate": [
-            0.5, 0.1, 0.4, 0.05, 0.2
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "project": ["karaf"] * 5,
+            "run_id": ["run1"] * 5,
+            "test_id": [
+                "TestA",
+                "TestB",
+                "TestC",
+                "TestD",
+                "TestE",
+            ],
+            "failed": [1, 0, 1, 0, 0],
+            "duration_seconds": [10.0, 20.0, 15.0, 30.0, 5.0],
+            "estimated_duration_seconds": [10.0, 20.0, 15.0, 30.0, 5.0],
+            "failure_score": [0.9, 0.2, 0.8, 0.1, 0.3],
+            "smoothed_failure_rate": [0.5, 0.1, 0.4, 0.05, 0.2],
+        }
+    )
 
 
 def test_valid_predictions(sample):
-    assert len(
-        validate_predictions(sample)
-    ) == 5
+    assert len(validate_predictions(sample)) == 5
 
 
 def test_empty_predictions(sample):
     with pytest.raises(ValueError):
-        validate_predictions(
-            sample.iloc[:0]
-        )
+        validate_predictions(sample.iloc[:0])
 
 
 def test_missing_column(sample):
     with pytest.raises(ValueError):
-        validate_predictions(
-            sample.drop(columns=["failed"])
-        )
+        validate_predictions(sample.drop(columns=["failed"]))
 
 
 def test_duplicate_predictions(sample):
-    dataframe = pd.concat([
-        sample,
-        sample.iloc[[0]],
-    ])
+    dataframe = pd.concat(
+        [
+            sample,
+            sample.iloc[[0]],
+        ]
+    )
 
     with pytest.raises(ValueError):
         validate_predictions(dataframe)
@@ -154,9 +144,7 @@ def test_algorithm_feasibility(
 
     assert len(selected) == len(set(selected))
 
-    assert set(selected).issubset(
-        set(candidates["test_id"])
-    )
+    assert set(selected).issubset(set(candidates["test_id"]))
 
     duration = candidates.loc[
         candidates["test_id"].isin(selected),

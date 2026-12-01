@@ -57,9 +57,7 @@ def load_training_statistics(connection, repository, commits):
     durations = [float(row[0]) for row in duration_rows]
 
     if not durations:
-        raise ValueError(
-            f"No positive training durations for {repository}"
-        )
+        raise ValueError(f"No positive training durations for {repository}")
 
     middle = len(durations) // 2
 
@@ -147,9 +145,7 @@ def select_candidates(candidates, budget):
     durations = []
 
     for candidate in candidates:
-        proposed = math.fsum(
-            [*durations, candidate["duration"]]
-        )
+        proposed = math.fsum([*durations, candidate["duration"]])
 
         tolerance = 8 * max(
             math.ulp(budget),
@@ -164,10 +160,7 @@ def select_candidates(candidates, budget):
 
 
 def evaluate_group(candidates, method, fraction, seed):
-    total_duration = math.fsum(
-        item["duration"]
-        for item in candidates
-    )
+    total_duration = math.fsum(item["duration"] for item in candidates)
 
     budget = total_duration * fraction
 
@@ -178,15 +171,9 @@ def evaluate_group(candidates, method, fraction, seed):
         budget,
     )
 
-    total_failures = sum(
-        item["failed"]
-        for item in candidates
-    )
+    total_failures = sum(item["failed"] for item in candidates)
 
-    detected_failures = sum(
-        item["failed"]
-        for item in selected
-    )
+    detected_failures = sum(item["failed"] for item in selected)
 
     return {
         "candidate_count": len(candidates),
@@ -199,9 +186,7 @@ def evaluate_group(candidates, method, fraction, seed):
 
 
 def main():
-    manifest = json.loads(
-        MANIFEST.read_text(encoding="utf-8-sig")
-    )
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
 
     connection = sqlite3.connect(DATABASE)
 
@@ -285,22 +270,17 @@ def main():
                     "candidate_count": int(aggregate["candidate_count"]),
                     "selected_count": int(aggregate["selected_count"]),
                     "selection_rate": (
-                        aggregate["selected_count"]
-                        / aggregate["candidate_count"]
+                        aggregate["selected_count"] / aggregate["candidate_count"]
                         if aggregate["candidate_count"]
                         else 0.0
                     ),
                     "total_failures": total_failures,
                     "detected_failures": detected,
                     "failure_recall": (
-                        detected / total_failures
-                        if total_failures
-                        else None
+                        detected / total_failures if total_failures else None
                     ),
                     "estimated_runtime_reduction": (
-                        1 - selected_duration / full_duration
-                        if full_duration
-                        else 0.0
+                        1 - selected_duration / full_duration if full_duration else 0.0
                     ),
                 }
 
@@ -329,7 +309,7 @@ def main():
     summary = {
         "evaluation": "heldout_chronological",
         "risk_source": "training_only_laplace_smoothed_history",
-        "duration_source": "training_only_mean_or_10s_fallback",
+        "duration_source": "training_only_mean_or_training_median_fallback",
         "candidate_source": "observed_heldout_execution_groups",
         "random_seed": RANDOM_SEED,
         "results": results,
@@ -341,9 +321,7 @@ def main():
     )
 
     assert len(results) == (
-        len(manifest["repositories"])
-        * len(BUDGET_FRACTIONS)
-        * len(METHODS)
+        len(manifest["repositories"]) * len(BUDGET_FRACTIONS) * len(METHODS)
     )
 
     print("\nRESULT ROWS:", len(results))

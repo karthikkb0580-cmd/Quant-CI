@@ -6,43 +6,22 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-
 from scipy import sparse
-
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
-    roc_auc_score,
     brier_score_loss,
+    roc_auc_score,
 )
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-MATRIX_DIR = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "multi_repository"
-    / "global_matrices"
-)
+MATRIX_DIR = BASE_DIR / "data" / "processed" / "multi_repository" / "global_matrices"
 
-MODEL_DIR = (
-    BASE_DIR
-    / "models"
-    / "multi_repository"
-    / "combined"
-)
+MODEL_DIR = BASE_DIR / "models" / "multi_repository" / "combined"
 
-OUTPUT_DIR = (
-    BASE_DIR
-    / "results"
-    / "multi_repository"
-    / "combined"
-    / "training"
-)
+OUTPUT_DIR = BASE_DIR / "results" / "multi_repository" / "combined" / "training"
 
 PROJECTS = ["karaf", "hbase"]
 
@@ -140,14 +119,10 @@ def validate_partition(
     if not np.isfinite(matrix.data).all():
         raise ValueError("Invalid matrix values")
 
-    missing = set(REQUIRED_CONTEXT).difference(
-        context.columns
-    )
+    missing = set(REQUIRED_CONTEXT).difference(context.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing context columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing context columns: {sorted(missing)}")
 
     if context[REQUIRED_CONTEXT].isna().any().any():
         raise ValueError("Missing context values")
@@ -158,40 +133,34 @@ def validate_partition(
     ):
         raise ValueError("Label alignment mismatch")
 
-    if context.duplicated(
-        ["project", "run_id", "test_id"]
-    ).any():
+    if context.duplicated(["project", "run_id", "test_id"]).any():
         raise ValueError("Duplicate test executions")
 
     if set(context["project"].unique()) != set(PROJECTS):
         raise ValueError("Unexpected repository coverage")
 
     for project in PROJECTS:
-        project_labels = labels[
-            context["project"].eq(project).to_numpy()
-        ]
+        project_labels = labels[context["project"].eq(project).to_numpy()]
 
         if len(np.unique(project_labels)) != 2:
-            raise ValueError(
-                f"Missing classes for {project}"
-            )
+            raise ValueError(f"Missing classes for {project}")
 
     return True
 
 
 def load_partition(partition):
-    matrix = sparse.load_npz(
-        MATRIX_DIR / f"X_{partition}.npz"
-    ).tocsr().astype(np.float32, copy=False)
+    matrix = (
+        sparse.load_npz(MATRIX_DIR / f"X_{partition}.npz")
+        .tocsr()
+        .astype(np.float32, copy=False)
+    )
 
     labels = np.load(
         MATRIX_DIR / f"y_{partition}.npy",
         allow_pickle=False,
     )
 
-    context = pd.read_csv(
-        MATRIX_DIR / f"{partition}_context.csv"
-    )
+    context = pd.read_csv(MATRIX_DIR / f"{partition}_context.csv")
 
     validate_partition(
         matrix,
@@ -199,19 +168,13 @@ def load_partition(partition):
         context,
     )
 
-    expected_rows, expected_failures = (
-        EXPECTED_COUNTS[partition]
-    )
+    expected_rows, expected_failures = EXPECTED_COUNTS[partition]
 
     if len(labels) != expected_rows:
-        raise ValueError(
-            f"Unexpected {partition} row count"
-        )
+        raise ValueError(f"Unexpected {partition} row count")
 
     if int(labels.sum()) != expected_failures:
-        raise ValueError(
-            f"Unexpected {partition} failure count"
-        )
+        raise ValueError(f"Unexpected {partition} failure count")
 
     return matrix, labels, context
 
@@ -258,9 +221,7 @@ def ranking_metrics(
     if len(context) != len(labels):
         raise ValueError("Context length mismatch")
 
-    dataframe = context[
-        ["project", "run_id", "test_id"]
-    ].reset_index(drop=True).copy()
+    dataframe = context[["project", "run_id", "test_id"]].reset_index(drop=True).copy()
 
     dataframe["failed"] = labels
     dataframe["score"] = scores
@@ -288,9 +249,7 @@ def ranking_metrics(
 
         selected_tests += len(selected)
 
-        detected = int(
-            selected["failed"].sum()
-        )
+        detected = int(selected["failed"].sum())
 
         detected_failures += detected
 
@@ -341,15 +300,9 @@ def evaluate_scores(
     return {
         "rows": len(labels),
         "failures": int(labels.sum()),
-        "average_precision": float(
-            average_precision_score(labels, scores)
-        ),
-        "roc_auc": float(
-            roc_auc_score(labels, scores)
-        ),
-        "brier_score": float(
-            brier_score_loss(labels, scores)
-        ),
+        "average_precision": float(average_precision_score(labels, scores)),
+        "roc_auc": float(roc_auc_score(labels, scores)),
+        "brier_score": float(brier_score_loss(labels, scores)),
         "mean_score": float(scores.mean()),
         "observed_failure_rate": float(labels.mean()),
         "top_10": ranking_metrics(
@@ -386,16 +339,12 @@ def macro_average_precision(
     values = []
 
     for project in PROJECTS:
-        mask = context["project"].eq(
-            project
-        ).to_numpy()
+        mask = context["project"].eq(project).to_numpy()
 
         project_labels = labels[mask]
 
         if len(np.unique(project_labels)) != 2:
-            raise ValueError(
-                f"Missing classes for {project}"
-            )
+            raise ValueError(f"Missing classes for {project}")
 
         values.append(
             average_precision_score(
@@ -415,9 +364,7 @@ def evaluate_repositories(
     results = {}
 
     for project in PROJECTS:
-        mask = context["project"].eq(
-            project
-        ).to_numpy()
+        mask = context["project"].eq(project).to_numpy()
 
         results[project] = evaluate_scores(
             labels[mask],
@@ -433,16 +380,10 @@ def evaluate_repositories(
 
     return {
         "macro_average_precision": float(
-            np.mean([
-                result["average_precision"]
-                for result in results.values()
-            ])
+            np.mean([result["average_precision"] for result in results.values()])
         ),
         "macro_roc_auc": float(
-            np.mean([
-                result["roc_auc"]
-                for result in results.values()
-            ])
+            np.mean([result["roc_auc"] for result in results.values()])
         ),
         "pooled": pooled,
         "repositories": results,
@@ -469,9 +410,7 @@ def create_model(configuration):
             **parameters,
         )
 
-    raise ValueError(
-        f"Unknown algorithm: {algorithm}"
-    )
+    raise ValueError(f"Unknown algorithm: {algorithm}")
 
 
 def baseline_scores(
@@ -487,12 +426,12 @@ def baseline_scores(
             training_prevalence,
             dtype=np.float64,
         ),
-        "historical_failure_rate": context[
-            "historical_failure_rate"
-        ].to_numpy(dtype=np.float64),
-        "smoothed_historical_probability": context[
-            "smoothed_failure_rate"
-        ].to_numpy(dtype=np.float64),
+        "historical_failure_rate": context["historical_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
+        "smoothed_historical_probability": context["smoothed_failure_rate"].to_numpy(
+            dtype=np.float64
+        ),
     }
 
 
@@ -528,9 +467,7 @@ def train_models(
             flush=True,
         )
 
-        model = create_model(
-            configuration
-        )
+        model = create_model(configuration)
 
         started = time.perf_counter()
 
@@ -539,19 +476,13 @@ def train_models(
             y_train,
         )
 
-        training_seconds = (
-            time.perf_counter() - started
-        )
+        training_seconds = time.perf_counter() - started
 
         started = time.perf_counter()
 
-        scores = model.predict_proba(
-            X_validation
-        )[:, 1]
+        scores = model.predict_proba(X_validation)[:, 1]
 
-        prediction_seconds = (
-            time.perf_counter() - started
-        )
+        prediction_seconds = time.perf_counter() - started
 
         metrics = evaluate_repositories(
             y_validation,
@@ -569,12 +500,8 @@ def train_models(
             "name": name,
             "algorithm": configuration["algorithm"],
             "parameters": configuration["parameters"],
-            "macro_average_precision": metrics[
-                "macro_average_precision"
-            ],
-            "macro_roc_auc": metrics[
-                "macro_roc_auc"
-            ],
+            "macro_average_precision": metrics["macro_average_precision"],
+            "macro_roc_auc": metrics["macro_roc_auc"],
             "training_seconds": training_seconds,
             "prediction_seconds": prediction_seconds,
             "metrics": metrics,
@@ -586,9 +513,7 @@ def train_models(
             json.dumps(
                 {
                     "name": name,
-                    "macro_average_precision": record[
-                        "macro_average_precision"
-                    ],
+                    "macro_average_precision": record["macro_average_precision"],
                     "training_seconds": training_seconds,
                 },
                 indent=4,
@@ -611,30 +536,26 @@ def flatten_results(
 ):
     records = []
 
-    for project, result in metrics[
-        "repositories"
-    ].items():
-        records.append({
-            "partition": partition,
-            "method": method,
-            "repository": project,
-            "rows": result["rows"],
-            "failures": result["failures"],
-            "average_precision": result[
-                "average_precision"
-            ],
-            "roc_auc": result["roc_auc"],
-            "brier_score": result["brier_score"],
-            "recall_at_10": result["top_10"]["recall"],
-            "recall_at_20": result["top_20"]["recall"],
-            "recall_at_50": result["top_50"]["recall"],
-            "detected_failures_at_10": result[
-                "top_10"
-            ]["detected_failures"],
-            "failure_run_detection_at_10": result[
-                "top_10"
-            ]["failure_run_detection_rate"],
-        })
+    for project, result in metrics["repositories"].items():
+        records.append(
+            {
+                "partition": partition,
+                "method": method,
+                "repository": project,
+                "rows": result["rows"],
+                "failures": result["failures"],
+                "average_precision": result["average_precision"],
+                "roc_auc": result["roc_auc"],
+                "brier_score": result["brier_score"],
+                "recall_at_10": result["top_10"]["recall"],
+                "recall_at_20": result["top_20"]["recall"],
+                "recall_at_50": result["top_50"]["recall"],
+                "detected_failures_at_10": result["top_10"]["detected_failures"],
+                "failure_run_detection_at_10": result["top_10"][
+                    "failure_run_detection_rate"
+                ],
+            }
+        )
 
     return records
 
@@ -656,32 +577,20 @@ def main():
     print("QUANTCI COMBINED REPOSITORY TRAINING")
     print("=" * 70)
 
-    X_train, y_train, train_context = load_partition(
-        "train"
-    )
+    X_train, y_train, train_context = load_partition("train")
 
-    X_validation, y_validation, validation_context = (
-        load_partition("validation")
-    )
+    X_validation, y_validation, validation_context = load_partition("validation")
 
     if X_train.shape[1] != X_validation.shape[1]:
         raise ValueError("Feature dimension mismatch")
 
-    training_prevalence = float(
-        y_train.mean()
-    )
+    training_prevalence = float(y_train.mean())
 
-    print(
-        f"Training executions: {len(y_train):,}"
-    )
+    print(f"Training executions: {len(y_train):,}")
 
-    print(
-        f"Validation executions: {len(y_validation):,}"
-    )
+    print(f"Validation executions: {len(y_validation):,}")
 
-    print(
-        f"Features: {X_train.shape[1]}"
-    )
+    print(f"Features: {X_train.shape[1]}")
 
     records = train_models(
         X_train,
@@ -691,50 +600,39 @@ def main():
         validation_context,
     )
 
-    selected = select_best_model(
-        records
-    )
+    selected = select_best_model(records)
 
     selected_name = selected["name"]
 
-    print(
-        f"\nSelected model: {selected_name}"
-    )
+    print(f"\nSelected model: {selected_name}")
 
     print(
         "Validation macro AP:",
         selected["macro_average_precision"],
     )
 
-    validation_results = {
-        record["name"]: record["metrics"]
-        for record in records
-    }
+    validation_results = {record["name"]: record["metrics"] for record in records}
 
     for name, scores in baseline_scores(
         validation_context,
         training_prevalence,
     ).items():
-        validation_results[name] = (
-            evaluate_repositories(
-                y_validation,
-                scores,
-                validation_context,
-            )
+        validation_results[name] = evaluate_repositories(
+            y_validation,
+            scores,
+            validation_context,
         )
 
-    validation_summary = pd.DataFrame([
-        {
-            "method": name,
-            "macro_average_precision": metrics[
-                "macro_average_precision"
-            ],
-            "macro_roc_auc": metrics[
-                "macro_roc_auc"
-            ],
-        }
-        for name, metrics in validation_results.items()
-    ]).sort_values(
+    validation_summary = pd.DataFrame(
+        [
+            {
+                "method": name,
+                "macro_average_precision": metrics["macro_average_precision"],
+                "macro_roc_auc": metrics["macro_roc_auc"],
+            }
+            for name, metrics in validation_results.items()
+        ]
+    ).sort_values(
         "macro_average_precision",
         ascending=False,
     )
@@ -744,17 +642,13 @@ def main():
         index=False,
     )
 
-    (
-        OUTPUT_DIR / "model_selection.json"
-    ).write_text(
+    (OUTPUT_DIR / "model_selection.json").write_text(
         json.dumps(
             {
                 "selected_model": selected_name,
                 "selection_partition": "validation",
                 "selection_metric": "macro_average_precision",
-                "validation_macro_ap": selected[
-                    "macro_average_precision"
-                ],
+                "validation_macro_ap": selected["macro_average_precision"],
                 "parameters": selected["parameters"],
             },
             indent=4,
@@ -773,16 +667,12 @@ def main():
 
     gc.collect()
 
-    X_test, y_test, test_context = load_partition(
-        "test"
-    )
+    X_test, y_test, test_context = load_partition("test")
 
     if X_test.shape[1] != feature_count:
         raise ValueError("Test feature dimension mismatch")
 
-    model = joblib.load(
-        MODEL_DIR / f"{selected_name}.joblib"
-    )
+    model = joblib.load(MODEL_DIR / f"{selected_name}.joblib")
 
     if model.n_features_in_ != feature_count:
         raise ValueError("Model feature mismatch")
@@ -792,22 +682,16 @@ def main():
 
     started_prediction = time.perf_counter()
 
-    selected_scores = model.predict_proba(
-        X_test
-    )[:, 1]
+    selected_scores = model.predict_proba(X_test)[:, 1]
 
-    prediction_seconds = (
-        time.perf_counter() - started_prediction
-    )
+    prediction_seconds = time.perf_counter() - started_prediction
 
     test_scores = baseline_scores(
         test_context,
         training_prevalence,
     )
 
-    test_scores["selected_combined_model"] = (
-        selected_scores
-    )
+    test_scores["selected_combined_model"] = selected_scores
 
     test_results = {}
 
@@ -841,9 +725,7 @@ def main():
         index=False,
     )
 
-    test_summary = pd.DataFrame(
-        summary_records
-    )
+    test_summary = pd.DataFrame(summary_records)
 
     test_summary.to_csv(
         OUTPUT_DIR / "test_summary.csv",
@@ -871,9 +753,7 @@ def main():
         "selected_parameters": selected["parameters"],
         "selection_partition": "validation",
         "selection_metric": "macro_average_precision",
-        "selected_validation_macro_ap": selected[
-            "macro_average_precision"
-        ],
+        "selected_validation_macro_ap": selected["macro_average_precision"],
         "global_temporal_split": True,
         "shared_preprocessor": True,
         "model_retrained_after_selection": False,
@@ -883,23 +763,17 @@ def main():
         "test_results": test_results,
         "training_configurations": records,
         "test_prediction_seconds": prediction_seconds,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    (
-        OUTPUT_DIR / "combined_training_report.json"
-    ).write_text(
+    (OUTPUT_DIR / "combined_training_report.json").write_text(
         json.dumps(report, indent=4),
         encoding="utf-8",
     )
 
     print("\nValidation Summary\n")
 
-    print(
-        validation_summary.to_string(index=False)
-    )
+    print(validation_summary.to_string(index=False))
 
     print("\nTest Summary\n")
 
@@ -923,14 +797,10 @@ def main():
 
     print(
         "Test macro AP:",
-        test_results[
-            "selected_combined_model"
-        ]["macro_average_precision"],
+        test_results["selected_combined_model"]["macro_average_precision"],
     )
 
-    print(
-        "\nCOMBINED REPOSITORY TRAINING COMPLETED"
-    )
+    print("\nCOMBINED REPOSITORY TRAINING COMPLETED")
 
 
 if __name__ == "__main__":

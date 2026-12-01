@@ -1,25 +1,21 @@
 import json
-
 from dataclasses import dataclass
 
 import numpy as np
-import pandas as pd
 
 from src.config import (
     DEFAULT_BUDGET_SECONDS,
-    REDUNDANCY_PENALTY,
+    MAX_CLASSICAL_CANDIDATES,
+    OPTIMIZATION_REPORT_FILE,
     OPTIMIZATION_SIMILARITY_THRESHOLD,
     OPTIMIZATION_TOLERANCE,
-    OPTIMIZATION_REPORT_FILE,
-    MAX_CLASSICAL_CANDIDATES,
+    REDUNDANCY_PENALTY,
 )
-
 from src.features.text_features import tokenize
-
 from src.optimization.candidates import (
+    get_run_ids,
     load_predictions,
     prepare_candidates,
-    get_run_ids,
 )
 
 
@@ -52,9 +48,7 @@ class OptimizationProblem:
 
         self.budget = float(self.budget)
 
-        self.redundancy_penalty = float(
-            self.redundancy_penalty
-        )
+        self.redundancy_penalty = float(self.redundancy_penalty)
 
         self.validate()
 
@@ -66,107 +60,67 @@ class OptimizationProblem:
         n = self.size
 
         if n == 0:
-            raise ValueError(
-                "Optimization problem is empty."
-            )
+            raise ValueError("Optimization problem is empty.")
 
         if len(set(self.test_ids)) != n:
-            raise ValueError(
-                "Duplicate test IDs."
-            )
+            raise ValueError("Duplicate test IDs.")
 
         if self.risks.shape != (n,):
-            raise ValueError(
-                "Invalid risk dimensions."
-            )
+            raise ValueError("Invalid risk dimensions.")
 
         if self.durations.shape != (n,):
-            raise ValueError(
-                "Invalid duration dimensions."
-            )
+            raise ValueError("Invalid duration dimensions.")
 
         if self.similarity.shape != (n, n):
-            raise ValueError(
-                "Invalid similarity dimensions."
-            )
+            raise ValueError("Invalid similarity dimensions.")
 
         if not np.isfinite(self.risks).all():
-            raise ValueError(
-                "Non-finite risk scores."
-            )
+            raise ValueError("Non-finite risk scores.")
 
         if not np.isfinite(self.durations).all():
-            raise ValueError(
-                "Non-finite durations."
-            )
+            raise ValueError("Non-finite durations.")
 
         if not np.isfinite(self.similarity).all():
-            raise ValueError(
-                "Non-finite similarity values."
-            )
+            raise ValueError("Non-finite similarity values.")
 
         if np.any(self.risks < 0):
-            raise ValueError(
-                "Negative risk scores."
-            )
+            raise ValueError("Negative risk scores.")
 
         if np.any(self.risks > 1):
-            raise ValueError(
-                "Risk scores exceed one."
-            )
+            raise ValueError("Risk scores exceed one.")
 
         if np.any(self.durations <= 0):
-            raise ValueError(
-                "Durations must be positive."
-            )
+            raise ValueError("Durations must be positive.")
 
         if np.any(self.similarity < 0):
-            raise ValueError(
-                "Negative similarity."
-            )
+            raise ValueError("Negative similarity.")
 
         if np.any(self.similarity > 1):
-            raise ValueError(
-                "Similarity exceeds one."
-            )
+            raise ValueError("Similarity exceeds one.")
 
         if not np.allclose(
             self.similarity,
             self.similarity.T,
         ):
-            raise ValueError(
-                "Similarity matrix must be symmetric."
-            )
+            raise ValueError("Similarity matrix must be symmetric.")
 
         if not np.allclose(
             np.diag(self.similarity),
             0,
         ):
-            raise ValueError(
-                "Similarity diagonal must be zero."
-            )
+            raise ValueError("Similarity diagonal must be zero.")
 
         if not np.isfinite(self.budget):
-            raise ValueError(
-                "Invalid budget."
-            )
+            raise ValueError("Invalid budget.")
 
         if self.budget < 0:
-            raise ValueError(
-                "Budget cannot be negative."
-            )
+            raise ValueError("Budget cannot be negative.")
 
-        if not np.isfinite(
-            self.redundancy_penalty
-        ):
-            raise ValueError(
-                "Invalid redundancy penalty."
-            )
+        if not np.isfinite(self.redundancy_penalty):
+            raise ValueError("Invalid redundancy penalty.")
 
         if self.redundancy_penalty < 0:
-            raise ValueError(
-                "Redundancy penalty cannot be negative."
-            )
+            raise ValueError("Redundancy penalty cannot be negative.")
 
 
 def test_tokens(test_id):
@@ -174,9 +128,7 @@ def test_tokens(test_id):
 
     tokens = tokenize(class_name)
 
-    return tokens.difference(
-        {"test", "tests", "case"}
-    )
+    return tokens.difference({"test", "tests", "case"})
 
 
 def compute_similarity(
@@ -192,9 +144,7 @@ def compute_similarity(
     if not union:
         return 0.0
 
-    return len(
-        first_tokens & second_tokens
-    ) / len(union)
+    return len(first_tokens & second_tokens) / len(union)
 
 
 def build_similarity_matrix(
@@ -202,9 +152,7 @@ def build_similarity_matrix(
     threshold=OPTIMIZATION_SIMILARITY_THRESHOLD,
 ):
     if not 0 <= threshold <= 1:
-        raise ValueError(
-            "Invalid similarity threshold."
-        )
+        raise ValueError("Invalid similarity threshold.")
 
     n = len(test_ids)
 
@@ -213,23 +161,16 @@ def build_similarity_matrix(
         dtype=np.float64,
     )
 
-    token_sets = [
-        test_tokens(test_id)
-        for test_id in test_ids
-    ]
+    token_sets = [test_tokens(test_id) for test_id in test_ids]
 
     for i in range(n):
         for j in range(i + 1, n):
-            union = (
-                token_sets[i] | token_sets[j]
-            )
+            union = token_sets[i] | token_sets[j]
 
             if not union:
                 continue
 
-            similarity = len(
-                token_sets[i] & token_sets[j]
-            ) / len(union)
+            similarity = len(token_sets[i] & token_sets[j]) / len(union)
 
             if similarity >= threshold:
                 matrix[i, j] = similarity
@@ -244,21 +185,13 @@ def create_problem(
     budget=DEFAULT_BUDGET_SECONDS,
     redundancy_penalty=REDUNDANCY_PENALTY,
 ):
-    test_ids = candidates[
-        "test_id"
-    ].tolist()
+    test_ids = candidates["test_id"].tolist()
 
-    risks = candidates[
-        "failure_score"
-    ].to_numpy(dtype=float)
+    risks = candidates["failure_score"].to_numpy(dtype=float)
 
-    durations = candidates[
-        "estimated_duration_seconds"
-    ].to_numpy(dtype=float)
+    durations = candidates["estimated_duration_seconds"].to_numpy(dtype=float)
 
-    similarity = build_similarity_matrix(
-        test_ids
-    )
+    similarity = build_similarity_matrix(test_ids)
 
     return OptimizationProblem(
         test_ids=test_ids,
@@ -279,20 +212,14 @@ def validate_selection(
         dtype=float,
     )
 
-    if selection.shape != (
-        problem.size,
-    ):
-        raise ValueError(
-            "Invalid selection dimensions."
-        )
+    if selection.shape != (problem.size,):
+        raise ValueError("Invalid selection dimensions.")
 
     if not np.isin(
         selection,
         [0, 1],
     ).all():
-        raise ValueError(
-            "Selection must be binary."
-        )
+        raise ValueError("Selection must be binary.")
 
     return selection
 
@@ -306,9 +233,7 @@ def calculate_risk(
         selection,
     )
 
-    return float(
-        problem.risks @ x
-    )
+    return float(problem.risks @ x)
 
 
 def calculate_duration(
@@ -320,9 +245,7 @@ def calculate_duration(
         selection,
     )
 
-    return float(
-        problem.durations @ x
-    )
+    return float(problem.durations @ x)
 
 
 def calculate_redundancy(
@@ -334,9 +257,7 @@ def calculate_redundancy(
         selection,
     )
 
-    return float(
-        0.5 * x @ problem.similarity @ x
-    )
+    return float(0.5 * x @ problem.similarity @ x)
 
 
 def objective_value(
@@ -353,11 +274,7 @@ def objective_value(
         selection,
     )
 
-    return float(
-        risk
-        - problem.redundancy_penalty
-        * redundancy
-    )
+    return float(risk - problem.redundancy_penalty * redundancy)
 
 
 def is_feasible(
@@ -369,11 +286,7 @@ def is_feasible(
         selection,
     )
 
-    return bool(
-        duration
-        <= problem.budget
-        + OPTIMIZATION_TOLERANCE
-    )
+    return bool(duration <= problem.budget + OPTIMIZATION_TOLERANCE)
 
 
 def marginal_gain(
@@ -387,23 +300,14 @@ def marginal_gain(
     )
 
     if not 0 <= candidate_index < problem.size:
-        raise IndexError(
-            "Invalid candidate index."
-        )
+        raise IndexError("Invalid candidate index.")
 
     if x[candidate_index] == 1:
         return 0.0
 
-    penalty = (
-        problem.redundancy_penalty
-        * problem.similarity[candidate_index]
-        @ x
-    )
+    penalty = problem.redundancy_penalty * problem.similarity[candidate_index] @ x
 
-    return float(
-        problem.risks[candidate_index]
-        - penalty
-    )
+    return float(problem.risks[candidate_index] - penalty)
 
 
 def evaluate_selection(
@@ -435,21 +339,13 @@ def evaluate_selection(
     return {
         "total_candidates": problem.size,
         "selected_count": int(x.sum()),
-        "selected_tests": [
-            problem.test_ids[i]
-            for i in selected_indices
-        ],
+        "selected_tests": [problem.test_ids[i] for i in selected_indices],
         "estimated_duration_seconds": duration,
         "budget_seconds": problem.budget,
-        "remaining_budget_seconds": (
-            problem.budget - duration
-        ),
+        "remaining_budget_seconds": (problem.budget - duration),
         "total_risk_score": risk,
         "redundancy": redundancy,
-        "redundancy_penalty": (
-            problem.redundancy_penalty
-            * redundancy
-        ),
+        "redundancy_penalty": (problem.redundancy_penalty * redundancy),
         "objective_value": objective_value(
             problem,
             x,
@@ -458,9 +354,7 @@ def evaluate_selection(
             problem,
             x,
         ),
-        "selection_rate": float(
-            x.mean()
-        ),
+        "selection_rate": float(x.mean()),
     }
 
 
@@ -469,13 +363,9 @@ def main():
     print("QuantCI - Optimization Objective")
     print("=" * 60)
 
-    dataframe = load_predictions(
-        "validation"
-    )
+    dataframe = load_predictions("validation")
 
-    run_id = get_run_ids(
-        dataframe
-    )[0]
+    run_id = get_run_ids(dataframe)[0]
 
     candidates = prepare_candidates(
         dataframe,
@@ -483,9 +373,7 @@ def main():
         max_candidates=MAX_CLASSICAL_CANDIDATES,
     )
 
-    problem = create_problem(
-        candidates
-    )
+    problem = create_problem(candidates)
 
     empty_selection = np.zeros(
         problem.size,
@@ -494,16 +382,10 @@ def main():
 
     single_selection = empty_selection.copy()
 
-    feasible_indices = np.flatnonzero(
-        problem.durations <= problem.budget
-    )
+    feasible_indices = np.flatnonzero(problem.durations <= problem.budget)
 
     if len(feasible_indices):
-        best_index = feasible_indices[
-            np.argmax(
-                problem.risks[feasible_indices]
-            )
-        ]
+        best_index = feasible_indices[np.argmax(problem.risks[feasible_indices])]
 
         single_selection[best_index] = 1
 
@@ -517,12 +399,8 @@ def main():
         "partition": "validation",
         "candidate_count": problem.size,
         "budget_seconds": problem.budget,
-        "redundancy_penalty": (
-            problem.redundancy_penalty
-        ),
-        "similarity_threshold": (
-            OPTIMIZATION_SIMILARITY_THRESHOLD
-        ),
+        "redundancy_penalty": (problem.redundancy_penalty),
+        "similarity_threshold": (OPTIMIZATION_SIMILARITY_THRESHOLD),
         "similarity_pairs": int(
             np.count_nonzero(
                 np.triu(
@@ -559,10 +437,7 @@ def main():
     print(f"Candidates: {problem.size}")
     print(f"Budget: {problem.budget} seconds")
 
-    print(
-        f"Similarity pairs: "
-        f"{report['similarity_pairs']}"
-    )
+    print(f"Similarity pairs: {report['similarity_pairs']}")
 
     for name in [
         "empty_selection",
@@ -573,29 +448,15 @@ def main():
 
         print(f"\n{name}")
 
-        print(
-            f"Selected: "
-            f"{result['selected_count']}"
-        )
+        print(f"Selected: {result['selected_count']}")
 
-        print(
-            f"Duration: "
-            f"{result['estimated_duration_seconds']:.4f}"
-        )
+        print(f"Duration: {result['estimated_duration_seconds']:.4f}")
 
-        print(
-            f"Objective: "
-            f"{result['objective_value']:.6f}"
-        )
+        print(f"Objective: {result['objective_value']:.6f}")
 
-        print(
-            f"Feasible: "
-            f"{result['feasible']}"
-        )
+        print(f"Feasible: {result['feasible']}")
 
-    print(
-        f"\nReport: {OPTIMIZATION_REPORT_FILE}"
-    )
+    print(f"\nReport: {OPTIMIZATION_REPORT_FILE}")
 
     print("=" * 60)
     print("OPTIMIZATION OBJECTIVE COMPLETE")

@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 
 import pytest
 
@@ -23,21 +23,25 @@ def create_database(path):
             sha = f"{index + 1:040x}"
             timestamp = f"2023-01-{index + 1:02d}T10:00:00+00:00"
 
-            rows.append((
-                "example",
-                f"run-{index}-a",
-                sha,
-                timestamp,
-                index % 2,
-            ))
+            rows.append(
+                (
+                    "example",
+                    f"run-{index}-a",
+                    sha,
+                    timestamp,
+                    index % 2,
+                )
+            )
 
-            rows.append((
-                "example",
-                f"run-{index}-b",
-                sha,
-                timestamp,
-                0,
-            ))
+            rows.append(
+                (
+                    "example",
+                    f"run-{index}-b",
+                    sha,
+                    timestamp,
+                    0,
+                )
+            )
 
         connection.executemany(
             "INSERT INTO ci_executions VALUES (?, ?, ?, ?, ?)",
@@ -56,8 +60,7 @@ def test_split_preserves_all_commits(tmp_path):
     partitions = result["repositories"]["example"]
 
     total = sum(
-        partitions[name]["commit_count"]
-        for name in ("train", "validation", "test")
+        partitions[name]["commit_count"] for name in ("train", "validation", "test")
     )
 
     assert total == 20

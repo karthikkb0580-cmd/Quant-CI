@@ -2,13 +2,12 @@ import numpy as np
 import pandas as pd
 
 from src.config import (
-    FINAL_VALIDATION_PREDICTIONS,
     FINAL_TEST_PREDICTIONS,
-    MIN_ESTIMATED_DURATION,
+    FINAL_VALIDATION_PREDICTIONS,
     MAX_CLASSICAL_CANDIDATES,
+    MIN_ESTIMATED_DURATION,
     OPTIMIZATION_CANDIDATES_FILE,
 )
-
 
 CANDIDATE_COLUMNS = [
     "run_id",
@@ -20,62 +19,36 @@ CANDIDATE_COLUMNS = [
 
 def validate_candidates(dataframe):
     missing = [
-        column
-        for column in CANDIDATE_COLUMNS
-        if column not in dataframe.columns
+        column for column in CANDIDATE_COLUMNS if column not in dataframe.columns
     ]
 
     if missing:
-        raise ValueError(
-            f"Missing columns: {missing}"
-        )
+        raise ValueError(f"Missing columns: {missing}")
 
     if dataframe.empty:
-        raise ValueError(
-            "Candidate dataset is empty."
-        )
+        raise ValueError("Candidate dataset is empty.")
 
-    if dataframe[
-        CANDIDATE_COLUMNS
-    ].isna().any().any():
-        raise ValueError(
-            "Missing candidate values."
-        )
+    if dataframe[CANDIDATE_COLUMNS].isna().any().any():
+        raise ValueError("Missing candidate values.")
 
-    if dataframe.duplicated(
-        ["run_id", "test_id"]
-    ).any():
-        raise ValueError(
-            "Duplicate candidates."
-        )
+    if dataframe.duplicated(["run_id", "test_id"]).any():
+        raise ValueError("Duplicate candidates.")
 
-    scores = dataframe[
-        "failure_score"
-    ].to_numpy(dtype=float)
+    scores = dataframe["failure_score"].to_numpy(dtype=float)
 
-    durations = dataframe[
-        "estimated_duration_seconds"
-    ].to_numpy(dtype=float)
+    durations = dataframe["estimated_duration_seconds"].to_numpy(dtype=float)
 
     if not np.isfinite(scores).all():
-        raise ValueError(
-            "Invalid failure scores."
-        )
+        raise ValueError("Invalid failure scores.")
 
     if not np.isfinite(durations).all():
-        raise ValueError(
-            "Invalid estimated durations."
-        )
+        raise ValueError("Invalid estimated durations.")
 
     if np.any(scores < 0) or np.any(scores > 1):
-        raise ValueError(
-            "Failure scores must be between 0 and 1."
-        )
+        raise ValueError("Failure scores must be between 0 and 1.")
 
     if np.any(durations <= 0):
-        raise ValueError(
-            "Estimated durations must be positive."
-        )
+        raise ValueError("Estimated durations must be positive.")
 
 
 def load_predictions(partition="validation"):
@@ -85,9 +58,7 @@ def load_predictions(partition="validation"):
     }
 
     if partition not in paths:
-        raise ValueError(
-            "Partition must be validation or test."
-        )
+        raise ValueError("Partition must be validation or test.")
 
     path = paths[partition]
 
@@ -118,19 +89,14 @@ def prepare_candidates(
     ].copy()
 
     if candidates.empty:
-        raise ValueError(
-            f"Unknown run ID: {run_id}"
-        )
+        raise ValueError(f"Unknown run ID: {run_id}")
 
-    candidates[
-        "estimated_duration_seconds"
-    ] = candidates[
+    candidates["estimated_duration_seconds"] = candidates[
         "estimated_duration_seconds"
     ].clip(lower=MIN_ESTIMATED_DURATION)
 
     candidates["risk_per_second"] = (
-        candidates["failure_score"]
-        / candidates["estimated_duration_seconds"]
+        candidates["failure_score"] / candidates["estimated_duration_seconds"]
     )
 
     candidates = candidates.sort_values(
@@ -144,27 +110,19 @@ def prepare_candidates(
 
     if max_candidates is not None:
         if max_candidates <= 0:
-            raise ValueError(
-                "Maximum candidates must be positive."
-            )
+            raise ValueError("Maximum candidates must be positive.")
 
-        candidates = candidates.head(
-            max_candidates
-        )
+        candidates = candidates.head(max_candidates)
 
     return candidates.reset_index(drop=True)
 
 
 def get_run_ids(dataframe):
-    return dataframe[
-        "run_id"
-    ].drop_duplicates().tolist()
+    return dataframe["run_id"].drop_duplicates().tolist()
 
 
 def main():
-    dataframe = load_predictions(
-        "validation"
-    )
+    dataframe = load_predictions("validation")
 
     runs = get_run_ids(dataframe)
 
@@ -202,20 +160,11 @@ def main():
     print(f"Original records: {len(dataframe):,}")
     print(f"Prepared candidates: {len(combined):,}")
 
-    print(
-        f"Maximum candidates per run: "
-        f"{MAX_CLASSICAL_CANDIDATES}"
-    )
+    print(f"Maximum candidates per run: {MAX_CLASSICAL_CANDIDATES}")
 
-    print(
-        combined.head(10).to_string(
-            index=False
-        )
-    )
+    print(combined.head(10).to_string(index=False))
 
-    print(
-        f"\nSaved: {OPTIMIZATION_CANDIDATES_FILE}"
-    )
+    print(f"\nSaved: {OPTIMIZATION_CANDIDATES_FILE}")
 
     print("CANDIDATE PREPARATION COMPLETE")
 

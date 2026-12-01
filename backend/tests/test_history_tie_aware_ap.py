@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.history.ranking_metrics import average_precision
 
@@ -18,9 +18,7 @@ def test_tied_scores_are_order_independent():
         (0.5, 1),
     ]
 
-    assert average_precision(first) == pytest.approx(
-        average_precision(second)
-    )
+    assert average_precision(first) == pytest.approx(average_precision(second))
 
 
 def test_all_scores_tied():

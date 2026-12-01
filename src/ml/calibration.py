@@ -10,7 +10,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
 from sklearn.calibration import calibration_curve
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
@@ -21,7 +20,6 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedGroupKFold
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -148,9 +146,7 @@ def predict_calibrated(method, model, scores):
         probabilities = scores
 
     elif method == "platt":
-        probabilities = model.predict_proba(
-            scores.reshape(-1, 1)
-        )[:, 1]
+        probabilities = model.predict_proba(scores.reshape(-1, 1))[:, 1]
 
     elif method == "isotonic":
         probabilities = model.predict(scores)
@@ -193,9 +189,7 @@ def expected_calibration_error(
         observed = labels[mask].mean()
         predicted = probabilities[mask].mean()
 
-        error += mask.mean() * abs(
-            observed - predicted
-        )
+        error += mask.mean() * abs(observed - predicted)
 
     return float(error)
 
@@ -213,9 +207,7 @@ def evaluate_probabilities(labels, probabilities):
     )
 
     return {
-        "brier_score": float(
-            brier_score_loss(labels, probabilities)
-        ),
+        "brier_score": float(brier_score_loss(labels, probabilities)),
         "log_loss": float(
             log_loss(
                 labels,
@@ -235,15 +227,9 @@ def evaluate_probabilities(labels, probabilities):
                 probabilities,
             )
         ),
-        "roc_auc": float(
-            roc_auc_score(labels, probabilities)
-        ),
-        "mean_predicted_probability": float(
-            probabilities.mean()
-        ),
-        "observed_failure_rate": float(
-            labels.mean()
-        ),
+        "roc_auc": float(roc_auc_score(labels, probabilities)),
+        "mean_predicted_probability": float(probabilities.mean()),
+        "observed_failure_rate": float(labels.mean()),
     }
 
 
@@ -258,10 +244,7 @@ def cross_validate_methods(dataframe):
         random_state=RANDOM_SEED,
     )
 
-    predictions = {
-        method: np.full(len(dataframe), np.nan)
-        for method in METHODS
-    }
+    predictions = {method: np.full(len(dataframe), np.nan) for method in METHODS}
 
     for train_indices, validation_indices in splitter.split(
         scores.reshape(-1, 1),
@@ -272,9 +255,7 @@ def cross_validate_methods(dataframe):
         train_labels = labels[train_indices]
 
         if len(np.unique(train_labels)) != 2:
-            raise ValueError(
-                "Calibration fold lacks both classes"
-            )
+            raise ValueError("Calibration fold lacks both classes")
 
         for method in METHODS:
             model = fit_calibrator(
@@ -283,21 +264,17 @@ def cross_validate_methods(dataframe):
                 train_labels,
             )
 
-            predictions[method][validation_indices] = (
-                predict_calibrated(
-                    method,
-                    model,
-                    scores[validation_indices],
-                )
+            predictions[method][validation_indices] = predict_calibrated(
+                method,
+                model,
+                scores[validation_indices],
             )
 
     results = {}
 
     for method, probabilities in predictions.items():
         if not np.isfinite(probabilities).all():
-            raise ValueError(
-                f"Incomplete predictions: {method}"
-            )
+            raise ValueError(f"Incomplete predictions: {method}")
 
         results[method] = evaluate_probabilities(
             labels,
@@ -391,14 +368,10 @@ def main():
     test = load_predictions(TEST_FILE)
 
     if len(validation) != 19738:
-        raise ValueError(
-            "Expected corrected validation dataset"
-        )
+        raise ValueError("Expected corrected validation dataset")
 
     if int(validation["failed"].sum()) != 37:
-        raise ValueError(
-            "Unexpected validation failure count"
-        )
+        raise ValueError("Unexpected validation failure count")
 
     if len(test) != 27786:
         raise ValueError("Unexpected test dataset size")
@@ -410,9 +383,7 @@ def main():
     test_runs = set(test["run_id"])
 
     if validation_runs.intersection(test_runs):
-        raise ValueError(
-            "Validation and test runs overlap"
-        )
+        raise ValueError("Validation and test runs overlap")
 
     validation_end = pd.to_datetime(
         validation["timestamp"],
@@ -425,13 +396,9 @@ def main():
     ).min()
 
     if validation_end >= test_start:
-        raise ValueError(
-            "Invalid chronological partition boundary"
-        )
+        raise ValueError("Invalid chronological partition boundary")
 
-    validation_results = cross_validate_methods(
-        validation
-    )
+    validation_results = cross_validate_methods(validation)
 
     selected_method = min(
         METHODS,
@@ -441,21 +408,13 @@ def main():
         ),
     )
 
-    validation_scores = validation[
-        "failure_score"
-    ].to_numpy()
+    validation_scores = validation["failure_score"].to_numpy()
 
-    validation_labels = validation[
-        "failed"
-    ].to_numpy()
+    validation_labels = validation["failed"].to_numpy()
 
-    test_scores = test[
-        "failure_score"
-    ].to_numpy()
+    test_scores = test["failure_score"].to_numpy()
 
-    test_labels = test[
-        "failed"
-    ].to_numpy()
+    test_labels = test["failed"].to_numpy()
 
     models = {}
     test_predictions = {}
@@ -484,23 +443,21 @@ def main():
             probabilities,
         )
 
-        summary_records.append({
-            "method": method,
-            **test_results[method],
-        })
+        summary_records.append(
+            {
+                "method": method,
+                **test_results[method],
+            }
+        )
 
         test[f"probability_{method}"] = probabilities
 
-    test["calibrated_failure_probability"] = (
-        test_predictions[selected_method]
-    )
+    test["calibrated_failure_probability"] = test_predictions[selected_method]
 
-    validation["calibrated_failure_probability"] = (
-        predict_calibrated(
-            selected_method,
-            models[selected_method],
-            validation_scores,
-        )
+    validation["calibrated_failure_probability"] = predict_calibrated(
+        selected_method,
+        models[selected_method],
+        validation_scores,
     )
 
     summary = pd.DataFrame(summary_records)
@@ -516,8 +473,7 @@ def main():
     )
 
     validation.to_csv(
-        CALIBRATION_DIR
-        / "calibrated_validation_predictions.csv",
+        CALIBRATION_DIR / "calibrated_validation_predictions.csv",
         index=False,
     )
 
@@ -526,9 +482,7 @@ def main():
             "method": selected_method,
             "model": models[selected_method],
             "input_column": "failure_score",
-            "output_column": (
-                "calibrated_failure_probability"
-            ),
+            "output_column": ("calibrated_failure_probability"),
         },
         MODELS_DIR / "probability_calibrator.joblib",
     )
@@ -546,32 +500,22 @@ def main():
         "selected_method": selected_method,
         "selection_metric": "brier_score",
         "selection_partition": "validation",
-        "validation_strategy": (
-            "three_fold_stratified_group_cross_validation"
-        ),
+        "validation_strategy": ("three_fold_stratified_group_cross_validation"),
         "group_column": "run_id",
         "validation_rows": len(validation),
-        "validation_failures": int(
-            validation_labels.sum()
-        ),
+        "validation_failures": int(validation_labels.sum()),
         "test_rows": len(test),
         "test_failures": int(test_labels.sum()),
         "validation_results": validation_results,
         "test_results": test_results,
-        "selected_method_test_results": (
-            test_results[selected_method]
-        ),
+        "selected_method_test_results": (test_results[selected_method]),
         "test_data_used_for_fitting": False,
         "original_model_retrained": False,
         "original_predictions_preserved": True,
-        "elapsed_seconds": (
-            time.perf_counter() - started
-        ),
+        "elapsed_seconds": (time.perf_counter() - started),
     }
 
-    report_path = (
-        CALIBRATION_DIR / "calibration_report.json"
-    )
+    report_path = CALIBRATION_DIR / "calibration_report.json"
 
     report_path.write_text(
         json.dumps(report, indent=4),
@@ -584,10 +528,7 @@ def main():
 
     print("\nValidation Cross-Validation Results")
 
-    print(
-        pd.DataFrame(validation_results)
-        .T.to_string()
-    )
+    print(pd.DataFrame(validation_results).T.to_string())
 
     print("\nSelected method:", selected_method)
 
