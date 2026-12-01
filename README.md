@@ -2,85 +2,169 @@
 
 ### AI-Assisted CI Test Prioritization and Runtime-Budget Optimization
 
-![Python](https://img.shields.io/badge/Python-3.14-blue?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
-![Qiskit](https://img.shields.io/badge/Qiskit-Quantum-6929C4?logo=qiskit)
-![Tests](https://img.shields.io/badge/Frontend_Tests-20%2F20-brightgreen)
-![GitHub Actions](https://github.com/karthikkb0580-cmd/Quant-CI/actions/workflows/ci.yml/badge.svg)
+[![Live Website](https://img.shields.io/badge/Live_Website-Coming_Soon-2563EB?style=for-the-badge&logo=vercel)](https://your-quantci-site.vercel.app)
+[![GitHub Actions](https://github.com/karthikkb0580-cmd/Quant-CI/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikkb0580-cmd/Quant-CI/actions)
 
-## 1. Project Overview
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
+![Qiskit](https://img.shields.io/badge/Qiskit-Research-6929C4?logo=qiskit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine_Learning-scikit--learn-F7931E)
+![Dataset](https://img.shields.io/badge/Dataset-706%2C691_Records-success)
+![Frontend Tests](https://img.shields.io/badge/Frontend_Tests-20%2F20-brightgreen)
 
-QuantCI is an AI-assisted software engineering platform designed to improve Continuous Integration (CI) workflows through intelligent test prioritization, historical failure prediction, repository analysis, and runtime-budget optimization.
+**Live Website:** [https://your-quantci-site.vercel.app](https://your-quantci-site.vercel.app)
 
-Instead of executing every available test after every code change, QuantCI identifies relevant and high-risk tests and selects a subset that fits within a specified execution-time budget.
+*The website URL is a placeholder and will be updated after successful deployment.*
 
-The project combines software engineering, machine learning, classical optimization, and experimental quantum computing.
+**GitHub Repository:** [Quant-CI](https://github.com/karthikkb0580-cmd/Quant-CI)
+
+> Intelligent test selection for efficient continuous integration through historical intelligence, repository analysis, machine learning and optimization.
+
+---
+
+## Table of Contents
+
+- [Overview](#1-overview)
+- [Key Results](#2-key-results)
+- [Problem Statement](#3-problem-statement)
+- [Project Objectives](#4-project-objectives)
+- [Features](#5-features)
+- [Complete System Architecture](#6-complete-system-architecture)
+- [Technology Stack](#7-technology-stack)
+- [Dataset Information](#8-dataset-information)
+- [Machine Learning Methodology](#9-machine-learning-methodology)
+- [Mathematical Formulation](#10-mathematical-formulation)
+- [Research Results](#11-research-results)
+- [Quantum Computing Research](#12-quantum-computing-research)
+- [Duration Estimation](#13-duration-estimation)
+- [Project Structure](#14-project-structure)
+- [Installation](#15-installation)
+- [Running the Application](#16-running-the-application)
+- [API Documentation](#17-api-documentation)
+- [Testing and Validation](#18-testing-and-validation)
+- [Continuous Integration](#19-continuous-integration)
+- [Cloud Deployment](#20-cloud-deployment)
+- [Security](#21-security)
+- [Evaluation Artifacts](#22-evaluation-artifacts)
+- [Limitations](#23-limitations)
+- [Future Enhancements](#24-future-enhancements)
+- [Documentation](#25-documentation)
+- [Project Status](#26-project-status)
+- [Author](#27-author)
+- [License](#28-license)
+
+---
+
+## 1. Overview
+
+QuantCI is a research-oriented developer intelligence platform designed to improve Continuous Integration (CI) workflows through repository analysis, historical test failure estimation, runtime-constrained test selection, machine learning and experimental quantum computing.
+
+Traditional CI systems frequently execute complete test suites after code changes, which may introduce unnecessary computational overhead and delayed developer feedback.
+
+QuantCI analyzes historical test execution records and repository information to identify relevant and high-risk tests. It selects a subset of candidate tests within a specified runtime budget.
+
+The project combines:
+
+- Software engineering
+- Artificial intelligence
+- Machine learning
+- Repository intelligence
+- Classical optimization
+- Quantum computing research
+- Automated software testing
+- Full-stack application development
+- Cloud deployment
+
+The live application implements historical intelligence and greedy test selection. Automatic ML inference and quantum optimization are evaluated separately in the offline research pipeline.
+
+---
 
 ## 2. Key Results
 
-| Metric | Result |
+| Metric | Recorded Result |
 |---|---:|
 | Historical execution records | 706,691 |
+| Historical repositories | 2 |
 | ActiveMQ execution records | 159,402 |
 | HBase execution records | 547,289 |
-| Historical repositories | 2 |
+| Held-out build groups | 141 |
+| Held-out candidate executions | 138,322 |
 | Held-out observed failures | 73 |
+| Failures detected at 5% runtime budget | 35 / 73 |
+| Failures detected at 10% runtime budget | 46 / 73 |
+| Failures detected at 25% runtime budget | 58 / 73 |
+| Failures detected at 50% runtime budget | 67 / 73 |
 | Failure recall at 5% runtime budget | 47.95% |
 | Failure recall at 10% runtime budget | 63.01% |
 | Failure recall at 25% runtime budget | 79.45% |
 | Failure recall at 50% runtime budget | 91.78% |
-| Failure recall at 100% runtime budget | 100% |
-| Historical local Python tests passed | 701 |
-| Frontend unit tests passed | 20 |
-| Historical browser tests passed | 11 |
+| Failure recall at 100% runtime budget | 100.00% |
+| Random baseline seeds per repository and budget | 30 |
+| Duration-estimator validation records | 20,000 |
+| Previously recorded Python tests passed | 701 |
+| Latest local frontend tests passed | 20 / 20 |
+| Previously recorded browser tests passed | 11 |
 | Latest local frontend build time | 2.56 seconds |
 | Frontend modules transformed | 1,618 |
 
-The research results represent retrospective evaluations under estimated runtime budgets rather than measured production CI wall-clock savings.
+These results represent retrospective evaluation under estimated execution-time budgets.
+
+They do not establish equivalent reductions in measured CI wall-clock execution time.
+
+---
 
 ## 3. Problem Statement
 
-Modern software repositories contain large test suites that can require significant execution time and computational resources.
+Modern software repositories contain extensive test suites that can require significant execution time and computational resources.
 
-Traditional CI systems frequently execute complete test suites regardless of the scope or risk of individual code changes.
+Traditional CI approaches introduce several challenges:
 
-This introduces several challenges:
-
-- Increased CI execution time
+- Long test execution times
 - Delayed developer feedback
-- Higher computational costs
+- Increased computational costs
 - Redundant test execution
 - Inefficient resource utilization
 - Delayed detection of software failures
+- Limited prioritization of high-risk tests
+- Difficulty analyzing large software repositories
 
-QuantCI addresses these challenges using historical test intelligence and budget-constrained test selection.
+QuantCI addresses these challenges through historical failure intelligence, repository analysis and runtime-constrained test optimization.
+
+---
 
 ## 4. Project Objectives
 
-- Identify high-risk software tests.
-- Analyze repositories and source code.
-- Discover test dependencies.
-- Predict test failure risk using historical information.
-- Estimate test execution duration.
-- Optimize test selection under runtime constraints.
-- Compare machine learning and historical baselines.
-- Evaluate classical and quantum optimization techniques.
-- Provide an interactive software analysis platform.
+1. Analyze software repositories and source files.
+2. Identify relevant software tests.
+3. Analyze dependencies and test impact.
+4. Estimate historical test failure risk.
+5. Estimate test execution duration.
+6. Select tests under predefined runtime constraints.
+7. Compare machine learning and historical baselines.
+8. Evaluate classical optimization techniques.
+9. Explore quantum optimization approaches.
+10. Provide measurable and reproducible research results.
+11. Develop an interactive developer intelligence platform.
 
-## 5. Key Features
+---
+
+## 5. Features
 
 ### Repository Intelligence
 
 - Public GitHub repository analysis
 - Project ZIP analysis
-- Python source code inspection
+- Python source file inspection
 - Jupyter Notebook inspection
-- Static source analysis
+- Static source code analysis
 - Test discovery
-- Dependency-aware test impact analysis
+- Dependency analysis
+- Test impact analysis
 - Source-level risk identification
+- Ordered validation recommendations
 
 ### Machine Learning Intelligence
 
@@ -95,13 +179,14 @@ QuantCI addresses these challenges using historical test intelligence and budget
 
 ### Test Optimization
 
-- Runtime-budget configuration
-- Risk-based test prioritization
+- Configurable runtime budgets
+- Manual risk scoring
+- Historical risk scoring
 - Greedy optimization
 - Risk-per-second selection
-- OR-Tools optimization experiments
-- Classical algorithm benchmarking
-- Estimated runtime savings
+- Classical optimization research
+- OR-Tools benchmarking
+- Estimated runtime reduction
 
 ### Quantum Computing Research
 
@@ -112,93 +197,342 @@ QuantCI addresses these challenges using historical test intelligence and budget
 - Hybrid classical-quantum experiments
 - Classical versus quantum benchmarking
 
-Quantum optimization is an experimental research component and does not establish quantum advantage.
+### Historical Data Management
+
+- PostgreSQL-based application history
+- SQLite-based offline research compatibility
+- Historical data migration
+- Database schema management
+- Training-only historical scoring
+- CSV history previews
 
 ### Interactive Dashboard
 
-- React-based user interface
+- Responsive React interface
+- Professional landing page
+- Developer workspace
 - Project review workspace
 - Test optimization workspace
 - Historical evaluation visualization
-- Manual risk scoring
-- Historical risk scoring
-- CSV history preview
-- Responsive application interface
+- Interactive results
 
-## 6. System Architecture
+---
+
+## 6. Complete System Architecture
+
+The architecture integrates the live application, repository intelligence, historical data, machine learning research, classical optimization, quantum experiments, automated testing and proposed cloud deployment.
+
+Dashed deployment links represent proposed infrastructure that has not yet been verified.
 
 ```mermaid
-flowchart TD
-    A[User] --> B[React Frontend]
-    B --> C[FastAPI Backend]
+flowchart TB
 
-    C --> D[Repository Intelligence]
-    C --> E[Historical Intelligence]
-    C --> F[Test Impact Analysis]
-    C --> G[Optimization Engine]
+    USER["Developer / User"]
 
-    D --> H[Static Analysis]
-    D --> I[Test Discovery]
+    USER --> WEBSITE["Public HTTPS Website"]
 
-    E --> J[(PostgreSQL Database)]
-    E --> K[Historical Risk Estimation]
-    E --> L[Duration Estimation]
+    subgraph FRONTEND["Frontend Application"]
 
-    K --> G
-    L --> G
-    F --> G
+        UI["React + Vite"]
+        LANDING["Landing Page"]
+        DASHBOARD["Dashboard"]
+        PROJECTS["Project Review"]
+        OPTIMIZER["Test Optimizer"]
+        RESULTS["Evaluation Visualization"]
 
-    G --> M[Greedy Test Selection]
-    M --> N[Optimization Results]
-    N --> B
+        UI --> LANDING
+        UI --> DASHBOARD
+        UI --> PROJECTS
+        UI --> OPTIMIZER
+        UI --> RESULTS
 
-    O[Offline Research Pipeline] --> P[Machine Learning]
-    O --> Q[Classical Optimization]
-    O --> R[Quantum Optimization]
+    end
 
-    P --> S[Evaluation Artifacts]
-    Q --> S
-    R --> S
+    WEBSITE --> UI
+
+    subgraph BACKEND["FastAPI Backend"]
+
+        API["API Router"]
+        VALIDATION["Request Validation"]
+        SECURITY["Security Controls"]
+        HEALTH["Health and Readiness"]
+        SESSION["Temporary Upload Sessions"]
+
+        API --> VALIDATION
+        API --> SECURITY
+        API --> HEALTH
+        API --> SESSION
+
+    end
+
+    UI <-->|"REST API / JSON"| API
+
+    subgraph INTELLIGENCE["Repository Intelligence"]
+
+        GITHUB["Public GitHub Repository"]
+        ZIP["Project ZIP"]
+        PYTHON["Python Source"]
+        NOTEBOOK["Jupyter Notebook"]
+
+        STATIC["Static Source Analysis"]
+        DISCOVERY["Test Discovery"]
+        DEPENDENCY["Dependency Analysis"]
+        IMPACT["Test Impact Analysis"]
+        REVIEW["Project Review Report"]
+
+        GITHUB --> STATIC
+        ZIP --> STATIC
+        PYTHON --> STATIC
+        NOTEBOOK --> STATIC
+
+        STATIC --> DISCOVERY
+        DISCOVERY --> DEPENDENCY
+        DEPENDENCY --> IMPACT
+        IMPACT --> REVIEW
+
+    end
+
+    SESSION --> ZIP
+    SESSION --> PYTHON
+    SESSION --> NOTEBOOK
+    API --> GITHUB
+    REVIEW --> API
+
+    subgraph DATA["Historical Data Pipeline"]
+
+        ACTIVEMQ["ActiveMQ<br/>159,402 Records"]
+        HBASE["HBase<br/>547,289 Records"]
+        DATASET["706,691 Historical Executions"]
+
+        NORMALIZE["Data Normalization"]
+        SQLITE[("SQLite Research Database")]
+        POSTGRES[("PostgreSQL Application Database")]
+        SPLIT["Chronological Commit-Disjoint Split"]
+
+        ACTIVEMQ --> DATASET
+        HBASE --> DATASET
+
+        DATASET --> NORMALIZE
+        NORMALIZE --> SQLITE
+        SQLITE --> SPLIT
+        SQLITE -. "Verified Migration" .-> POSTGRES
+
+    end
+
+    subgraph LIVEOPT["Live Optimization Engine"]
+
+        MANUAL["Manual Candidate Risk"]
+        HISTORY["Historical Training Data"]
+        CSV["Session CSV History"]
+        RISK["Failure Risk Estimation"]
+        DURATION["Estimated Test Duration"]
+        BUDGET["Runtime Budget"]
+        GREEDY["Greedy Risk-per-Second Selection"]
+        SELECTED["Selected Test Subset"]
+        REPORT["Optimization Results"]
+
+        MANUAL --> GREEDY
+        HISTORY --> RISK
+        HISTORY --> DURATION
+        CSV --> RISK
+        RISK --> GREEDY
+        DURATION --> GREEDY
+        BUDGET --> GREEDY
+        GREEDY --> SELECTED
+        SELECTED --> REPORT
+
+    end
+
+    POSTGRES --> HISTORY
+    SPLIT -->|"Training Commit Manifest"| HISTORY
+
+    API --> MANUAL
+    API --> HISTORY
+    API --> CSV
+    API --> BUDGET
+
+    REPORT --> API
+
+    subgraph RESEARCH["Offline Research Pipeline"]
+
+        FEATURES["Feature Engineering"]
+
+        BASELINE["Historical Failure Baseline"]
+
+        ML["Logistic Regression"]
+
+        CLASSICAL["Classical Optimization"]
+        ORTOOLS["OR-Tools"]
+        CLASSICALGREEDY["Greedy Algorithm"]
+
+        QUANTUM["Quantum Optimization"]
+        QUBO["QUBO Formulation"]
+        ISING["Ising Hamiltonian"]
+        QAOA["QAOA Simulation"]
+        HYBRID["Hybrid Optimization"]
+
+        BENCHMARK["Experimental Benchmarking"]
+        METRICS["Recall / Precision / ROC-AUC / Runtime"]
+        EVALUATION["Held-Out Evaluation"]
+        ARTIFACTS["Versioned Research Artifacts"]
+
+        FEATURES --> BASELINE
+        FEATURES --> ML
+        FEATURES --> CLASSICAL
+        FEATURES --> QUANTUM
+
+        CLASSICAL --> ORTOOLS
+        CLASSICAL --> CLASSICALGREEDY
+
+        QUANTUM --> QUBO
+        QUBO --> ISING
+        ISING --> QAOA
+        QAOA --> HYBRID
+
+        BASELINE --> BENCHMARK
+        ML --> BENCHMARK
+        ORTOOLS --> BENCHMARK
+        CLASSICALGREEDY --> BENCHMARK
+        QAOA --> BENCHMARK
+        HYBRID --> BENCHMARK
+
+        BENCHMARK --> METRICS
+        METRICS --> EVALUATION
+        EVALUATION --> ARTIFACTS
+
+    end
+
+    SPLIT --> FEATURES
+
+    subgraph DEVOPS["Testing and Cloud Deployment"]
+
+        REPO["GitHub Repository"]
+        CI["GitHub Actions"]
+
+        PYTEST["pytest"]
+        RUFF["Ruff"]
+        ESLINT["ESLint"]
+        PRETTIER["Prettier"]
+        VITEST["Vitest"]
+        BUILD["Production Build"]
+
+        VERIFIED["Validated Revision"]
+
+        VERCEL["Vercel Frontend"]
+        RENDER["Render FastAPI Backend"]
+        NEON[("Neon PostgreSQL")]
+        DOCKER["Docker Container"]
+
+        REPO --> CI
+
+        CI --> PYTEST
+        CI --> RUFF
+        CI --> ESLINT
+        CI --> PRETTIER
+        CI --> VITEST
+        CI --> BUILD
+
+        PYTEST --> VERIFIED
+        RUFF --> VERIFIED
+        ESLINT --> VERIFIED
+        PRETTIER --> VERIFIED
+        VITEST --> VERIFIED
+        BUILD --> VERIFIED
+
+        VERIFIED -.-> VERCEL
+        VERIFIED -.-> DOCKER
+        DOCKER -.-> RENDER
+
+        VERCEL -. "API Proxy" .-> RENDER
+        RENDER -.-> NEON
+
+    end
+
+    VERCEL -.-> WEBSITE
+    RENDER -.-> API
+    NEON -.-> POSTGRES
+
+    classDef user fill:#334155,stroke:#1e293b,color:#ffffff
+    classDef frontend fill:#2563eb,stroke:#1d4ed8,color:#ffffff
+    classDef backend fill:#059669,stroke:#047857,color:#ffffff
+    classDef database fill:#7c3aed,stroke:#6d28d9,color:#ffffff
+    classDef intelligence fill:#0284c7,stroke:#0369a1,color:#ffffff
+    classDef optimizer fill:#0891b2,stroke:#0e7490,color:#ffffff
+    classDef machine fill:#d97706,stroke:#b45309,color:#ffffff
+    classDef quantum fill:#9333ea,stroke:#7e22ce,color:#ffffff
+    classDef devops fill:#475569,stroke:#334155,color:#ffffff
+
+    class USER,WEBSITE user
+    class UI,LANDING,DASHBOARD,PROJECTS,OPTIMIZER,RESULTS frontend
+    class API,VALIDATION,SECURITY,HEALTH,SESSION backend
+    class ACTIVEMQ,HBASE,DATASET,NORMALIZE,SQLITE,POSTGRES,SPLIT,NEON database
+    class GITHUB,ZIP,PYTHON,NOTEBOOK,STATIC,DISCOVERY,DEPENDENCY,IMPACT,REVIEW intelligence
+    class MANUAL,HISTORY,CSV,RISK,DURATION,BUDGET,GREEDY,SELECTED,REPORT optimizer
+    class FEATURES,BASELINE,ML,CLASSICAL,ORTOOLS,CLASSICALGREEDY,BENCHMARK,METRICS,EVALUATION,ARTIFACTS machine
+    class QUANTUM,QUBO,ISING,QAOA,HYBRID quantum
+    class REPO,CI,PYTEST,RUFF,ESLINT,PRETTIER,VITEST,BUILD,VERIFIED,VERCEL,RENDER,DOCKER devops
 ```
+
+The live application and offline research pipeline are intentionally separated. The architecture does not imply that automatic machine learning inference or quantum optimization is currently integrated into the live application.
+
+---
 
 ## 7. Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Python 3.14 |
-| Frontend | React, Vite, JavaScript |
+| Programming Languages | Python, JavaScript |
+| Python Version | 3.14 |
+| Frontend | React, Vite |
+| UI and Animation | GSAP, Lucide, CSS |
 | Backend | FastAPI, Uvicorn |
 | Database | PostgreSQL, SQLite |
 | ORM | SQLAlchemy |
+| Database Driver | psycopg |
 | Database Migration | Alembic |
 | Machine Learning | scikit-learn |
-| Data Processing | NumPy, Pandas |
+| Data Processing | NumPy, pandas |
 | Classical Optimization | OR-Tools, Greedy Algorithms |
 | Quantum Computing | Qiskit, Qiskit Aer |
+| Quantum Algorithms | QAOA |
 | Visualization | Matplotlib, Plotly |
 | Backend Testing | pytest |
 | Frontend Testing | Vitest |
 | Browser Testing | Playwright |
 | Accessibility Testing | axe-core |
 | Python Code Quality | Ruff |
-| Frontend Code Quality | ESLint, Prettier |
-| Containerization | Docker |
+| JavaScript Code Quality | ESLint |
+| Code Formatting | Prettier |
+| Containerization | Docker, Docker Compose |
 | Continuous Integration | GitHub Actions |
+| Proposed Frontend Hosting | Vercel |
+| Proposed Backend Hosting | Render |
+| Proposed Cloud Database | Neon PostgreSQL |
 | Version Control | Git, GitHub |
+
+---
 
 ## 8. Dataset Information
 
 QuantCI uses historical Continuous Integration execution records from real-world Apache software repositories.
 
-| Repository | Execution Records | Dataset Contribution |
+### Dataset Distribution
+
+| Repository | Historical Records | Dataset Contribution |
 |---|---:|---:|
 | Apache ActiveMQ | 159,402 | 22.56% |
 | Apache HBase | 547,289 | 77.44% |
-| Total | 706,691 | 100% |
+| Total | 706,691 | 100.00% |
 
-### Dataset Processing
+### Held-Out Dataset
 
-The research pipeline includes:
+| Repository | Build Groups | Candidate Executions | Observed Failures |
+|---|---:|---:|---:|
+| ActiveMQ | 59 | 49,557 | 48 |
+| HBase | 82 | 88,765 | 25 |
+| Total | 141 | 138,322 | 73 |
+
+### Dataset Processing Pipeline
 
 1. Historical data extraction
 2. Data normalization
@@ -206,24 +540,36 @@ The research pipeline includes:
 4. Commit grouping
 5. Chronological partitioning
 6. Feature engineering
-7. Historical risk estimation
-8. Model training
+7. Historical failure estimation
+8. Machine learning evaluation
 9. Runtime-budget optimization
 10. Held-out evaluation
 
-Chronological and commit-disjoint partitions are used to reduce temporal data leakage.
+### Data Leakage Prevention
+
+The research pipeline uses chronological and commit-disjoint partitions to reduce temporal data leakage.
+
+Historical API scoring uses training-partition commits only.
+
+Validation and held-out test partitions are excluded from online historical scoring.
+
+---
 
 ## 9. Machine Learning Methodology
 
-QuantCI evaluates historical failure prediction and machine learning ranking approaches.
+QuantCI evaluates historical failure prediction and supervised machine learning ranking approaches.
 
-### Historical Baseline
+### Historical Failure Baseline
 
-The historical baseline estimates test failure risk using previous execution outcomes.
+The historical baseline estimates test failure risk using previously observed test execution outcomes.
 
 ### Logistic Regression
 
 Logistic regression is evaluated as a supervised machine learning approach for ranking tests according to estimated failure probability.
+
+### Feature Engineering
+
+The research pipeline evaluates historical information and derived features relevant to test failure estimation.
 
 ### Evaluation Metrics
 
@@ -238,13 +584,19 @@ Logistic regression is evaluated as a supervised machine learning approach for r
 - Budget Utilization
 - Optimization Execution Time
 
-The logistic regression model improved ranking metrics in reported validation experiments. However, the historical baseline performed better in the evaluated greedy runtime-budget selection experiments.
+### Machine Learning Findings
 
-Automatic ML inference is not currently integrated into the frontend optimization workflow.
+Logistic regression improved ranking metrics in the reported validation experiments.
 
-## 10. Runtime-Budget Optimization
+However, historical baseline scores performed better in the evaluated greedy runtime-budget selection experiments.
 
-The optimization problem selects a subset of tests that maximizes estimated failure risk coverage while satisfying a runtime constraint.
+Automatic machine learning inference is not currently connected to the live frontend optimization workflow.
+
+---
+
+## 10. Mathematical Formulation
+
+QuantCI formulates test selection as a budget-constrained optimization problem.
 
 ### Objective Function
 
@@ -252,53 +604,57 @@ $$
 \max \sum_{i=1}^{n} p_i x_i
 $$
 
-Subject to:
+### Runtime Constraint
 
 $$
 \sum_{i=1}^{n} t_i x_i \leq B
 $$
 
-Where:
+### Binary Decision Variable
+
+$$
+x_i \in \{0,1\}
+$$
+
+### Mathematical Symbols
 
 | Symbol | Description |
 |---|---|
-| p_i | Estimated failure risk of test i |
-| t_i | Estimated execution duration |
-| x_i | Binary test selection variable |
-| B | Available runtime budget |
-| n | Number of candidate tests |
+| $p_i$ | Estimated failure risk of test i |
+| $t_i$ | Estimated execution duration |
+| $x_i$ | Binary test-selection variable |
+| $B$ | Available runtime budget |
+| $n$ | Number of candidate tests |
 
-The deployed greedy selection approach prioritizes tests using estimated risk per unit of execution time.
+### Greedy Ranking Function
 
 $$
 Score_i = \frac{p_i}{t_i}
 $$
 
-## 11. Held-Out Evaluation Results
+Tests are prioritized according to estimated failure risk per unit of execution time.
 
-The held-out evaluation contains 73 observed failures.
+Candidates are selected while satisfying the available runtime budget.
 
-| Repository | Observed Failures |
-|---|---:|
-| ActiveMQ | 48 |
-| HBase | 25 |
-| Total | 73 |
+The greedy approach is computationally efficient but is not guaranteed to find the exact global optimum.
 
-### Failure Detection Recall
+---
 
-| Estimated Runtime Budget | QuantCI | Shortest-First | Random (Single Seed) |
-|---|---:|---:|---:|
-| 5% | 47.95% | 28.77% | 5.48% |
-| 10% | 63.01% | 30.14% | 8.22% |
-| 25% | 79.45% | 57.53% | 26.03% |
-| 50% | 91.78% | 75.34% | 46.58% |
-| 100% | 100.00% | 100.00% | 100.00% |
+## 11. Research Results
 
-### Number of Failures Detected
+### Held-Out Failure Detection Recall
 
-The following counts are derived from the reported recall percentages and the 73 observed failures.
+| Estimated Runtime Budget | QuantCI | Shortest-First | Random (Single Seed) | Random (30-Seed Mean) |
+|---|---:|---:|---:|---:|
+| 5% | 47.95% | 28.77% | 5.48% | 7.81% |
+| 10% | 63.01% | 30.14% | 8.22% | 13.56% |
+| 25% | 79.45% | 57.53% | 26.03% | 28.77% |
+| 50% | 91.78% | 75.34% | 46.58% | 53.20% |
+| 100% | 100.00% | 100.00% | 100.00% | 100.00% |
 
-| Runtime Budget | QuantCI | Shortest-First | Random |
+### Failures Detected
+
+| Runtime Budget | QuantCI | Shortest-First | Random (Single Seed) |
 |---|---:|---:|---:|
 | 5% | 35 / 73 | 21 / 73 | 4 / 73 |
 | 10% | 46 / 73 | 22 / 73 | 6 / 73 |
@@ -308,43 +664,58 @@ The following counts are derived from the reported recall percentages and the 73
 
 ### Recall Improvement
 
-| Runtime Budget | Improvement Over Shortest-First | Improvement Over Random |
+| Runtime Budget | Improvement Over Shortest-First | Improvement Over Random (30-Seed Mean) |
 |---|---:|---:|
-| 5% | +19.18 percentage points | +42.47 percentage points |
-| 10% | +32.87 percentage points | +54.79 percentage points |
-| 25% | +21.92 percentage points | +53.42 percentage points |
-| 50% | +16.44 percentage points | +45.20 percentage points |
-| 100% | 0.00 percentage points | 0.00 percentage points |
+| 5% | +19.18 pp | +40.14 pp |
+| 10% | +32.88 pp | +49.45 pp |
+| 25% | +21.92 pp | +50.68 pp |
+| 50% | +16.44 pp | +38.58 pp |
+| 100% | 0.00 pp | 0.00 pp |
 
-### Research Findings
+The improvement values are expressed in percentage points and calculated using unrounded source results.
 
-- QuantCI detected 46 out of 73 failures using a 10% estimated runtime budget.
-- QuantCI detected 58 out of 73 failures using a 25% estimated runtime budget.
-- QuantCI detected 67 out of 73 failures using a 50% estimated runtime budget.
-- QuantCI outperformed shortest-first and single-seed random selection at every evaluated budget below 100%.
-- Random selection was additionally evaluated across 30 seeds per repository and runtime budget.
+### Repository-Level Evaluation
 
-These results do not establish equivalent reductions in actual CI wall-clock execution time.
+| Runtime Budget | ActiveMQ Recall | HBase Recall |
+|---|---:|---:|
+| 5% | 56.25% (27/48) | 32.00% (8/25) |
+| 10% | 75.00% (36/48) | 40.00% (10/25) |
+| 25% | 91.67% (44/48) | 56.00% (14/25) |
+| 50% | 95.83% (46/48) | 84.00% (21/25) |
+| 100% | 100.00% (48/48) | 100.00% (25/25) |
 
-## 12. Historical Duration Estimation
+### Major Research Findings
 
-QuantCI supports historical test duration estimation using:
+- QuantCI detected 35 of 73 observed failures within a 5% estimated runtime budget.
+- QuantCI detected 46 of 73 observed failures within a 10% estimated runtime budget.
+- QuantCI detected 58 of 73 observed failures within a 25% estimated runtime budget.
+- QuantCI detected 67 of 73 observed failures within a 50% estimated runtime budget.
+- QuantCI achieved 63.01% recall at a 10% estimated runtime budget.
+- QuantCI achieved 91.78% recall at a 50% estimated runtime budget.
+- QuantCI outperformed shortest-first selection at every evaluated budget below 100%.
+- QuantCI outperformed the 30-seed random baseline mean at every evaluated budget below 100%.
 
-- Test-specific historical median duration
-- Global historical median for unseen tests
-- Explicit cold-start handling
-- Timestamp-based historical processing
-- Experimental completion-aware estimation
+### Research Interpretation
 
-The duration estimator validation processed 20,000 historical records in timestamp batches.
+The results demonstrate the potential of historical intelligence for runtime-constrained test selection.
 
-The completion-aware adapter remains experimental and is not integrated into the production feature-generation pipeline.
+The results do not establish guaranteed performance on future repositories or equivalent reductions in actual CI wall-clock execution time.
 
-## 13. Quantum Optimization Research
+ActiveMQ's validation partition contains only six observed failures, which limits statistical confidence.
 
-QuantCI explores quantum approaches to runtime-constrained test selection.
+### Research Sources
 
-The experimental workflow includes:
+- [Held-Out Comparison](results/evaluation/heldout_comparison_v2.csv)
+- [Method Comparison](results/evaluation/method_comparison_v2.json)
+- [Random Multiseed Evaluation](results/evaluation/random_multiseed_v2.csv)
+
+---
+
+## 12. Quantum Computing Research
+
+QuantCI explores experimental quantum optimization approaches for software test selection.
+
+### Quantum Research Pipeline
 
 1. Candidate test selection
 2. QUBO formulation
@@ -365,19 +736,65 @@ The experimental workflow includes:
 | E3 | Increased circuit depth |
 | E4 | Increased optimization iterations |
 
-Experiments include random seeds 42, 123, and 2026.
+### Experimental Random Seeds
 
-The quantum component is intended for comparative research rather than production test selection.
+| Seed |
+|---:|
+| 42 |
+| 123 |
+| 2026 |
 
-No quantum speedup or quantum advantage is claimed.
+### Quantum Technologies
+
+- Qiskit
+- Qiskit Aer
+- Qiskit Algorithms
+- QAOA
+- QUBO
+- Ising Hamiltonians
+- Hybrid classical-quantum optimization
+
+Quantum optimization remains an offline research component.
+
+No quantum advantage, quantum hardware speedup or production quantum optimization capability is claimed.
+
+---
+
+## 13. Duration Estimation
+
+QuantCI supports historical test duration estimation using:
+
+- Test-specific historical median duration
+- Global historical median for previously unseen tests
+- Explicit cold-start handling
+- Timestamp-based historical processing
+- Experimental completion-aware estimation
+
+### Recorded Validation Results
+
+| Metric | Result |
+|---|---:|
+| Duration-estimator validation records | 20,000 |
+| Historical median estimation | Implemented |
+| Global median fallback | Implemented |
+| Cold-start handling | Implemented |
+| Completion-aware adapter | Experimental |
+
+The completion-aware adapter is not integrated into the existing production feature-generation pipeline.
+
+The SQLite research database does not separately retain completion timestamps.
+
+---
 
 ## 14. Project Structure
 
 ```text
 Quant-CI/
+│
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -387,7 +804,9 @@ Quant-CI/
 │   │   ├── uploads/
 │   │   ├── database.py
 │   │   └── main.py
+│   ├── migrations/
 │   └── tests/
+│
 ├── frontend/
 │   ├── e2e/
 │   ├── src/
@@ -396,12 +815,18 @@ Quant-CI/
 │   │   ├── hooks/
 │   │   ├── lib/
 │   │   ├── pages/
-│   │   └── App.jsx
+│   │   ├── test/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.js
+│
 ├── data/
 ├── docs/
 ├── models/
+│
 ├── results/
 │   ├── benchmark/
 │   ├── evaluation/
@@ -409,17 +834,23 @@ Quant-CI/
 │   ├── optimization/
 │   ├── quantum/
 │   └── quantum_experiments/
+│
 ├── scripts/
 ├── src/
 ├── tests/
+│
+├── .editorconfig
 ├── .env.example
 ├── .gitignore
 ├── alembic.ini
 ├── compose.yaml
 ├── requirements.txt
+├── ruff.toml
 ├── verify_env.py
 └── README.md
 ```
+
+---
 
 ## 15. Installation
 
@@ -429,17 +860,17 @@ Quant-CI/
 - Node.js 22
 - npm
 - Git
-- Docker Desktop
+- Docker Desktop or an existing PostgreSQL server
 - PostgreSQL
 
-### Clone Repository
+### Clone the Repository
 
-```bash
+```powershell
 git clone https://github.com/karthikkb0580-cmd/Quant-CI.git
 cd Quant-CI
 ```
 
-### Create Python Virtual Environment
+### Create a Virtual Environment
 
 ```powershell
 py -3.14 -m venv .venv
@@ -463,23 +894,23 @@ docker compose up -d --wait postgres
 python -m alembic upgrade head
 ```
 
-Skip the setup script if an existing `.env` already contains your database configuration.
+Skip the PostgreSQL setup script if an existing `.env` file already contains the correct credentials.
 
 ### Migrate Historical Data
 
-If the original SQLite history database is available and the destination tables are empty:
+If the original local SQLite history database is available and the destination tables are empty:
 
 ```powershell
 python -m backend.app.history.migrate_sqlite --expected-rows 706691
 ```
 
-### Verify Historical Migration
+### Verify Historical Data
 
 ```powershell
 python -m backend.app.history.migrate_sqlite --expected-rows 706691 --verify-only
 ```
 
-Expected dataset counts:
+### Expected Dataset Counts
 
 ```json
 {
@@ -492,19 +923,28 @@ Expected dataset counts:
 }
 ```
 
-See [PostgreSQL documentation](docs/POSTGRESQL.md) for detailed configuration.
+The original local historical database is excluded from GitHub.
+
+A fresh clone requires preparing the dataset separately before using historical optimization.
+
+See [PostgreSQL Setup](docs/POSTGRESQL.md) and [Dataset Documentation](docs/DATASET.md).
+
+---
 
 ## 16. Running the Application
 
-### Backend
+### Start the Backend
+
+From the repository root:
 
 ```powershell
+.\.venv\Scripts\Activate.ps1
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Frontend Development
+### Start the Frontend
 
-Open a separate terminal:
+Open another terminal:
 
 ```powershell
 cd frontend
@@ -512,7 +952,7 @@ npm ci
 npm run dev
 ```
 
-### Application URLs
+### Local Application URLs
 
 | Service | URL |
 |---|---|
@@ -522,71 +962,125 @@ npm run dev
 | Health Check | http://127.0.0.1:8000/api/v1/health |
 | Readiness | http://127.0.0.1:8000/api/v1/readiness |
 
-## 17. Production Build
+### Combined Production Build
 
-QuantCI supports serving the React production frontend directly through FastAPI.
+QuantCI supports serving the React production build directly through FastAPI.
 
 ```powershell
 cd frontend
 npm ci
 npm run build
 cd ..
-python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open:
 
-```text
 http://127.0.0.1:8000
-```
 
-### Latest Local Frontend Build
+### Recorded Frontend Build Performance
 
 | Metric | Result |
 |---|---:|
 | Vite Version | 6.4.6 |
 | Modules Transformed | 1,618 |
 | Build Duration | 2.56 seconds |
-| Main JavaScript Bundle | 293.40 KB |
-| Main Bundle Gzip Size | 92.05 KB |
-| Workspace JavaScript Bundle | 39.68 KB |
-| Workspace Bundle Gzip Size | 11.99 KB |
+| Main JavaScript Bundle | 293.40 kB |
+| Main Bundle Gzip Size | 92.05 kB |
+| Workspace JavaScript Bundle | 39.68 kB |
+| Workspace Bundle Gzip Size | 11.99 kB |
 | Build Status | Successful |
 
-## 18. API Endpoints
+---
+
+## 17. API Documentation
+
+### Application Routes
+
+| Route | Description |
+|---|---|
+| `/` | Landing page |
+| `/app` | Workspace dashboard |
+| `/app/projects` | Project review |
+| `/app/optimize` | Test optimization |
+
+### REST API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/v1/health | Service health |
-| GET | /api/v1/readiness | Application readiness |
-| POST | /api/optimization/select | Runtime-budget test selection |
-| GET | /api/optimization/historical-tests | Historical test candidates |
-| POST | /api/optimization/select-from-history | Historical risk-based selection |
+| GET | `/api/v1/health` | Service health |
+| GET | `/api/v1/readiness` | Application readiness configuration |
+| POST | `/api/optimization/select` | Manual runtime-budget optimization |
+| GET | `/api/optimization/historical-tests` | Historical test candidates |
+| POST | `/api/optimization/select-from-history` | Historical risk-based optimization |
 
-The health and readiness endpoints do not independently establish database availability.
+### Example Optimization Request
 
-## 19. Testing and Validation
+```json
+{
+  "budget_seconds": 60,
+  "candidates": [
+    {
+      "test_id": "test_authentication",
+      "risk_score": 0.92,
+      "estimated_duration": 20
+    },
+    {
+      "test_id": "test_database",
+      "risk_score": 0.85,
+      "estimated_duration": 15
+    },
+    {
+      "test_id": "test_api",
+      "risk_score": 0.74,
+      "estimated_duration": 25
+    }
+  ]
+}
+```
 
-QuantCI includes backend regression testing, frontend unit testing, browser testing, accessibility testing, and automated code-quality checks.
+### Health Check Response
 
-### Recorded Testing Results
+```json
+{
+  "status": "ok",
+  "service": "QuantCI Live Analysis API",
+  "version": "2.0.0"
+}
+```
 
-| Test Category | Passed Tests |
+Health and readiness endpoints do not independently verify database connectivity.
+
+Interactive Swagger documentation is available in development mode and disabled in production.
+
+---
+
+## 18. Testing and Validation
+
+QuantCI includes automated backend testing, frontend unit testing, browser testing, accessibility testing and code-quality validation.
+
+### Recorded Test Results
+
+| Test Category | Tests Passed |
 |---|---:|
 | Python Tests Including PostgreSQL | 701 |
 | Frontend Unit Tests | 20 |
 | Browser Tests | 11 |
-| Total Across Recorded Test Suites | 732 |
+| Combined Recorded Test Counts | 732 |
 
-The Python and browser counts are from previously documented local validation. The latest local frontend run independently confirmed all 20 frontend tests passing.
+The Python and browser counts are from previously documented local validation.
 
-### Backend Tests
+The latest supplied local frontend run independently confirmed all 20 frontend tests passing.
+
+These counts do not represent a newly verified single execution of every test suite.
+
+### Run Backend Regression Tests
 
 ```powershell
 python -m pytest backend/tests tests -q
 ```
 
-### PostgreSQL Integration Tests
+### Run PostgreSQL Integration Tests
 
 ```powershell
 $env:OMP_NUM_THREADS = "2"
@@ -606,6 +1100,7 @@ python -m ruff format --check backend src tests scripts/validation
 
 ```powershell
 cd frontend
+npm ci
 npm run format
 npm run format:check
 npm run lint
@@ -615,158 +1110,283 @@ npm run build
 
 ### Browser Testing
 
-With the application and required database configured:
-
 ```powershell
 cd frontend
 npx playwright install chromium
 npm run test:e2e
 ```
 
-## 20. Continuous Integration
+The application and required database must be configured before running browser integration tests.
 
-GitHub Actions automatically validates the project on pushes and pull requests.
+---
 
-### Backend Pipeline
+## 19. Continuous Integration
 
-```mermaid
-flowchart LR
-    A[Checkout] --> B[Python Setup]
-    B --> C[Install Dependencies]
-    C --> D[Dependency Validation]
-    D --> E[Syntax Validation]
-    E --> F[Ruff Lint]
-    F --> G[Formatting Check]
-    G --> H[Regression Tests]
-    H --> I[Test Report]
-```
+QuantCI uses GitHub Actions for automated regression testing and code-quality validation.
 
-### Frontend Pipeline
+### Backend CI Pipeline
 
-```mermaid
-flowchart LR
-    A[Checkout] --> B[Node Setup]
-    B --> C[npm ci]
-    C --> D[ESLint]
-    D --> E[Vitest]
-    E --> F[Prettier]
-    F --> G[Production Build]
-```
+1. Repository checkout
+2. Python environment setup
+3. Dependency installation
+4. Dependency validation
+5. Environment verification
+6. Python syntax validation
+7. Ruff linting
+8. Python formatting validation
+9. Regression testing
+10. Test report generation
 
-Current workflow status is available at:
+### Frontend CI Pipeline
 
-[GitHub Actions](https://github.com/karthikkb0580-cmd/Quant-CI/actions)
+1. Repository checkout
+2. Node.js environment setup
+3. Dependency installation
+4. ESLint validation
+5. Vitest unit testing
+6. Prettier formatting validation
+7. Vite production build
 
-## 21. Deployment Architecture
+### GitHub Actions Status
 
-The proposed cloud deployment uses a single application service for both the frontend and backend.
+[![QuantCI CI](https://github.com/karthikkb0580-cmd/Quant-CI/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikkb0580-cmd/Quant-CI/actions)
 
-```mermaid
-flowchart TD
-    A[User Browser] --> B[Render Web Service]
-    B --> C[React Production Frontend]
-    C --> D[FastAPI Backend]
-    D --> E[(Neon PostgreSQL)]
-    F[GitHub Repository] --> G[GitHub Actions]
-    G --> H[Validated Deployment Build]
-    H --> B
-```
+View the latest workflow results:
 
-### Proposed Hosting Stack
+[GitHub Actions Dashboard](https://github.com/karthikkb0580-cmd/Quant-CI/actions)
+
+---
+
+## 20. Cloud Deployment
+
+### Live Application
+
+[https://your-quantci-site.vercel.app](https://your-quantci-site.vercel.app)
+
+The URL above is a placeholder until successful deployment.
+
+### Proposed Hosting Configuration
 
 | Component | Platform |
 |---|---|
-| Source Repository | GitHub |
-| Frontend Hosting | Render |
-| Backend Hosting | Render |
-| Cloud Database | Neon PostgreSQL |
-| Container Runtime | Docker |
-| CI/CD | GitHub Actions |
+| Frontend | Vercel |
+| Backend | Render |
+| Database | Neon PostgreSQL |
+| Containerization | Docker |
+| Continuous Integration | GitHub Actions |
+| Repository | GitHub |
 
-Cloud deployment is planned and has not yet been verified.
+### Deployment Options
 
-## 22. Production Environment Variables
+| Architecture | Status |
+|---|---|
+| Vercel Frontend + Render Backend + Neon Database | Recommended |
+| Render Combined Frontend and Backend + Neon | Supported by existing application design |
+| Vercel Frontend and FastAPI Functions | Requires backend modifications |
+
+Vercel-only application hosting requires adapting local upload sessions, shared temporary storage, background cleanup, function execution limits and heavy research dependencies.
+
+### Vercel Frontend Configuration
+
+Create the following file:
+
+`frontend/vercel.json`
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://your-quantci-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+Replace the placeholder backend URL with the actual deployed API URL.
+
+### Vercel Build Settings
+
+| Configuration | Value |
+|---|---|
+| Framework | Vite |
+| Root Directory | frontend |
+| Install Command | npm ci |
+| Build Command | npm run build |
+| Output Directory | dist |
+| Node.js Version | 22.x |
+
+### Backend Hosting Configuration
+
+| Configuration | Value |
+|---|---|
+| Platform | Render |
+| Runtime | Docker |
+| Root Directory | Repository root |
+| Branch | main |
+| Health Check | /api/v1/health |
+| Workers | 1 |
+
+### Production Environment Variables
 
 ```dotenv
 QUANTCI_ENV=production
 DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/DATABASE?sslmode=require
 QUANTCI_MAX_UPLOAD_BYTES=20000000
 QUANTCI_MAX_CONCURRENT_JOBS=1
+QUANTCI_DB_POOL_SIZE=2
+QUANTCI_DB_MAX_OVERFLOW=1
 OMP_NUM_THREADS=1
 MKL_NUM_THREADS=1
 OPENBLAS_NUM_THREADS=1
 ```
 
-Never commit actual database credentials or production secrets.
+Production secrets must be configured through the hosting provider's environment settings.
 
-### Proposed Production Start Command
+Never commit database passwords or production credentials.
+
+### Production Start Command
 
 ```bash
-python -m alembic upgrade head && python -m uvicorn backend.app.main:app --host 0.0.0.0 --port "$PORT" --workers 1
+python -m alembic upgrade head && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --port "${PORT:-10000}" --workers 1
 ```
 
-Linux dependency compatibility and cloud resource requirements must be validated before deployment.
+### Deployment Steps
 
-## 23. Security Considerations
+1. Pass GitHub Actions validation.
+2. Prepare and verify the Docker build.
+3. Create a Neon PostgreSQL database.
+4. Configure production environment variables.
+5. Apply Alembic database migrations.
+6. Deploy the FastAPI backend on Render.
+7. Update the Vercel API rewrite configuration.
+8. Deploy the React frontend on Vercel.
+9. Verify frontend and backend connectivity.
+10. Import historical data when database capacity permits.
+11. Validate historical test optimization.
+12. Update the live website URL in this README.
+
+### Continuous Availability
+
+Cloud hosting allows QuantCI to remain accessible when the developer's computer is switched off.
+
+Vercel frontend hosting is independent of the local computer.
+
+Free backend hosting may suspend inactive instances and introduce cold starts.
+
+A suitably sized non-sleeping backend hosting plan is required for continuous server availability.
+
+Cloud deployment has not yet been verified.
+
+---
+
+## 21. Security
+
+QuantCI includes several application-level security mechanisms:
 
 - Environment-based credential management
-- Configurable upload limits
+- Configurable upload-size limits
 - Restricted concurrent processing
 - Request identification
 - Sanitized error responses
 - Configurable CORS origins
 - Parameterized database queries
 - Database connection timeouts
-- Temporary upload cleanup
+- Temporary upload expiration
+- Upload-session tokens
 - Production API documentation restrictions
 
-Uploaded source inspection does not execute submitted models or establish their accuracy or safety.
+### Production Security Requirements
 
-Public deployment requires additional abuse protection, authentication review, resource monitoring, and security validation.
+Before opening the application to unrestricted public traffic:
 
-## 24. Evaluation Artifacts
+- Review authentication and authorization.
+- Introduce appropriate rate limiting.
+- Validate uploaded files.
+- Review decompression and resource limits.
+- Monitor database usage.
+- Protect production environment variables.
+- Review API abuse prevention.
+- Implement appropriate logging and monitoring.
+- Review multi-instance upload-session storage.
+- Coordinate concurrency limits across instances.
+
+Static source inspection does not execute submitted models or establish model accuracy, security or safety.
+
+---
+
+## 22. Evaluation Artifacts
 
 Research results and reproducibility artifacts are available in the `results/` directory.
 
-Important evaluation files include:
-
 ```text
-results/evaluation/heldout_comparison_v1.csv
-results/evaluation/heldout_comparison_v2.csv
-results/evaluation/random_multiseed_v1.csv
-results/evaluation/random_multiseed_v2.csv
-results/evaluation/method_comparison_v2.json
-results/evaluation/duration_estimator_validation_v1.json
+results/
+├── benchmark/
+├── evaluation/
+│   ├── heldout_comparison_v1.csv
+│   ├── heldout_comparison_v2.csv
+│   ├── random_multiseed_v1.csv
+│   ├── random_multiseed_v2.csv
+│   ├── method_comparison_v2.json
+│   └── duration_estimator_validation_v1.json
+├── history/
+├── optimization/
+├── quantum/
+└── quantum_experiments/
 ```
 
-## 25. Limitations
+### Research References
 
-- Estimated runtime savings are not measured CI wall-clock savings.
-- ActiveMQ validation contains only six failed executions.
-- Automatic ML inference is not integrated into the frontend optimization workflow.
+- [Held-Out Evaluation](results/evaluation/heldout_comparison_v2.csv)
+- [Method Comparison](results/evaluation/method_comparison_v2.json)
+- [Random Multiseed Benchmark](results/evaluation/random_multiseed_v2.csv)
+- [Duration Estimator Validation](results/evaluation/duration_estimator_validation_v1.json)
+
+---
+
+## 23. Limitations
+
+- Estimated runtime reductions are not measured CI wall-clock reductions.
+- ActiveMQ validation contains only six observed failures.
+- Research findings may not generalize to every software repository.
+- Automatic ML inference is not connected to the live frontend.
 - Quantum optimization remains experimental.
-- Quantum advantage has not been established.
+- No quantum advantage has been established.
 - CSV history previews are session-scoped.
-- Persistent project registration and project-linked imports remain unfinished.
-- Completion-aware duration estimation is experimental.
-- Cloud deployment has not yet been verified.
+- Persistent project registration remains unfinished.
+- Project-linked persistent imports require further development.
+- Completion-aware duration estimation remains experimental.
+- Source inspection does not establish model accuracy or safety.
+- Cloud deployment and production security require validation.
 
-## 26. Future Enhancements
+---
+
+## 24. Future Enhancements
 
 - Live machine learning inference
 - Automated GitHub pull request analysis
 - GitHub Actions integration for live test selection
 - Persistent project management
+- User authentication and authorization
 - Multi-repository learning
 - Real-time CI execution monitoring
-- Distributed optimization
-- Advanced duration prediction
+- Distributed test optimization
+- Advanced execution-duration prediction
 - Model explainability
-- Production authentication and authorization
-- Cloud resource monitoring
+- Scalable object-storage uploads
+- Cloud observability
+- Resource monitoring
 - Expanded quantum benchmarking
+- Enterprise developer intelligence dashboards
+- More rigorous cross-repository evaluation
 
-## 27. Documentation
+---
+
+## 25. Documentation
 
 | Document | Description |
 |---|---|
@@ -775,24 +1395,30 @@ results/evaluation/duration_estimator_validation_v1.json
 | [Methodology](docs/METHODOLOGY.md) | Research methodology |
 | [Experiments](docs/EXPERIMENTS.md) | Experimental evaluation |
 | [PostgreSQL](docs/POSTGRESQL.md) | Database setup |
-| [ML Project Review](docs/ML_PROJECT_REVIEW.md) | Project analysis features |
+| [ML Project Review](docs/ML_PROJECT_REVIEW.md) | Project review functionality |
 | [Application Validation](docs/APP_VALIDATION.md) | Application testing |
-| [Quality Review](docs/QUALITY_REVIEW.md) | Quality and result verification |
+| [Quality Review](docs/QUALITY_REVIEW.md) | Code quality and result verification |
 | [Security](docs/SECURITY.md) | Security considerations |
-| [Reproducibility](docs/REPRODUCIBILITY.md) | Experiment reproduction |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Research reproduction |
 | [Limitations](docs/LIMITATIONS.md) | Research limitations |
 | [User Guide](docs/USER_GUIDE.md) | Application usage |
 
-## 28. Project Status
+---
+
+## 26. Project Status
 
 | Component | Status |
 |---|---|
 | Historical Data Processing | Implemented |
+| Dataset Normalization | Implemented |
 | Repository Intelligence | Implemented |
-| Static Analysis | Implemented |
+| Static Source Analysis | Implemented |
 | Test Discovery | Implemented |
-| Historical Risk Estimation | Implemented |
-| Greedy Optimization | Implemented |
+| Dependency Analysis | Implemented |
+| Test Impact Analysis | Implemented |
+| Historical Failure Estimation | Implemented |
+| Historical Duration Estimation | Implemented |
+| Greedy Test Optimization | Implemented |
 | Machine Learning Research | Evaluated |
 | Classical Optimization Research | Evaluated |
 | Quantum Optimization Research | Experimental |
@@ -801,30 +1427,60 @@ results/evaluation/duration_estimator_validation_v1.json
 | PostgreSQL Integration | Implemented |
 | Automated Testing | Implemented |
 | GitHub Actions | Configured |
+| Live ML Inference | Planned |
+| Persistent Project Management | Planned |
 | Cloud Deployment | Planned |
+| Continuous Production Availability | Planned |
 
-## 29. Author
+---
 
-**Karthik K B**
+## 27. Author
 
-B.Tech - Artificial Intelligence and Machine Learning
+### Karthik K B
 
-Interests:
+**B.Tech — Artificial Intelligence and Machine Learning**
+
+Research and Development Interests:
 
 - Artificial Intelligence
 - Machine Learning
+- Deep Learning
 - Software Engineering
 - Quantum Computing
 - Optimization Algorithms
 - MLOps
+- DevOps
+- Full-Stack Development
 - Developer Intelligence Systems
 
-GitHub: [karthikkb0580-cmd](https://github.com/karthikkb0580-cmd)
+**GitHub:** [karthikkb0580-cmd](https://github.com/karthikkb0580-cmd)
 
-## 30. License
+**Project Repository:** [Quant-CI](https://github.com/karthikkb0580-cmd/Quant-CI)
 
-No license has been specified.
+**Live Application:** [QuantCI Website](https://your-quantci-site.vercel.app)
 
 ---
 
-**QuantCI — Intelligent Test Selection for Efficient Continuous Integration.**
+## 28. License
+
+No license has been specified.
+
+A public repository without an explicit license does not automatically grant permission to reuse or redistribute its contents.
+
+---
+
+<div align="center">
+
+# QuantCI
+
+### Intelligent Test Selection for Efficient Continuous Integration
+
+**Artificial Intelligence | Software Engineering | Classical Optimization | Quantum Computing**
+
+**706,691 Historical Records | 73 Held-Out Failures | 91.78% Recall at 50% Estimated Runtime Budget**
+
+[Live Website](https://your-quantci-site.vercel.app) · [Repository](https://github.com/karthikkb0580-cmd/Quant-CI) · [GitHub Actions](https://github.com/karthikkb0580-cmd/Quant-CI/actions)
+
+Developed by **Karthik K B**
+
+</div>
