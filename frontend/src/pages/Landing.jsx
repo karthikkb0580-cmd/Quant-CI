@@ -42,7 +42,7 @@ const steps = [
     title: "Give the run a time budget.",
     label: "Budget constraint",
     icon: Timer,
-    text: "Choose how much estimated execution time you can spend. QuantCI ranks tests by risk per second and selects the ones that fit.",
+    text: "Choose how much estimated execution time you can spend. Quant Ci ranks tests by risk per second and selects the ones that fit.",
     code: [
       "priority = risk / estimated seconds",
       "selected duration ≤ time budget",
@@ -116,7 +116,7 @@ export default function Landing() {
             <div className="review-preview">
               <div className="preview-top">
                 <Terminal size={18} aria-hidden="true" />
-                <span>quantci / project review</span>
+                <span>Quant Ci / project review</span>
                 <span className="preview-dot" />
               </div>
               <div className="preview-source">
@@ -208,7 +208,7 @@ export default function Landing() {
             </p>
             <p>
               When a full run doesn’t fit your time budget, the order matters.
-              QuantCI gives you a way to choose that order using historical
+              Quant Ci gives you a way to choose that order using historical
               failure probability and estimated duration.
             </p>
             <div className="budget-illustration">

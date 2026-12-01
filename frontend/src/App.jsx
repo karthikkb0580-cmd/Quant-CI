@@ -35,8 +35,8 @@ export default function App() {
     window.scrollTo(0, 0);
     document.title =
       pathname === "/"
-        ? "QuantCI — Make every test run count"
-        : "QuantCI — Workspace";
+        ? "Quant Ci — Make every test run count"
+        : "Quant Ci — Workspace";
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
 
@@ -62,7 +62,7 @@ export default function App() {
                 <p className="eyebrow">PAGE NOT FOUND</p>
                 <h1>That route doesn’t exist.</h1>
                 <Link className="button primary" to="/">
-                  Back to QuantCI
+                  Back to Quant Ci
                 </Link>
               </main>
             }

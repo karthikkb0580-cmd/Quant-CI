@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.api.evaluation import router as evaluation_router
 from backend.app.api.health import router as health_router
@@ -18,10 +19,12 @@ from backend.app.api.history_preview import router as history_preview_router
 from backend.app.api.intelligence import router as intelligence_router
 from backend.app.api.optimization import router as optimization_router
 from backend.app.api.project_review import router as project_review_router
+from backend.app.api.repositories import router as repositories_router
 from backend.app.api.static_analysis import router as static_analysis_router
 from backend.app.api.test_discovery import router as test_discovery_router
 from backend.app.api.test_impact import router as test_impact_router
 from backend.app.api.uploads import router as uploads_router
+from backend.app.continuous.limits import RepositoryBodyLimit
 from backend.app.core.config import Settings, get_settings
 from backend.app.uploads.storage import UploadStore
 
@@ -67,12 +70,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.review_lock = asyncio.Lock()
 
     app.state.upload_store = UploadStore()
+    app.add_middleware(RepositoryBodyLimit)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(configuration.cors_origins),
-        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Upload-Token", "X-Filename"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-Upload-Token", "X-Filename"],
     )
 
     @app.middleware("http")
@@ -122,6 +126,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             content={"detail": "Invalid request data"},
         )
 
+    @app.exception_handler(SQLAlchemyError)
+    async def database_error_handler(request: Request, exc: SQLAlchemyError):
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Repository storage is temporarily unavailable"},
+        )
+
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
         return JSONResponse(
@@ -148,6 +159,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(evaluation_router, prefix="/api/v1")
     app.include_router(optimization_router)
     app.include_router(history_preview_router, prefix="/api/v1")
+    app.include_router(repositories_router, prefix="/api/v1")
 
     frontend = Path(__file__).resolve().parents[2] / "frontend/dist"
     if (frontend / "index.html").is_file():

@@ -69,6 +69,7 @@ data/raw/
 data/processed/
 data/exports/
 .validation/
+.quantci/
 docker-data/
 .tools/
 

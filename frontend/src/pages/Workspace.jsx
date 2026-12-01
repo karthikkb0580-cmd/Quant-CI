@@ -48,7 +48,7 @@ export default function Workspace() {
       </aside>
       <main id="main-content" tabIndex={-1} className="workspace-main">
         <div className="workspace-topbar">
-          <span>QuantCI workspace</span>
+          <span>Quant Ci workspace</span>
           <span className="quiet-badge">Estimates, not execution</span>
         </div>
         <Routes>

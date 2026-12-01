@@ -61,3 +61,27 @@ def postgres(request):
             with admin.begin() as connection:
                 connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
         admin.dispose()
+
+
+@pytest.fixture
+def live(postgres):
+    from fastapi.testclient import TestClient
+
+    from backend.app.continuous.auth import issue_credential, utcnow
+    from backend.app.continuous.tables import owners
+    from backend.app.core.config import Settings
+    from backend.app.main import create_app
+
+    tokens = []
+    with postgres.begin() as connection:
+        for name in ("Owner A", "Owner B"):
+            owner_id = uuid.uuid4()
+            connection.execute(
+                owners.insert().values(id=owner_id, name=name, created_at=utcnow())
+            )
+            _, token = issue_credential(connection, owner_id, name, ["owner"])
+            tokens.append(token)
+    application = create_app(Settings(environment="test"))
+    application.state.live_engine = postgres
+    with TestClient(application) as client:
+        yield client, postgres, tokens

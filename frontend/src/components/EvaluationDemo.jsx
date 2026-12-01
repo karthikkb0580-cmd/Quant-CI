@@ -8,7 +8,7 @@ export default function EvaluationDemo() {
   return (
     <div className="evaluation-demo" data-reveal>
       <div className="demo-toolbar">
-        <span className="mono">quantci / historical evaluation</span>
+        <span className="mono">Quant Ci / historical evaluation</span>
         <span className="demo-badge">RECORDED RESULTS</span>
       </div>
       <div className="demo-body">
