@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: quantci-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+
+    envVars:
+      - key: QUANTCI_ENV
+        value: production
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: QUANTCI_MAX_UPLOAD_BYTES
+        value: "20000000"
+
+      - key: QUANTCI_MAX_CONCURRENT_JOBS
+        value: "1"
+
+      - key: OMP_NUM_THREADS
+        value: "1"
+
+      - key: MKL_NUM_THREADS
+        value: "1"
+
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
