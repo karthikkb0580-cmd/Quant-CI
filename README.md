@@ -224,254 +224,201 @@ The architecture integrates the live application, repository intelligence, histo
 
 Dashed deployment links represent proposed infrastructure that has not yet been verified.
 
+## System Architecture
+
 ```mermaid
-flowchart TB
+flowchart TD
 
-    USER["Developer / User"]
+    USER["User / Developer"] --> FRONTEND
 
-    USER --> WEBSITE["Public HTTPS Website"]
-
-    subgraph FRONTEND["Frontend Application"]
-
-        UI["React + Vite"]
-        LANDING["Landing Page"]
+    subgraph CLIENT["Frontend — React + Vite"]
+        FRONTEND["Web Application"]
         DASHBOARD["Dashboard"]
-        PROJECTS["Project Review"]
+        PROJECT["Project Review"]
         OPTIMIZER["Test Optimizer"]
-        RESULTS["Evaluation Visualization"]
+        RESULTS["Results and Analytics"]
 
-        UI --> LANDING
-        UI --> DASHBOARD
-        UI --> PROJECTS
-        UI --> OPTIMIZER
-        UI --> RESULTS
-
+        FRONTEND --> DASHBOARD
+        FRONTEND --> PROJECT
+        FRONTEND --> OPTIMIZER
+        FRONTEND --> RESULTS
     end
 
-    WEBSITE --> UI
+    FRONTEND <-->|REST API / JSON| API
 
-    subgraph BACKEND["FastAPI Backend"]
-
-        API["API Router"]
-        VALIDATION["Request Validation"]
-        SECURITY["Security Controls"]
-        HEALTH["Health and Readiness"]
-        SESSION["Temporary Upload Sessions"]
+    subgraph SERVER["Backend — FastAPI"]
+        API["API Gateway"]
+        VALIDATION["Request Validation and Security"]
 
         API --> VALIDATION
-        API --> SECURITY
-        API --> HEALTH
-        API --> SESSION
 
+        subgraph ANALYSIS["Repository Intelligence"]
+            INPUT["GitHub / ZIP / Python / Notebook"]
+            STATIC["Static Code Analysis"]
+            DISCOVERY["Test Discovery"]
+            IMPACT["Dependency and Impact Analysis"]
+            REPORT["Project Review Report"]
+
+            INPUT --> STATIC
+            STATIC --> DISCOVERY
+            DISCOVERY --> IMPACT
+            IMPACT --> REPORT
+        end
+
+        subgraph ENGINE["Test Optimization Engine"]
+            CANDIDATES["Candidate Tests"]
+            RISK["Failure Risk Estimation"]
+            DURATION["Test Duration Estimation"]
+            BUDGET["User Runtime Budget"]
+            GREEDY["Greedy Optimization"]
+            SELECTED["Optimized Test Subset"]
+
+            CANDIDATES --> RISK
+            CANDIDATES --> DURATION
+            RISK --> GREEDY
+            DURATION --> GREEDY
+            BUDGET --> GREEDY
+            GREEDY --> SELECTED
+        end
+
+        VALIDATION --> INPUT
+        VALIDATION --> CANDIDATES
+        VALIDATION --> BUDGET
+
+        REPORT --> API
+        SELECTED --> API
     end
 
-    UI <-->|"REST API / JSON"| API
+    subgraph DATABASE["Data Layer"]
+        DB[("PostgreSQL")]
+        HISTORY["Historical Test Executions"]
+        RECORDS["706,691 Execution Records"]
 
-    subgraph INTELLIGENCE["Repository Intelligence"]
-
-        GITHUB["Public GitHub Repository"]
-        ZIP["Project ZIP"]
-        PYTHON["Python Source"]
-        NOTEBOOK["Jupyter Notebook"]
-
-        STATIC["Static Source Analysis"]
-        DISCOVERY["Test Discovery"]
-        DEPENDENCY["Dependency Analysis"]
-        IMPACT["Test Impact Analysis"]
-        REVIEW["Project Review Report"]
-
-        GITHUB --> STATIC
-        ZIP --> STATIC
-        PYTHON --> STATIC
-        NOTEBOOK --> STATIC
-
-        STATIC --> DISCOVERY
-        DISCOVERY --> DEPENDENCY
-        DEPENDENCY --> IMPACT
-        IMPACT --> REVIEW
-
+        RECORDS --> HISTORY
+        HISTORY --> DB
     end
 
-    SESSION --> ZIP
-    SESSION --> PYTHON
-    SESSION --> NOTEBOOK
-    API --> GITHUB
-    REVIEW --> API
+    DB --> RISK
+    DB --> DURATION
 
-    subgraph DATA["Historical Data Pipeline"]
-
-        ACTIVEMQ["ActiveMQ<br/>159,402 Records"]
-        HBASE["HBase<br/>547,289 Records"]
-        DATASET["706,691 Historical Executions"]
-
-        NORMALIZE["Data Normalization"]
-        SQLITE[("SQLite Research Database")]
-        POSTGRES[("PostgreSQL Application Database")]
-        SPLIT["Chronological Commit-Disjoint Split"]
-
-        ACTIVEMQ --> DATASET
-        HBASE --> DATASET
-
-        DATASET --> NORMALIZE
-        NORMALIZE --> SQLITE
-        SQLITE --> SPLIT
-        SQLITE -. "Verified Migration" .-> POSTGRES
-
-    end
-
-    subgraph LIVEOPT["Live Optimization Engine"]
-
-        MANUAL["Manual Candidate Risk"]
-        HISTORY["Historical Training Data"]
-        CSV["Session CSV History"]
-        RISK["Failure Risk Estimation"]
-        DURATION["Estimated Test Duration"]
-        BUDGET["Runtime Budget"]
-        GREEDY["Greedy Risk-per-Second Selection"]
-        SELECTED["Selected Test Subset"]
-        REPORT["Optimization Results"]
-
-        MANUAL --> GREEDY
-        HISTORY --> RISK
-        HISTORY --> DURATION
-        CSV --> RISK
-        RISK --> GREEDY
-        DURATION --> GREEDY
-        BUDGET --> GREEDY
-        GREEDY --> SELECTED
-        SELECTED --> REPORT
-
-    end
-
-    POSTGRES --> HISTORY
-    SPLIT -->|"Training Commit Manifest"| HISTORY
-
-    API --> MANUAL
-    API --> HISTORY
-    API --> CSV
-    API --> BUDGET
-
-    REPORT --> API
-
-    subgraph RESEARCH["Offline Research Pipeline"]
-
+    subgraph RESEARCH["Offline ML and Quantum Research"]
+        DATASET["ActiveMQ + HBase Dataset"]
+        PROCESS["Data Preprocessing"]
         FEATURES["Feature Engineering"]
+        SPLIT["Chronological Train / Validation / Test Split"]
 
-        BASELINE["Historical Failure Baseline"]
+        ML["Machine Learning<br/>Logistic Regression"]
+        CLASSICAL["Classical Optimization<br/>Greedy + OR-Tools"]
+        QUANTUM["Quantum Optimization<br/>QUBO + Ising + QAOA"]
 
-        ML["Logistic Regression"]
-
-        CLASSICAL["Classical Optimization"]
-        ORTOOLS["OR-Tools"]
-        CLASSICALGREEDY["Greedy Algorithm"]
-
-        QUANTUM["Quantum Optimization"]
-        QUBO["QUBO Formulation"]
-        ISING["Ising Hamiltonian"]
-        QAOA["QAOA Simulation"]
-        HYBRID["Hybrid Optimization"]
-
-        BENCHMARK["Experimental Benchmarking"]
+        EVALUATION["Benchmarking and Evaluation"]
         METRICS["Recall / Precision / ROC-AUC / Runtime"]
-        EVALUATION["Held-Out Evaluation"]
-        ARTIFACTS["Versioned Research Artifacts"]
+        ARTIFACTS["Research Results"]
 
-        FEATURES --> BASELINE
+        DATASET --> PROCESS
+        PROCESS --> SPLIT
+        SPLIT --> FEATURES
+
         FEATURES --> ML
         FEATURES --> CLASSICAL
         FEATURES --> QUANTUM
 
-        CLASSICAL --> ORTOOLS
-        CLASSICAL --> CLASSICALGREEDY
+        ML --> EVALUATION
+        CLASSICAL --> EVALUATION
+        QUANTUM --> EVALUATION
 
-        QUANTUM --> QUBO
-        QUBO --> ISING
-        ISING --> QAOA
-        QAOA --> HYBRID
-
-        BASELINE --> BENCHMARK
-        ML --> BENCHMARK
-        ORTOOLS --> BENCHMARK
-        CLASSICALGREEDY --> BENCHMARK
-        QAOA --> BENCHMARK
-        HYBRID --> BENCHMARK
-
-        BENCHMARK --> METRICS
-        METRICS --> EVALUATION
-        EVALUATION --> ARTIFACTS
-
+        EVALUATION --> METRICS
+        METRICS --> ARTIFACTS
     end
 
-    SPLIT --> FEATURES
+    DATASET --> RECORDS
+    ARTIFACTS -.-> RESULTS
 
-    subgraph DEVOPS["Testing and Cloud Deployment"]
-
-        REPO["GitHub Repository"]
-        CI["GitHub Actions"]
-
-        PYTEST["pytest"]
-        RUFF["Ruff"]
-        ESLINT["ESLint"]
-        PRETTIER["Prettier"]
-        VITEST["Vitest"]
-        BUILD["Production Build"]
-
-        VERIFIED["Validated Revision"]
-
-        VERCEL["Vercel Frontend"]
-        RENDER["Render FastAPI Backend"]
+    subgraph CLOUD["Proposed Cloud Deployment"]
+        GITHUB["GitHub Repository"]
+        CI["GitHub Actions<br/>Testing and Validation"]
+        VERCEL["Vercel<br/>Frontend Hosting"]
+        RENDER["Render<br/>FastAPI Hosting"]
         NEON[("Neon PostgreSQL")]
-        DOCKER["Docker Container"]
 
-        REPO --> CI
-
-        CI --> PYTEST
-        CI --> RUFF
-        CI --> ESLINT
-        CI --> PRETTIER
-        CI --> VITEST
-        CI --> BUILD
-
-        PYTEST --> VERIFIED
-        RUFF --> VERIFIED
-        ESLINT --> VERIFIED
-        PRETTIER --> VERIFIED
-        VITEST --> VERIFIED
-        BUILD --> VERIFIED
-
-        VERIFIED -.-> VERCEL
-        VERIFIED -.-> DOCKER
-        DOCKER -.-> RENDER
-
-        VERCEL -. "API Proxy" .-> RENDER
-        RENDER -.-> NEON
-
+        GITHUB --> CI
+        CI --> VERCEL
+        CI --> RENDER
+        VERCEL <-->|HTTPS API| RENDER
+        RENDER --> NEON
     end
 
-    VERCEL -.-> WEBSITE
+    VERCEL -.-> FRONTEND
     RENDER -.-> API
-    NEON -.-> POSTGRES
+    NEON -.-> DB
 
-    classDef user fill:#334155,stroke:#1e293b,color:#ffffff
     classDef frontend fill:#2563eb,stroke:#1d4ed8,color:#ffffff
     classDef backend fill:#059669,stroke:#047857,color:#ffffff
     classDef database fill:#7c3aed,stroke:#6d28d9,color:#ffffff
-    classDef intelligence fill:#0284c7,stroke:#0369a1,color:#ffffff
-    classDef optimizer fill:#0891b2,stroke:#0e7490,color:#ffffff
-    classDef machine fill:#d97706,stroke:#b45309,color:#ffffff
+    classDef research fill:#d97706,stroke:#b45309,color:#ffffff
     classDef quantum fill:#9333ea,stroke:#7e22ce,color:#ffffff
-    classDef devops fill:#475569,stroke:#334155,color:#ffffff
+    classDef cloud fill:#334155,stroke:#1e293b,color:#ffffff
+    classDef optimizer fill:#0891b2,stroke:#0e7490,color:#ffffff
 
-    class USER,WEBSITE user
-    class UI,LANDING,DASHBOARD,PROJECTS,OPTIMIZER,RESULTS frontend
-    class API,VALIDATION,SECURITY,HEALTH,SESSION backend
-    class ACTIVEMQ,HBASE,DATASET,NORMALIZE,SQLITE,POSTGRES,SPLIT,NEON database
-    class GITHUB,ZIP,PYTHON,NOTEBOOK,STATIC,DISCOVERY,DEPENDENCY,IMPACT,REVIEW intelligence
-    class MANUAL,HISTORY,CSV,RISK,DURATION,BUDGET,GREEDY,SELECTED,REPORT optimizer
-    class FEATURES,BASELINE,ML,CLASSICAL,ORTOOLS,CLASSICALGREEDY,BENCHMARK,METRICS,EVALUATION,ARTIFACTS machine
-    class QUANTUM,QUBO,ISING,QAOA,HYBRID quantum
-    class REPO,CI,PYTEST,RUFF,ESLINT,PRETTIER,VITEST,BUILD,VERIFIED,VERCEL,RENDER,DOCKER devops
+    class FRONTEND,DASHBOARD,PROJECT,OPTIMIZER,RESULTS frontend
+    class API,VALIDATION,INPUT,STATIC,DISCOVERY,IMPACT,REPORT backend
+    class DB,HISTORY,RECORDS,NEON database
+    class DATASET,PROCESS,FEATURES,SPLIT,ML,CLASSICAL,EVALUATION,METRICS,ARTIFACTS research
+    class QUANTUM quantum
+    class GITHUB,CI,VERCEL,RENDER cloud
+    class CANDIDATES,RISK,DURATION,BUDGET,GREEDY,SELECTED optimizer
 ```
+
+### Architecture Overview
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | React, Vite | User interface, project review and optimization dashboard |
+| Backend | FastAPI | REST APIs, request validation and application logic |
+| Repository Intelligence | Python | Static analysis, test discovery and dependency analysis |
+| Optimization Engine | Greedy Algorithm | Runtime-constrained test selection |
+| Database | PostgreSQL | Historical test execution records |
+| Machine Learning | scikit-learn | Experimental failure-risk prediction |
+| Classical Research | OR-Tools | Classical optimization benchmarking |
+| Quantum Research | Qiskit | QUBO, Ising and QAOA experiments |
+| CI/CD | GitHub Actions | Automated testing and code validation |
+| Frontend Hosting | Vercel | Public website hosting |
+| Backend Hosting | Render | Cloud API execution |
+| Cloud Database | Neon | Managed PostgreSQL storage |
+
+### Application Workflow
+
+1. The user submits a repository, project ZIP, Python file or notebook.
+2. FastAPI validates the request and processes the submitted input.
+3. The repository intelligence module performs static analysis, test discovery and dependency analysis.
+4. The application generates a project review report.
+5. The user provides candidate tests and a runtime budget for optimization.
+6. The optimization engine estimates failure risk and execution duration using available historical data or user-provided values.
+7. The greedy algorithm selects tests within the specified runtime budget.
+8. The frontend displays the analysis and optimization results.
+
+### Research Pipeline
+
+The offline research pipeline processes 706,691 historical execution records from Apache ActiveMQ and Apache HBase.
+
+It evaluates historical baselines, machine learning, classical optimization and quantum optimization techniques independently of the live application.
+
+### Architecture Principles
+
+- Modular and maintainable application design.
+- Separation of frontend, backend and database responsibilities.
+- Separation of live application logic and experimental research.
+- REST-based communication between application layers.
+- Automated regression testing and code-quality validation.
+- Cloud-independent access from the developer's local computer.
+
+### Implementation Status
+
+The live application uses historical risk estimation and greedy optimization.
+
+Machine learning inference and quantum optimization remain offline research components.
+
+The cloud deployment architecture is proposed and has not yet been verified.  
 
 The live application and offline research pipeline are intentionally separated. The architecture does not imply that automatic machine learning inference or quantum optimization is currently integrated into the live application.
 
