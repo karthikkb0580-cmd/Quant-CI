@@ -14,41 +14,8 @@
 
 ---
 
-## 1. Live Deployment
 
-QuantCI is deployed using a distributed cloud architecture with independently hosted frontend, backend and database services.
-
-| Component | Platform | URL |
-|---|---|---|
-| Live Application | Vercel | [Launch QuantCI](https://quant-ci-tawny.vercel.app) |
-| Backend API | Render | [QuantCI API](https://quantci-api.onrender.com) |
-| Health Check | FastAPI | [API Health](https://quant-ci-tawny.vercel.app/api/v1/health) |
-| Readiness Check | FastAPI | [API Readiness](https://quant-ci-tawny.vercel.app/api/v1/readiness) |
-| Database | Neon PostgreSQL | Managed Cloud Database |
-| Source Code | GitHub | [Quant-CI Repository](https://github.com/karthikkb0580-cmd/Quant-CI) |
-| CI/CD | GitHub Actions | [Workflow Runs](https://github.com/karthikkb0580-cmd/Quant-CI/actions) |
-
-### Deployment Status
-
-| Service | Status |
-|---|---|
-| Vercel Frontend | Deployed |
-| Render Backend | Deployed |
-| Neon PostgreSQL | Provisioned |
-| Database Schema Migration | Completed |
-| Frontend-Backend Connectivity | Verified |
-| Public API Health Check | Passed |
-| Public API Readiness Check | Passed |
-| Historical Dataset Cloud Migration | Pending |
-| Complete Production Functional Testing | Pending |
-
-The public API reports version `2.0.0`.
-
-The production deployment operates independently of the developer's local machine.
-
----
-
-## 2. Project Overview
+## 1. Project Overview
 
 QuantCI is an intelligent continuous integration test selection and optimization platform designed to improve software testing efficiency under limited execution budgets.
 
@@ -78,7 +45,7 @@ The system selects a subset of tests that maximizes estimated failure detection 
 
 ---
 
-## 3. Project Objectives
+## 2. Project Objectives
 
 The primary objectives of QuantCI are:
 
@@ -95,7 +62,7 @@ The primary objectives of QuantCI are:
 
 ---
 
-## 4. Key Research Results
+## 3. Key Research Results
 
 | Metric | Result |
 |---|---:|
@@ -122,7 +89,7 @@ They do not represent guaranteed performance on arbitrary repositories or measur
 
 ---
 
-## 5. System Architecture
+## 4. System Architecture
 
 QuantCI follows a modular architecture that separates the production application, historical data infrastructure, offline machine learning experiments and quantum optimization research.
 
@@ -336,7 +303,7 @@ The deployed application does not require access to quantum hardware.
 
 ---
 
-## 6. Application Workflow
+## 5. Application Workflow
 
 ```mermaid
 sequenceDiagram
@@ -369,7 +336,7 @@ sequenceDiagram
 
 ---
 
-## 7. Features
+## 6. Features
 
 ### Repository Intelligence
 
@@ -420,7 +387,7 @@ sequenceDiagram
 
 ---
 
-## 8. Technology Stack
+## 7. Technology Stack
 
 ### Frontend
 
@@ -480,7 +447,7 @@ sequenceDiagram
 
 ---
 
-## 9. Dataset
+## 8. Dataset
 
 QuantCI uses historical continuous integration execution records from two Apache software projects.
 
@@ -541,7 +508,7 @@ Raw datasets and large database files are excluded from version control.
 
 ---
 
-## 10. Machine Learning Methodology
+## 9. Machine Learning Methodology
 
 QuantCI investigates failure risk prediction using historical test execution information.
 
@@ -604,7 +571,7 @@ Failure recall and average precision are particularly important.
 
 ---
 
-## 11. Classical Test Optimization
+## 10. Classical Test Optimization
 
 QuantCI formulates test selection as a budget-constrained combinatorial optimization problem.
 
@@ -661,7 +628,7 @@ Tests with higher estimated risk relative to execution duration receive higher p
 
 ---
 
-## 12. Quantum Optimization Research
+## 11. Quantum Optimization Research
 
 QuantCI investigates whether quantum optimization techniques can be applied to budget-constrained CI test selection.
 
@@ -736,7 +703,7 @@ The deployed application uses classical optimization for practical test selectio
 
 ---
 
-## 13. Experimental Results
+## 12. Experimental Results
 
 ### Held-Out Evaluation Dataset
 
@@ -826,7 +793,7 @@ The reported results should therefore be interpreted as historical budget-based 
 
 ---
 
-## 14. Repository Structure
+## 13. Repository Structure
 
 The following tree highlights the main application and research components.
 
@@ -891,7 +858,7 @@ Large local datasets and generated database files are not included in the Git re
 
 ---
 
-## 15. Local Installation
+## 14. Local Installation
 
 ### Prerequisites
 
@@ -973,7 +940,7 @@ Interactive API documentation is intended for development and may be disabled in
 
 ---
 
-## 16. Database Configuration
+## 15. Database Configuration
 
 QuantCI supports PostgreSQL for production historical data storage.
 
@@ -1030,7 +997,7 @@ The cloud database schema has been initialized successfully, but the complete hi
 
 ---
 
-## 17. API Documentation
+## 16. API Documentation
 
 ### Production Base URL
 
@@ -1162,7 +1129,7 @@ The optimizer attempts to maximize estimated failure risk while respecting the 3
 
 ---
 
-## 18. Docker Deployment
+## 17. Docker Deployment
 
 QuantCI includes a multi-stage Docker build.
 
@@ -1238,7 +1205,7 @@ The current image includes research dependencies and can be further optimized fo
 
 ---
 
-## 19. Cloud Deployment
+## 18. Cloud Deployment
 
 QuantCI uses Vercel, Render and Neon PostgreSQL.
 
@@ -1402,7 +1369,7 @@ However:
 
 ---
 
-## 20. Testing
+## 19. Testing
 
 QuantCI uses automated backend, frontend and browser testing.
 
@@ -1470,7 +1437,7 @@ A successful health check is not a substitute for end-to-end application testing
 
 ---
 
-## 21. Continuous Integration and Deployment
+## 20. Continuous Integration and Deployment
 
 QuantCI uses GitHub Actions to automate code validation.
 
@@ -1509,7 +1476,7 @@ This helps prevent CI formatting failures caused by inconsistent line endings.
 
 ---
 
-## 22. Performance and Resource Management
+## 21. Performance and Resource Management
 
 QuantCI is designed to operate under limited infrastructure resources.
 
@@ -1549,7 +1516,7 @@ These values represent observed development build results rather than production
 
 ---
 
-## 23. Security and Configuration
+## 22. Security and Configuration
 
 QuantCI includes engineering controls intended to reduce common application risks.
 
@@ -1600,7 +1567,7 @@ Production secrets should be stored using the hosting provider's environment var
 
 ---
 
-## 24. Research Artifacts
+## 23. Research Artifacts
 
 QuantCI maintains evaluation results and experiment outputs separately from the application logic.
 
@@ -1641,7 +1608,7 @@ The raw dataset and large generated database files must be prepared separately.
 
 ---
 
-## 25. Limitations
+## 24. Limitations
 
 QuantCI is a software engineering research project and working application prototype.
 
@@ -1678,7 +1645,7 @@ QuantCI is a software engineering research project and working application proto
 
 ---
 
-## 26. Future Roadmap
+## 25. Future Roadmap
 
 ### Machine Learning
 
@@ -1722,32 +1689,7 @@ QuantCI is a software engineering research project and working application proto
 
 ---
 
-## 27. Project Status
-
-| Component | Status |
-|---|---|
-| Historical Data Processing | Implemented |
-| Historical Evaluation | Completed |
-| Classical Baseline Comparison | Completed |
-| Machine Learning Research | Implemented |
-| Quantum Optimization Research | Experimental |
-| Repository Analysis | Implemented |
-| Live Greedy Optimization | Implemented |
-| React Frontend | Implemented |
-| FastAPI Backend | Implemented |
-| PostgreSQL Integration | Implemented |
-| Docker Containerization | Verified |
-| GitHub Actions | Configured |
-| Vercel Deployment | Live |
-| Render Deployment | Live |
-| Neon Database Schema | Initialized |
-| Public API Connectivity | Verified |
-| Historical Cloud Data Import | Pending |
-| Full Production Validation | Pending |
-
----
-
-## 28. Contributing
+## 26. Contributing
 
 Contributions and technical feedback are welcome.
 
@@ -1780,7 +1722,7 @@ Contributions should maintain:
 
 ---
 
-## 29. Author
+## 27. Author
 
 ### Karthik K B
 
@@ -1806,7 +1748,7 @@ https://github.com/karthikkb0580-cmd/Quant-CI
 
 ---
 
-## 30. Acknowledgements
+## 28. Acknowledgements
 
 QuantCI is built using open-source software and research tools.
 
@@ -1830,7 +1772,7 @@ Special acknowledgement to:
 
 ---
 
-## 31. Disclaimer
+## 29. Disclaimer
 
 QuantCI is an academic and experimental software engineering project.
 
@@ -1842,7 +1784,7 @@ The deployed platform is intended for demonstration, research and further develo
 
 ---
 
-## 32. Project Links
+## 30. Project Links
 
 | Resource | Link |
 |---|---|
