@@ -2,6 +2,7 @@ import { NavLink, Route, Routes, useSearchParams } from "react-router-dom";
 import { FolderGit2, LayoutDashboard, SlidersHorizontal } from "lucide-react";
 import Brand from "../components/Brand";
 import useOptimizer from "../hooks/useOptimizer";
+import useProjectReview from "../hooks/useProjectReview";
 import Dashboard from "./Dashboard";
 import Optimizer from "./Optimizer";
 import Projects from "./Projects";
@@ -14,6 +15,7 @@ const links = [
 ];
 
 export default function Workspace() {
+  const review = useProjectReview();
   const [params] = useSearchParams();
   const optimizer = useOptimizer(
     params.get("mode") === "historical" ? "historical" : "manual",
@@ -51,7 +53,10 @@ export default function Workspace() {
         </div>
         <Routes>
           <Route index element={<Dashboard optimizer={optimizer} />} />
-          <Route path="projects" element={<Projects optimizer={optimizer} />} />
+          <Route
+            path="projects"
+            element={<Projects optimizer={optimizer} review={review} />}
+          />
           <Route
             path="optimize"
             element={<Optimizer optimizer={optimizer} />}

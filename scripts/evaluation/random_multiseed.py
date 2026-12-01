@@ -6,12 +6,12 @@ from collections import defaultdict
 from pathlib import Path
 
 from heldout_comparison import (
+    BUDGET_FRACTIONS,
     DATABASE,
     MANIFEST,
-    BUDGET_FRACTIONS,
-    load_training_statistics,
-    load_heldout_groups,
     evaluate_group,
+    load_heldout_groups,
+    load_training_statistics,
 )
 
 OUTPUT_DIRECTORY = Path("results/evaluation")
@@ -23,13 +23,9 @@ SEEDS = range(42, 72)
 
 def main():
     if CSV_OUTPUT.exists() or JSON_OUTPUT.exists():
-        raise FileExistsError(
-            "V2 random evaluation already exists"
-        )
+        raise FileExistsError("V2 random evaluation already exists")
 
-    manifest = json.loads(
-        MANIFEST.read_text(encoding="utf-8-sig")
-    )
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
 
     results = []
     summary = []
@@ -40,9 +36,7 @@ def main():
             heldout_commits = partitions["test"]["commit_shas"]
 
             if set(training_commits) & set(heldout_commits):
-                raise AssertionError(
-                    f"Training/test overlap in {repository}"
-                )
+                raise AssertionError(f"Training/test overlap in {repository}")
 
             statistics_by_test, training_median = load_training_statistics(
                 connection,
@@ -104,9 +98,7 @@ def main():
                     candidate_count = int(aggregate["candidate_count"])
 
                     if total_failures <= 0:
-                        raise ValueError(
-                            f"No held-out failures in {repository}"
-                        )
+                        raise ValueError(f"No held-out failures in {repository}")
 
                     row = {
                         "repository": repository,
@@ -123,10 +115,7 @@ def main():
                     results.append(row)
                     fraction_rows.append(row)
 
-                recalls = [
-                    row["failure_recall"]
-                    for row in fraction_rows
-                ]
+                recalls = [row["failure_recall"] for row in fraction_rows]
 
                 summary_row = {
                     "repository": repository,
@@ -148,9 +137,7 @@ def main():
                 )
 
     if len(results) != 300:
-        raise AssertionError(
-            f"Expected 300 rows, found {len(results)}"
-        )
+        raise AssertionError(f"Expected 300 rows, found {len(results)}")
 
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
 

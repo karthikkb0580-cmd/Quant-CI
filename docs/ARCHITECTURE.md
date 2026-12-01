@@ -11,13 +11,13 @@ The React/FastAPI application is separate from the research pipeline. FastAPI se
 | Directory | Responsibility |
 | --- | --- |
 | `frontend/src/pages` | Route-level landing, dashboard, projects, and optimizer views, with page styles |
-| `frontend/src/components` | Reusable brand and evaluation components |
-| `frontend/src/hooks` | Request lifecycle, optimizer state, and scroll motion |
+| `frontend/src/components` | Brand, historical evaluation, and source review presentation |
+| `frontend/src/hooks` | Request lifecycle, optimizer state, in-memory review session, and motion |
 | `frontend/src/lib` | HTTP handling, number formatting, and candidate validation |
 | `frontend/src/data` | Published historical evidence consumed by the UI |
 | `backend/app/api` | HTTP validation, status codes, and response handling |
 | `backend/app/history` | CSV processing, history scoring, selection, and migration utilities |
-| `backend/app/intelligence` | Repository inspection, test discovery, and impact analysis |
+| `backend/app/intelligence` | Repository inspection, ML evidence, model validation guidance, ordered test planning, and impact analysis |
 | `backend/app/uploads` | Archive validation and temporary upload storage |
 | `backend/app/database.py` | Database connections and pooling |
 | `backend/migrations` | Versioned Alembic schema migrations |
@@ -30,6 +30,16 @@ The React/FastAPI application is separate from the research pipeline. FastAPI se
 The historical API accepts only candidates in the selected repository's training history. The published held-out evaluation is a research protocol: it includes observed held-out test groups, with a smoothed prior and training-median duration for unseen tests. Its failure counts describe that historical experiment, not predictions for a new repository.
 
 CSV previews are currently session-only. Persistent project CRUD and project-linked imports are not implemented. `backend/backups` is an archived snapshot, excluded from runtime and formatting checks.
+
+## Source review flow
+
+`Projects` imports a public GitHub repository, ZIP, Python file, or notebook, then requests a token-protected review. `useProjectReview` retains the report and upload capability in memory while navigating the workspace; browser refresh ends that UI session. Export contains the report, never the upload token.
+
+The `api/project_review.py` router owns HTTP validation and upload limits. `intelligence/ml_review.py` inspects Python ASTs and notebook code cells without executing imports, code, or weights. `model_validation.py` supplies task-specific suggested metrics. `project_review.py` composes findings and existing inventory/discovery results. `test_plan.py` orders checks and schedules an estimated-duration prefix using decimal arithmetic.
+
+The default stages are source, security, data, preprocessing, unit/inference, training, evaluation, integration, and performance. ML-specific stages are omitted for projects without supported ML evidence unless discovered test names suggest them. Existing Python cases get suggested pytest argument lists; other supported test files are listed at file level. Missing stages become explicit recommended checks. These are not executed tests or verified dependencies.
+
+Source review never certifies model safety, accuracy, domain suitability, runtime savings, or financial cost. It reports missing evidence and parsing coverage. See [ML project review](ML_PROJECT_REVIEW.md).
 
 ## Research pipeline
 

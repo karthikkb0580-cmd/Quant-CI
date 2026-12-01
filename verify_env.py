@@ -1,17 +1,17 @@
 import os
 import sys
-from importlib.metadata import version, PackageNotFoundError
+from importlib.metadata import PackageNotFoundError, version
 
 from src.config import (
     BASE_DIR,
-    RANDOM_SEED,
     DATASET_NAME,
-    RAW_DATA_DIR,
-    PROCESSED_DATA_DIR,
-    MODELS_DIR,
-    RESULTS_DIR,
-    PLOTS_DIR,
     MAX_WORKERS,
+    MODELS_DIR,
+    PLOTS_DIR,
+    PROCESSED_DATA_DIR,
+    RANDOM_SEED,
+    RAW_DATA_DIR,
+    RESULTS_DIR,
 )
 
 MINIMUM_PYTHON_VERSION = (3, 14)
@@ -81,9 +81,7 @@ for package in packages:
         print(f"[FAIL] {package}: Not installed")
 
 if missing_packages:
-    raise RuntimeError(
-        "Missing dependencies: " + ", ".join(missing_packages)
-    )
+    raise RuntimeError("Missing dependencies: " + ", ".join(missing_packages))
 
 print("\n" + "=" * 60)
 print("QUANTCI ENVIRONMENT READY")

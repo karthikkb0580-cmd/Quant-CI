@@ -12,53 +12,17 @@ export default function useScrollMotion(root, onStep) {
         media.add(
           "(prefers-reduced-motion: no-preference)",
           () => {
-            root.current
-              .querySelectorAll("[data-reveal]")
-              .forEach((element) => {
-                gsap.from(element, {
-                  opacity: 0,
-                  y: 28,
-                  duration: 0.7,
-                  ease: "power2.out",
-                  scrollTrigger: {
-                    trigger: element,
-                    start: "top 92%",
-                    once: true,
-                  },
-                });
-              });
-            const art = root.current.querySelector(".hero-art");
-            gsap.to(art, {
-              y: -30,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".hero",
-                start: "top top",
-                end: "bottom top",
-                scrub: 1,
+            gsap.from(
+              root.current.querySelectorAll(".hero-copy, .preview-stage"),
+              {
+                y: 16,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.12,
+                ease: "power2.out",
+                clearProps: "all",
               },
-            });
-            root.current
-              .querySelectorAll("[data-counter]")
-              .forEach((element) => {
-                const target = Number(element.dataset.counter);
-                const counter = { value: 0 };
-                gsap.to(counter, {
-                  value: target,
-                  duration: 1.4,
-                  ease: "power2.out",
-                  onUpdate: () => {
-                    element.textContent = Math.round(
-                      counter.value,
-                    ).toLocaleString("en-US");
-                  },
-                  scrollTrigger: {
-                    trigger: element,
-                    start: "top 95%",
-                    once: true,
-                  },
-                });
-              });
+            );
             root.current
               .querySelectorAll(".process-step")
               .forEach((element, index) => {
@@ -70,15 +34,6 @@ export default function useScrollMotion(root, onStep) {
                   onEnterBack: () => onStep(index),
                 });
               });
-            return () => {
-              root.current
-                ?.querySelectorAll("[data-counter]")
-                .forEach((element) => {
-                  element.textContent = Number(
-                    element.dataset.counter,
-                  ).toLocaleString("en-US");
-                });
-            };
           },
           root,
         );

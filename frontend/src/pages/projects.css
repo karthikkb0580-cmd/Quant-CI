@@ -8,7 +8,7 @@
   min-width: 0;
 }
 .import-panel > svg {
-  color: var(--lime);
+  color: var(--accent);
   margin-bottom: 1.25rem;
 }
 .import-panel form {
@@ -25,9 +25,9 @@
   width: 100%;
   min-width: 0;
   padding: 0.85rem;
-  border: 1px solid #5d714a;
+  border: 1px solid #d6d3df;
   border-radius: 5px;
-  background: #0c1309;
+  background: #fffefa;
   color: var(--text);
   font: inherit;
   font-size: 1rem;
@@ -37,8 +37,8 @@
   margin-right: 0.5rem;
   border: 0;
   border-radius: 3px;
-  color: #18230e;
-  background: var(--lime);
+  color: #fffefa;
+  background: var(--accent);
 }
 .import-panel form .button {
   justify-self: start;
@@ -80,13 +80,13 @@
 .csv-format summary {
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--lime);
+  color: var(--accent);
   padding-block: 0.5rem;
 }
 .csv-format code {
   display: block;
   padding: 1rem;
-  background: #0c1309;
+  background: #fffefa;
   overflow-wrap: anywhere;
   font-size: 0.875rem;
 }

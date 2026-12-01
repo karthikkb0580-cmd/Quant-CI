@@ -14,19 +14,24 @@ export default function Dashboard({ optimizer }) {
         <p className="eyebrow">YOUR CI, IN FOCUS</p>
         <h1>Make the next run count.</h1>
         <p>
-          Start with historical data or supply your own test scores and duration
-          estimates.
+          Review an ML project from source, then use an ordered plan or your CI
+          history to decide what runs next.
         </p>
       </header>
       <section className="dashboard-intro" aria-labelledby="start-heading">
         <div>
           <SlidersHorizontal size={26} aria-hidden="true" />
-          <h2 id="start-heading">A better order for your test suite.</h2>
+          <h2 id="start-heading">
+            Understand your project before the next run.
+          </h2>
           <p>
-            Choose your candidates, set a time budget, and inspect exactly which
-            tests fit.
+            Upload a repository or file to find source errors, model indicators,
+            safety concerns, and a practical test sequence.
           </p>
-          <Link className="button primary" to="/app/optimize">
+          <Link className="button primary" to="/app/projects">
+            Analyze project
+          </Link>
+          <Link className="button secondary" to="/app/optimize">
             Open optimizer
           </Link>
         </div>

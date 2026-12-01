@@ -1,16 +1,16 @@
 # Application, accuracy, and code review
 
-Fresh local verification completed December 1, 2026. Changes remain uncommitted.
+Local verification on December 1, 2026. The latest source-review and redesign changes remain uncommitted. Earlier database/dependency checks below are retained from the preceding verification pass.
 
 ## App tests
 
 | Check | Result |
 | --- | --- |
-| Python backend and research suite, including PostgreSQL | 701 passed, zero skips; 21.69 seconds |
+| Python backend and research suite, including PostgreSQL | 724 passed, zero skips; 15.08 seconds |
 | Frontend unit suite | 20 passed across three files |
-| Browser workflows | 11 passed; 30.9 seconds |
+| Browser workflows | 14 passed; 37.4 seconds |
 | Python lint | Passed |
-| Python formatting | 189 files passed |
+| Python formatting | 216 files passed across the repository |
 | Frontend lint and formatting | Passed, zero lint warnings |
 | Production frontend build | Passed |
 | Alembic schema comparison | No pending changes |
@@ -18,6 +18,16 @@ Fresh local verification completed December 1, 2026. Changes remain uncommitted.
 | Git whitespace check | Passed |
 
 Browser coverage includes accessibility audits, 320/768/1024/1440-pixel layouts, reduced motion, landing-page interaction, manual and historical optimization, CSV project separation, invalid GitHub URLs, direct page reloads, and JSON 404s. The landing workflow checks browser console warnings and errors. This is automated accessibility coverage, not a complete manual assistive-technology audit.
+
+## Source-review accuracy
+
+Twenty-three new backend cases verify model aliases/checkpoint calls, notebook imports across cells, syntax locations, redacted credential literals, no source execution, ZIP discovery, unsupported-language handling, stage ordering, exact decimal budgets, access-token/expiry rules, upload limits, and invalid filenames/budgets. Tests first exposed missed cross-cell imports and Transformers checkpoint calls; both were corrected and retested.
+
+Browser checks cover Python, ZIP, and notebook upload flows; model-specific guidance; source findings; keyboard tabs; JSON export without tokens or credential values; in-memory navigation persistence; and budget changes. A 10-second first check and 20-second second check schedule only the first under a 25-second budget and both under a 30-second budget. Static findings never become fabricated passing test results.
+
+A live public GitHub import of `scikit-learn-contrib/project-template` reviewed 42 files, generated 3 findings and 14 checks, and correctly reported no recognized model constructor. No imported code was executed. These deterministic fixtures and checks establish covered behavior, not universal detection precision or a security certification.
+
+Python lint and formatting pass across the repository. The broader style scan also normalized existing evaluation/audit scripts and `verify_env.py`; the duration validation script now uses Python 3.14's native ISO timestamp parsing instead of replacing the UTC `Z` suffix.
 
 ## Independent accuracy verification
 

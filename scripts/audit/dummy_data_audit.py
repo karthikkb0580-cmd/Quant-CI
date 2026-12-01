@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 import re
 from pathlib import Path
 
@@ -60,7 +60,7 @@ for path in ROOT.rglob("*"):
 
     try:
         content = path.read_text(encoding="utf-8-sig")
-    except (UnicodeError, OSError):
+    except UnicodeError, OSError:
         continue
 
     for number, line in enumerate(content.splitlines(), 1):

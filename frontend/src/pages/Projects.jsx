@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileSpreadsheet, Github } from "lucide-react";
+import { FileSpreadsheet, Github, FileCode2 } from "lucide-react";
 import { requestJson } from "../lib/api";
+import ProjectReport from "../components/ProjectReport";
 import "./projects.css";
 
 const columns =
   "project,run_id,timestamp,commit_sha,changed_files_text,test_id,failed,duration_seconds";
 const example = `${columns}\nmy-project,build-1,2026-01-01T00:00:00Z,abcdef1,src/app.py,test_login,1,0.05\nmy-project,build-1,2026-01-01T00:00:00Z,abcdef1,src/app.py,test_home,0,0.1\n`;
 
-export default function Projects({ optimizer }) {
+export default function Projects({ optimizer, review }) {
   const [url, setUrl] = useState("");
   const [file, setFile] = useState(null);
-  const [github, setGithub] = useState(null);
+  const [source, setSource] = useState(null);
   const [preview, setPreview] = useState(null);
   const [projectIndex, setProjectIndex] = useState(0);
   const [busy, setBusy] = useState("");
@@ -48,18 +49,65 @@ export default function Projects({ optimizer }) {
 
   async function importGithub(event) {
     event.preventDefault();
-    setGithub(null);
     await run(
       "github",
-      (signal) =>
-        requestJson("/api/v1/intelligence/github", {
+      async (signal) => {
+        const upload = await requestJson("/api/v1/intelligence/github", {
           method: "POST",
           signal,
           timeout: 195000,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: url.trim() }),
-        }),
-      (data) => setGithub(data.analysis),
+        });
+        return review.reviewUpload({ ...upload, label: url.trim() }, signal);
+      },
+      review.accept,
+    );
+  }
+
+  async function importFile(event) {
+    event.preventDefault();
+    if (!source) return;
+    const zipped = source.name.toLowerCase().endsWith(".zip");
+    if (
+      !/\.(zip|py|ipynb)$/i.test(source.name) ||
+      source.size > (zipped ? 500000000 : 2000000)
+    ) {
+      setError(
+        "Choose a Python or notebook file up to 2 MB, or a project ZIP up to 500 MB.",
+      );
+      return;
+    }
+    await run(
+      "source",
+      async (signal) => {
+        const upload = await requestJson(
+          zipped ? "/api/v1/uploads" : "/api/v1/intelligence/source-file",
+          {
+            method: "POST",
+            signal,
+            timeout: 195000,
+            headers: zipped
+              ? { "Content-Type": "application/zip" }
+              : {
+                  "Content-Type": "application/octet-stream",
+                  "X-Filename": source.name,
+                },
+            body: source,
+          },
+        );
+        return review.reviewUpload({ ...upload, label: source.name }, signal);
+      },
+      review.accept,
+    );
+  }
+
+  function updateBudget(budget, estimates) {
+    return run(
+      "budget",
+      (signal) =>
+        review.reviewUpload(review.session, signal, budget, estimates),
+      review.accept,
     );
   }
 
@@ -98,11 +146,11 @@ export default function Projects({ optimizer }) {
   return (
     <div className="workspace-content">
       <header className="page-heading">
-        <p className="eyebrow">MY PROJECTS</p>
+        <p className="eyebrow">PROJECT INTELLIGENCE / 01</p>
         <h1>Bring your own test context.</h1>
         <p>
-          Inspect a public GitHub repository or turn CI execution history into a
-          candidate list for optimization.
+          From repository to a clear next step. Find source errors, review ML
+          risks, explore model applications, and build an ordered test plan.
         </p>
       </header>
       {error && (
@@ -119,8 +167,8 @@ export default function Projects({ optimizer }) {
           <Github size={26} aria-hidden="true" />
           <h2 id="github-heading">Inspect a repository</h2>
           <p>
-            Detect languages, frameworks, and test files in a public GitHub
-            repository. Repository code is never executed.
+            Get an evidence-linked report from a public GitHub repository.
+            Source inspection runs without executing your code.
           </p>
           <form onSubmit={importGithub}>
             <label htmlFor="github-url">Public GitHub URL</label>
@@ -134,7 +182,6 @@ export default function Projects({ optimizer }) {
               disabled={Boolean(busy)}
               onChange={(event) => {
                 setUrl(event.target.value);
-                setGithub(null);
                 setError("");
               }}
             />
@@ -152,41 +199,64 @@ export default function Projects({ optimizer }) {
             Analysis can take up to three minutes. The temporary repository copy
             expires after one hour.
           </p>
-          <div aria-live="polite">
-            {github && (
-              <div className="import-result">
-                <h3>Repository analysis</h3>
-                <dl className="analysis-counts">
-                  <div>
-                    <dt>Files</dt>
-                    <dd>{github.total_files}</dd>
-                  </div>
-                  <div>
-                    <dt>Source files</dt>
-                    <dd>{github.source_files}</dd>
-                  </div>
-                  <div>
-                    <dt>Test files</dt>
-                    <dd>{github.test_files}</dd>
-                  </div>
-                </dl>
-                <p>
-                  <strong>Languages:</strong>{" "}
-                  {Object.keys(github.languages || {}).join(", ") ||
-                    "None detected"}
-                </p>
-                <p>
-                  <strong>Frameworks:</strong>{" "}
-                  {(github.frameworks || []).join(", ") || "None detected"}
-                </p>
-                <p className="fine-print">
-                  Source inspection does not produce failure risk or timing
-                  estimates. Upload execution history to optimize your tests.
-                </p>
-              </div>
-            )}
-          </div>
         </section>
+        <section
+          className="panel import-panel"
+          aria-labelledby="source-heading"
+          aria-busy={busy === "source"}
+        >
+          <FileCode2 size={26} aria-hidden="true" />
+          <h2 id="source-heading">Analyze project files</h2>
+          <p>
+            Start with one Python file, a notebook, or a complete project ZIP.
+            Get findings, model evidence, and the checks to perform next.
+          </p>
+          <form onSubmit={importFile}>
+            <label htmlFor="source-file">
+              Project ZIP, Python file, or notebook
+            </label>
+            <input
+              id="source-file"
+              type="file"
+              accept=".zip,.py,.ipynb"
+              required
+              disabled={Boolean(busy)}
+              onChange={(event) => {
+                setSource(event.target.files?.[0] || null);
+                setError("");
+              }}
+              aria-describedby="source-help"
+            />
+            <button
+              className="button primary"
+              disabled={Boolean(busy) || !source}
+            >
+              {busy === "source" ? "Analyzing source…" : "Analyze files"}
+            </button>
+          </form>
+          <p className="fine-print" id="source-help">
+            Python and notebooks: 2 MB. ZIP: 500 MB maximum, subject to archive
+            safety limits. Temporary uploads expire after one hour.
+          </p>
+        </section>
+      </div>
+      {busy && (
+        <p className="review-progress" role="status">
+          {busy === "budget"
+            ? "Updating your ordered plan…"
+            : "Processing your input. Keep this page open…"}
+        </p>
+      )}
+      {review.report && (
+        <ProjectReport
+          key={review.session.upload_id}
+          report={review.report}
+          sourceName={review.session.label}
+          onBudget={updateBudget}
+          busy={Boolean(busy)}
+        />
+      )}
+      <div className="history-import">
         <section
           className="panel import-panel"
           aria-labelledby="csv-heading"

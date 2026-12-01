@@ -68,6 +68,8 @@ It selects tests using a greedy risk-per-estimated-second strategy.
 
 The React interface supports manual scores, training-history scores for ActiveMQ and HBase, and CSV history previews scoped to one uploaded project. Historical API candidates must belong to the selected repository's training partition. Automatic ML inference is not connected to the frontend.
 
+The Projects page also reviews public GitHub repositories, project ZIPs, Python files, and notebooks. It reports source errors and risk indicators with locations, recognized model families and possible applications, task-specific validation guidance, and an ordered test plan with a time budget. Source inspection does not execute a model or establish its accuracy or safety. See [ML project review](docs/ML_PROJECT_REVIEW.md) for supported inputs, endpoints, and limitations.
+
 The landing page is at `/`; the workspace routes are `/app`, `/app/projects`, and `/app/optimize`. Build the frontend before starting FastAPI to serve both through port 8000.
 
 ## Research

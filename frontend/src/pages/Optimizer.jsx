@@ -200,6 +200,38 @@ export default function Optimizer({ optimizer: state }) {
           </div>
         </section>
       </div>
+      {result && (
+        <section
+          className="panel execution-order"
+          aria-labelledby="order-heading"
+        >
+          <p className="eyebrow">SUGGESTED EXECUTION ORDER</p>
+          <h2 id="order-heading">Your selected test sequence</h2>
+          <p>
+            Highest failure risk per estimated second first. Check test
+            dependencies before using this order in CI.
+          </p>
+          <ol>
+            {result.selected_tests.map((id) => {
+              const candidate = candidates.find(
+                (item) => item.test_id.trim() === id,
+              );
+              return (
+                <li key={id}>
+                  <code>{id}</code>
+                  <span>
+                    Risk {Number(candidate?.risk_score).toFixed(3)} ·{" "}
+                    {seconds(Number(candidate?.estimated_duration))} s
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {result.selected_tests.length === 0 && (
+            <p>No candidates fit this budget.</p>
+          )}
+        </section>
+      )}
       <section
         className="panel inventory-panel"
         aria-labelledby="inventory-heading"

@@ -72,7 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=list(configuration.cors_origins),
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Upload-Token"],
+        allow_headers=["Content-Type", "X-Upload-Token", "X-Filename"],
     )
 
     @app.middleware("http")

@@ -4,7 +4,6 @@ import {
   Check,
   Database,
   GitBranch,
-  Layers3,
   SlidersHorizontal,
   Terminal,
   Timer,
@@ -86,7 +85,7 @@ export default function Landing() {
         <section className="hero site-container" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span className="tiny-rule" /> INTELLIGENT TEST SELECTION
+              <span className="tiny-rule" /> ML PROJECT REVIEW & TEST PLANNING
             </p>
             <h1 id="hero-title">
               Less waiting.
@@ -94,14 +93,13 @@ export default function Landing() {
               More <em>signal.</em>
             </h1>
             <p className="hero-description">
-              Your CI time is limited. Make it count.
-              <br />
-              QuantCI uses test history to prioritize failure risk within the
-              execution budget you choose.
+              Turn your repository into a review you can act on. Find source
+              errors, understand model risks, and decide what to test
+              first—within the time you have.
             </p>
             <div className="hero-actions">
-              <Link className="button primary" to="/app">
-                Open workspace
+              <Link className="button primary" to="/app/projects">
+                Analyze your project
               </Link>
               <a className="button secondary" href="#demo">
                 Explore the results
@@ -110,61 +108,52 @@ export default function Landing() {
             <div className="hero-note">
               <Check size={15} aria-hidden="true" />
               <span>
-                Transparent scores. Explicit budgets. Inspectable selections.
+                GitHub, ZIP, Python, or notebook. Your code is never executed.
               </span>
             </div>
           </div>
-          <div
-            className="hero-art"
-            aria-label="Historical evaluation: 46 of 73 failures caught at a 10 percent budget"
-          >
-            <div className="orbit-line orbit-one" aria-hidden="true" />
-            <div className="orbit-line orbit-two" aria-hidden="true" />
-            <div className="signal-card">
-              <div className="signal-card-header">
-                <span>
-                  <Terminal size={16} aria-hidden="true" /> quantci.select
-                </span>
-                <span className="mono">HISTORICAL RUN</span>
+          <div className="hero-art" aria-label="Project review workflow">
+            <div className="review-preview">
+              <div className="preview-top">
+                <Terminal size={18} aria-hidden="true" />
+                <span>quantci / project review</span>
+                <span className="preview-dot" />
               </div>
-              <div className="signal-chart">
-                <svg viewBox="0 0 220 220" aria-hidden="true">
-                  <circle cx="110" cy="110" r="88" className="ring-track" />
-                  <circle
-                    cx="110"
-                    cy="110"
-                    r="88"
-                    className="ring-value"
-                    strokeDasharray={`${(2 * Math.PI * 88 * 46) / 73} ${2 * Math.PI * 88}`}
-                  />
-                </svg>
-                <div className="ring-label">
-                  <strong>
-                    46<span>/73</span>
-                  </strong>
-                  <span>failures caught</span>
-                </div>
+              <div className="preview-source">
+                <span className="mono">YOUR INPUT</span>
+                <strong>Repository → review</strong>
+                <p>Source evidence. A practical test order.</p>
               </div>
-              <div className="signal-budget">
-                <span>Estimated time budget</span>
-                <strong>10%</strong>
+              <div className="preview-stages">
+                {[
+                  [
+                    "01",
+                    "Inspect the source",
+                    "Errors, unsafe loading, missing checks",
+                  ],
+                  [
+                    "02",
+                    "Understand the model",
+                    "Detected families and possible applications",
+                  ],
+                  [
+                    "03",
+                    "Plan the next run",
+                    "Ordered checks and an explicit time budget",
+                  ],
+                ].map(([number, title, detail]) => (
+                  <div className="preview-stage" key={number}>
+                    <span>{number}</span>
+                    <div>
+                      <strong>{title}</strong>
+                      <p>{detail}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="signal-track">
-                <span />
-              </div>
-              <p className="signal-caption">
-                Held-out evaluation · ActiveMQ + HBase
-              </p>
-            </div>
-            <div className="floating-label">
-              <Layers3 size={18} aria-hidden="true" />
-              <div>
-                <strong>{recordCount.toLocaleString("en-US")}</strong>
-                <span>historical execution records</span>
-              </div>
-            </div>
-            <div className="art-coordinate" aria-hidden="true">
-              HISTORY / RISK / PRIORITY
+              <Link className="preview-action" to="/app/projects">
+                Start with your project <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>

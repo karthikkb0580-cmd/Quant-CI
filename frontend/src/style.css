@@ -1,17 +1,17 @@
 :root {
   font-family: "DM Sans Variable", sans-serif;
-  color: #eff3eb;
-  background: #090d0b;
+  color: #202641;
+  background: #fbf8f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #090d0b;
-  --surface: #111813;
-  --lime: #ceff69;
-  --text: #eff3eb;
-  --muted: #a6b1a8;
-  --line: #2b362e;
-  color-scheme: dark;
+  --bg: #fbf8f3;
+  --surface: #fffefa;
+  --accent: #5f4f9c;
+  --text: #202641;
+  --muted: #5d6378;
+  --line: #d6d3df;
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -58,7 +58,7 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 main:focus {
@@ -93,8 +93,8 @@ svg {
   flex-shrink: 0;
 }
 ::selection {
-  background: var(--lime);
-  color: #12210b;
+  background: var(--accent);
+  color: #fffefa;
 }
 .site-container {
   width: min(1200px, calc(100% - 5rem));
@@ -115,12 +115,12 @@ svg {
   place-items: center;
   width: 2rem;
   height: 2rem;
-  background: var(--lime);
-  color: #17200f;
+  background: var(--accent);
+  color: #fffefa;
   border-radius: 5px;
 }
 .brand-ci {
-  color: var(--lime);
+  color: var(--accent);
 }
 .button {
   display: inline-flex;
@@ -144,33 +144,33 @@ svg {
   transform: translateY(-2px);
 }
 .primary {
-  background: var(--lime);
-  color: #18200e;
+  background: var(--accent);
+  color: #fffefa;
 }
 .primary:hover:not(:disabled) {
-  background: #ddff9c;
+  background: #4e4085;
 }
 .secondary {
   background: transparent;
-  border-color: #4d5c4e;
+  border-color: #d6d3df;
   color: var(--text);
 }
 .secondary:hover:not(:disabled) {
-  background: #1b261c;
-  border-color: #8d9f87;
+  background: #eae5f2;
+  border-color: #d6d3df;
 }
 .dark {
-  color: var(--lime);
-  background: #15200f;
+  color: var(--accent);
+  background: #fffefa;
 }
 .dark:hover {
-  background: #2c3b22;
+  background: #eae5f2;
 }
 .dark:focus-visible {
-  outline-color: #14200b;
+  outline-color: #5f4f9c;
 }
 .eyebrow {
-  color: var(--lime);
+  color: var(--accent);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   font-weight: 600;
@@ -182,10 +182,10 @@ svg {
   font-size: 0.75rem;
 }
 .muted-heading {
-  color: #93a08f;
+  color: #5d6378;
 }
 .text-link {
-  color: var(--lime);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -205,8 +205,8 @@ svg {
   top: -6rem;
   z-index: 999;
   padding: 1rem;
-  background: var(--lime);
-  color: #16200e;
+  background: var(--accent);
+  color: #fffefa;
   border-radius: 4px;
 }
 .skip-link:focus {
@@ -221,10 +221,10 @@ svg {
 }
 .error-message {
   padding: 1rem 1.25rem;
-  background: #291a17;
-  border: 1px solid #925346;
+  background: #eae5f2;
+  border: 1px solid #d6d3df;
   border-radius: 6px;
-  color: #ffb5a5;
+  color: #533f71;
   line-height: 1.6;
   margin-block: 1rem;
   overflow-wrap: anywhere;

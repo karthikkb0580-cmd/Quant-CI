@@ -1,11 +1,10 @@
 import json
 import sqlite3
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from src.features.duration_estimator import DurationEstimator
-
 
 DATABASE = Path("data/processed/history/quantci_history.sqlite3")
 OUTPUT = Path("results/evaluation/duration_estimator_validation_v1.json")
@@ -14,14 +13,12 @@ MAX_OBSERVATIONS = 10000
 
 
 def parse_timestamp(value):
-    parsed = datetime.fromisoformat(
-        str(value).replace("Z", "+00:00")
-    )
+    parsed = datetime.fromisoformat(str(value))
 
     if parsed.tzinfo is None:
         raise ValueError("Timestamp must contain timezone")
 
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def validate_repository(connection, repository):
@@ -39,9 +36,7 @@ def validate_repository(connection, repository):
     ).fetchall()
 
     if not rows:
-        raise ValueError(
-            f"No valid observations for {repository}"
-        )
+        raise ValueError(f"No valid observations for {repository}")
 
     estimator = DurationEstimator()
     sources = Counter()
@@ -91,14 +86,10 @@ def validate_repository(connection, repository):
             observed += 1
 
     if not first_unknown:
-        raise AssertionError(
-            "Initial cold-start duration was not unknown"
-        )
+        raise AssertionError("Initial cold-start duration was not unknown")
 
     if estimates + unknown != len(rows):
-        raise AssertionError(
-            "Estimate accounting mismatch"
-        )
+        raise AssertionError("Estimate accounting mismatch")
 
     return {
         "repository": repository,
@@ -118,17 +109,14 @@ def main():
 
     with sqlite3.connect(DATABASE) as connection:
         repositories = [
-            validate_repository(connection, repository)
-            for repository in REPOSITORIES
+            validate_repository(connection, repository) for repository in REPOSITORIES
         ]
 
     report = {
         "evaluation": "historical_duration_estimator_validation",
         "data_source": str(DATABASE),
         "repositories": repositories,
-        "total_rows": sum(
-            item["rows"] for item in repositories
-        ),
+        "total_rows": sum(item["rows"] for item in repositories),
         "future_data_used": False,
         "note": (
             "Validation processes observed_at in chronological "
@@ -140,9 +128,7 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
     if OUTPUT.exists():
-        raise FileExistsError(
-            f"Refusing to overwrite existing report: {OUTPUT}"
-        )
+        raise FileExistsError(f"Refusing to overwrite existing report: {OUTPUT}")
 
     OUTPUT.write_text(
         json.dumps(report, indent=2),
