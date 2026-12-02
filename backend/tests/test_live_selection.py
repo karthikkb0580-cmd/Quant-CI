@@ -152,3 +152,23 @@ def test_other_repository_history_does_not_supply_new_test_estimates(live):
     ).json()
     assert result["status"] == "unknown_duration"
     assert all(item["eligible_executions"] == 0 for item in result["candidates"])
+
+
+def test_invalid_changed_paths_are_validation_errors(live):
+    client, _, tokens = live
+    path = setup_history(client, tokens[0])
+    payload = selection()
+    payload["changed_files"] = ["../outside.py"]
+    assert (
+        client.post(
+            path + "/optimize", headers=headers(tokens[0]), json=payload
+        ).status_code
+        == 422
+    )
+    payload = selection([{"canonical_id": "test", "file_path": "C:/outside.py"}])
+    assert (
+        client.post(
+            path + "/optimize", headers=headers(tokens[0]), json=payload
+        ).status_code
+        == 422
+    )

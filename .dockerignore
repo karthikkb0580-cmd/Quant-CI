@@ -1,6 +1,8 @@
 .git
 .github
 .venv
+.venv-runtime
+.quantci
 venv
 .env
 .env.*

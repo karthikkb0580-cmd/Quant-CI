@@ -10,8 +10,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID, uuid4
-from xml.etree.ElementTree import tostring
+from xml.etree.ElementTree import ParseError, tostring
 
+from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
 
@@ -58,8 +59,11 @@ class Api:
                 content = response.read(4000001)
                 if len(content) > 4000000:
                     raise ValueError("API response is too large")
-                return json.loads(content)
-        except HTTPError, URLError, TimeoutError:
+                data = json.loads(content)
+                if not isinstance(data, dict):
+                    raise TypeError("API response must be an object")
+                return data
+        except HTTPError, URLError, TimeoutError, TypeError:
             raise ValueError(
                 "Quant Ci request failed; check connectivity, permissions, and report validity"
             ) from None
@@ -147,8 +151,10 @@ def run(args: argparse.Namespace) -> int:
                         "discovery_complete": True,
                     },
                 )
+                UUID(str(recommendation["id"]))
                 selection_path.write_text(json.dumps(recommendation), encoding="utf-8")
             except ValueError, KeyError:
+                recommendation = None
                 print("Quant Ci selection unavailable; executing the full suite.")
         command = [
             *base,
@@ -166,10 +172,10 @@ def run(args: argparse.Namespace) -> int:
         ended = datetime.now(UTC)
         if not raw_report.is_file():
             print("No JUnit report was generated; no outcomes were ingested.")
-            return completed.returncode
+            return completed.returncode or (1 if args.require_ingestion else 0)
         try:
             sanitized = sanitize_report(raw_report)
-        except ValueError, OSError:
+        except ValueError, OSError, ParseError, DefusedXmlException:
             print(
                 "The report could not be sanitized; no report was retained or ingested."
             )
@@ -216,7 +222,9 @@ def run(args: argparse.Namespace) -> int:
                     "Quant Ci ingestion failed; original pytest exit status is preserved."
                 )
                 return completed.returncode or (1 if args.require_ingestion else 0)
-        return completed.returncode
+        return completed.returncode or (
+            1 if args.require_ingestion and api is None else 0
+        )
 
 
 def main() -> None:

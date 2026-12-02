@@ -121,7 +121,7 @@ def test_multiple_reports_complete_one_run_and_retry_records(live):
         **payload,
         "report_id": "retry",
         "test_attempt": 2,
-        "xml": '<testsuite><testcase name="a" time="0.2"/></testsuite>',
+        "xml": payload["xml"],
     }
     assert (
         client.post(path, headers=headers(tokens[0]), json=retry).json()[

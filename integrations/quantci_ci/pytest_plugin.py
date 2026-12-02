@@ -36,12 +36,25 @@ def pytest_collection_modifyitems(
     }
     selection = config.getoption("--quantci-selection")
     if selection:
-        data = json.loads(Path(selection).read_text(encoding="utf-8"))
+        try:
+            data = json.loads(Path(selection).read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return
+            candidate_ids = [
+                item["canonical_id"] for item in data.get("candidates", [])
+            ]
+            mandatory = data.get("mandatory_tests", [])
+            ids = data.get("execution_tests", [])
+            if not all(
+                isinstance(value, list) and all(isinstance(item, str) for item in value)
+                for value in (candidate_ids, mandatory, ids)
+            ):
+                return
+        except OSError, ValueError, KeyError, TypeError:
+            return
         ids = data.get("execution_tests")
         available = {item.nodeid for item in items}
-        supplied_candidates = {
-            item["canonical_id"] for item in data.get("candidates", [])
-        }
+        supplied_candidates = set(candidate_ids)
         if (
             data.get("execution_mode") == "selective"
             and data.get("feasible") is True
@@ -68,5 +81,9 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
             "_quantci_manifest",
             {"candidates": [], "executed_ids": [], "selective": False},
         )
-        manifest["complete"] = int(exitstatus) in (0, 1) and session.testsfailed >= 0
+        manifest["complete"] = (
+            int(exitstatus) in (0, 1)
+            and not session.config.option.keyword
+            and not session.config.option.markexpr
+        )
         Path(output).write_text(json.dumps(manifest), encoding="utf-8")

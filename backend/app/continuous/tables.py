@@ -258,3 +258,11 @@ executions = Table(
         "available_at",
     ),
 )
+
+runs.append_constraint(
+    ForeignKeyConstraint(
+        ["optimization_id", "repository_id"],
+        ["live_optimizations.id", "live_optimizations.repository_id"],
+        name="fk_live_run_optimization",
+    )
+)

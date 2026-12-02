@@ -11,6 +11,7 @@ from pydantic import (
     model_validator,
 )
 
+from backend.app.continuous.junit import relative_path
 from backend.app.intelligence.github import validate_github_url
 
 Name = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_.-]+$")]
@@ -228,6 +229,11 @@ class Candidate(Input):
     file_path: str | None = Field(default=None, max_length=1024)
     changed: bool = False
 
+    @field_validator("file_path")
+    @classmethod
+    def repository_path(cls, value: str | None) -> str | None:
+        return relative_path(value) if value is not None else None
+
 
 class SelectionInput(Input):
     commit_sha: str = Field(pattern=r"^[0-9a-fA-F]{7,64}$")
@@ -240,6 +246,7 @@ class SelectionInput(Input):
 
     @model_validator(mode="after")
     def unique_candidates(self) -> SelectionInput:
+        self.changed_files = [relative_path(path) for path in self.changed_files]
         identifiers = [candidate.canonical_id for candidate in self.candidates]
         if len(identifiers) != len(set(identifiers)):
             raise ValueError("Candidate identifiers must be unique")
@@ -312,6 +319,7 @@ class ShadowEvaluation(BaseModel):
     failure_recall: float | None
     failure_precision: float | None
     selection_rate: float
+    estimated_runtime_reduction: float | None
     budget_compliant: bool
     limitation: str | None
 

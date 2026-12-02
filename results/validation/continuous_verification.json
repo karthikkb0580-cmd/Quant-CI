@@ -1,0 +1,32 @@
+{
+  "verification_date_local": "2026-12-03",
+  "timezone": "Asia/Calcutta",
+  "python": {
+    "tests": 773,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_seconds_reported": 37.83,
+  "frontend_tests_passed": 20,
+  "edge_browser_tests_passed": 17,
+  "edge_seconds": 42.3,
+  "checks": [
+    "ruff",
+    "ruff format",
+    "eslint",
+    "prettier",
+    "pip check",
+    "frontend production build",
+    "clean runtime import without research libraries"
+  ],
+  "postgres_migration": "0005_run_reference",
+  "historical_rows_before": 706691,
+  "historical_rows_after": 706691,
+  "real_http_pytest_ingestion_verified": true,
+  "temporary_browser_credentials_removed": true,
+  "public_deployment_performed": false,
+  "github_hosted_workflow_executed": false,
+  "modified_docker_image_built": false,
+  "limitations_document": "docs/CONTINUOUS_INTELLIGENCE_DELIVERY.md"
+}

@@ -12,6 +12,7 @@ from backend.app.continuous.junit import parse_junit
 from backend.app.continuous.schemas import ReportInput
 from backend.app.continuous.tables import (
     executions,
+    optimizations,
     receipts,
     repositories,
     runs,
@@ -41,6 +42,26 @@ def ingest(
         )
         if repository["status"] != "active":
             raise HTTPException(409, "Repository is archived")
+        if payload.run.optimization_id is not None:
+            optimization = (
+                connection.execute(
+                    select(optimizations).where(
+                        optimizations.c.id == payload.run.optimization_id,
+                        optimizations.c.repository_id == repository_id,
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            if (
+                optimization is None
+                or optimization["commit_sha"] != payload.run.commit_sha
+                or optimization["selected_at"] > payload.run.started_at
+            ):
+                raise HTTPException(
+                    422,
+                    "Recommendation must belong to this repository and commit and precede execution",
+                )
         run_values = payload.run.model_dump()
         run = (
             connection.execute(

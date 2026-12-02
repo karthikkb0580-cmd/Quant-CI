@@ -1,0 +1,13 @@
+{
+  "tests": 1000,
+  "reports": 1,
+  "concurrent_clients": 1,
+  "transport": "FastAPI TestClient with PostgreSQL Docker on this Windows host",
+  "measurements": {
+    "ingestion_seconds": 0.357764899963513,
+    "duplicate_seconds": 0.030147999990731478,
+    "selection_seconds": 0.3107634000480175,
+    "statistics_seconds": 0.020332399988546968
+  },
+  "limitations": "One cold sample; no throughput, WAN, sustained load, or production latency claims"
+}

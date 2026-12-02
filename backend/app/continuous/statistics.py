@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.engine import Connection
 
+from backend.app.continuous.analytics import shadow_analytics
 from backend.app.continuous.schemas import Policy
 from backend.app.continuous.tables import executions, receipts, runs, test_cases
 
@@ -167,6 +168,8 @@ def readiness(
 ) -> dict:
     policy = Policy.model_validate(repository["policy"])
     summary = history_summary(connection, repository, before)
+    if evidence is None:
+        evidence = shadow_analytics(connection, repository["id"], before)
     reasons = []
     state = "shadow_evaluation"
     if not summary["executions"]:

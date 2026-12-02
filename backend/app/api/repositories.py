@@ -1,4 +1,5 @@
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -7,6 +8,7 @@ from pydantic import AwareDatetime
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
+from backend.app.continuous.analytics import shadow_analytics
 from backend.app.continuous.auth import (
     Principal,
     authenticate,
@@ -17,6 +19,7 @@ from backend.app.continuous.auth import (
 )
 from backend.app.continuous.ingestion import ingest
 from backend.app.continuous.schemas import (
+    AnalyticsView,
     CredentialCreate,
     CredentialIssued,
     CredentialView,
@@ -52,6 +55,30 @@ from backend.app.continuous.tables import (
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 User = Annotated[Principal, Depends(authenticate)]
+
+
+@router.get("/{repository_id}/workflow")
+def get_workflow(repository_id: UUID, request: Request, user: User) -> Response:
+    with live_engine(request).connect() as connection:
+        repository_access(connection, user, repository_id)
+    template = (
+        Path(__file__).resolve().parents[3] / "integrations/github-actions/quantci.yml"
+    )
+    return Response(
+        template.read_text(encoding="utf-8"),
+        media_type="text/yaml",
+        headers={
+            "Content-Disposition": 'attachment; filename="quantci.yml"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/{repository_id}/analytics", response_model=AnalyticsView)
+def get_analytics(repository_id: UUID, request: Request, user: User) -> dict:
+    with live_engine(request).connect() as connection:
+        repository_access(connection, user, repository_id)
+        return shadow_analytics(connection, repository_id, utcnow())
 
 
 @router.post("/{repository_id}/optimize", response_model=SelectionView)
@@ -254,7 +281,17 @@ def patch_repository(
     user.require_owner()
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     with live_engine(request).begin() as connection:
-        repository_access(connection, user, repository_id, lock=True)
+        repository = repository_access(connection, user, repository_id, lock=True)
+        if (
+            changes.get("mode") == "selective"
+            and not readiness(connection, {**repository, **changes}, utcnow())[
+                "selective_ready"
+            ]
+        ):
+            raise HTTPException(
+                409,
+                "Complete the shadow readiness requirements before enabling selective execution",
+            )
         if changes:
             changes["updated_at"] = utcnow()
             connection.execute(

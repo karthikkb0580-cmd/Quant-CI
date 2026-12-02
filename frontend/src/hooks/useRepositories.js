@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from "react";
+import { requestJson } from "../lib/api";
+
+export default function useRepositories() {
+  const [token, setToken] = useState("");
+  const [repositories, setRepositories] = useState([]);
+  const [detail, setDetail] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const pending = useRef(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function run(task) {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      return await task(controller.signal);
+    } catch (failure) {
+      if (!controller.signal.aborted) setError(failure.message);
+      return null;
+    } finally {
+      if (pending.current === controller) setBusy(false);
+    }
+  }
+
+  function api(path, signal, method = "GET", body, credential = token) {
+    return requestJson(`/api/v1/repositories${path}`, {
+      signal,
+      method,
+      headers: {
+        Authorization: `Bearer ${credential}`,
+        "Content-Type": "application/json",
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  }
+
+  async function load(id, signal) {
+    const names = [
+      "",
+      "/readiness",
+      "/tests?limit=100",
+      "/runs?limit=50",
+      "/optimizations?limit=20",
+      "/analytics",
+      "/integrations",
+    ];
+    const [
+      repository,
+      readiness,
+      tests,
+      runs,
+      optimizations,
+      analytics,
+      integrations,
+    ] = await Promise.all(names.map((name) => api(`/${id}${name}`, signal)));
+    if (!signal.aborted)
+      setDetail({
+        repository,
+        readiness,
+        tests,
+        runs,
+        optimizations,
+        analytics,
+        integrations,
+      });
+  }
+
+  return {
+    connected: Boolean(token),
+    repositories,
+    detail,
+    busy,
+    error,
+    connect: (credential) =>
+      run(async (signal) => {
+        const page = await api(
+          "?limit=100",
+          signal,
+          "GET",
+          undefined,
+          credential,
+        );
+        if (!signal.aborted) {
+          setToken(credential);
+          setRepositories(page.items);
+          setDetail(null);
+        }
+      }),
+    disconnect: () => {
+      pending.current?.abort();
+      setToken("");
+      setRepositories([]);
+      setDetail(null);
+      setError("");
+      setBusy(false);
+    },
+    open: (id) => run((signal) => load(id, signal)),
+    back: () => {
+      pending.current?.abort();
+      setDetail(null);
+      setError("");
+      setBusy(false);
+    },
+    register: (body) =>
+      run(async (signal) => {
+        const repository = await api("", signal, "POST", body);
+        if (!signal.aborted)
+          setRepositories((current) => [repository, ...current]);
+        await load(repository.id, signal);
+      }),
+    change: (body) =>
+      run(async (signal) => {
+        const repository = await api(
+          `/${detail.repository.id}`,
+          signal,
+          "PATCH",
+          body,
+        );
+        if (!signal.aborted)
+          setRepositories((current) =>
+            current.map((item) =>
+              item.id === repository.id ? repository : item,
+            ),
+          );
+        await load(repository.id, signal);
+      }),
+    issue: (body) =>
+      run(async (signal) => {
+        const issued = await api(
+          `/${detail.repository.id}/integrations`,
+          signal,
+          "POST",
+          body,
+        );
+        await load(detail.repository.id, signal);
+        return signal.aborted ? null : issued;
+      }),
+    revoke: (id) =>
+      run(async (signal) => {
+        const response = await fetch(
+          `/api/v1/repositories/${detail.repository.id}/integrations/${id}`,
+          {
+            method: "DELETE",
+            signal,
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+        if (!response.ok)
+          throw new Error(
+            "Could not revoke this credential. Refresh and try again.",
+          );
+        await load(detail.repository.id, signal);
+      }),
+    workflow: () =>
+      run(async (signal) => {
+        const response = await fetch(
+          `/api/v1/repositories/${detail.repository.id}/workflow`,
+          { signal, headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!response.ok) throw new Error("Workflow download failed.");
+        const url = URL.createObjectURL(await response.blob());
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "quantci.yml";
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }),
+  };
+}

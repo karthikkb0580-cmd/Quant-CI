@@ -375,8 +375,43 @@ export default function Landing() {
           aria-labelledby="stack-title"
         >
           <div data-reveal>
+            <p className="eyebrow">LEARN FROM EVERY RUN</p>
+            <h2 id="stack-title">Evidence before selective execution.</h2>
+            <p>
+              Connect your repository to collect real CI outcomes. Build a
+              history of failures and durations, then measure recommendations
+              against the full suite in shadow mode.
+            </p>
+            <p>
+              Keep critical tests mandatory. Fall back to the full suite when
+              history is thin, estimates are unknown, or a periodic validation
+              is due.
+            </p>
+            <Link className="button primary" to="/app/repositories">
+              Connect your repository
+            </Link>
+          </div>
+          <div className="stack-list" data-reveal>
+            {[
+              ["01", "Register your repository"],
+              ["02", "Collect full-suite reports"],
+              ["03", "Measure shadow recommendations"],
+              ["04", "Choose when to opt in"],
+            ].map(([number, text]) => (
+              <div key={number}>
+                <strong>{number}</strong>
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section
+          className="site-container stack-section"
+          aria-labelledby="technology-title"
+        >
+          <div data-reveal>
             <p className="eyebrow">UNDER THE HOOD</p>
-            <h2 id="stack-title">Built to be understood.</h2>
+            <h2 id="technology-title">Built to be understood.</h2>
             <p>
               A straightforward stack for exploring, scoring, and selecting
               tests.

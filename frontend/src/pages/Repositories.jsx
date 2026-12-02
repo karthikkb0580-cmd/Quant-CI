@@ -1,0 +1,747 @@
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  GitBranch,
+  KeyRound,
+  RefreshCw,
+} from "lucide-react";
+import useRepositories from "../hooks/useRepositories";
+import "./repositories.css";
+
+const percent = (value) =>
+  value == null ? "Not measured" : `${(value * 100).toFixed(1)}%`;
+const date = (value) =>
+  value ? new Date(value).toLocaleString() : "No reports yet";
+const title = (value) => value.replaceAll("_", " ");
+
+function Access({ model }) {
+  const [credential, setCredential] = useState("");
+  return (
+    <section className="panel repository-access">
+      <KeyRound aria-hidden="true" size={28} />
+      <h2>Connect your workspace</h2>
+      <p>
+        Use the owner credential issued by your Quant Ci administrator. It stays
+        in memory for this session and clears when you leave this page.
+      </p>
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          await model.connect(credential.trim());
+          setCredential("");
+        }}
+      >
+        <label>
+          Owner credential
+          <input
+            required
+            type="password"
+            autoComplete="off"
+            value={credential}
+            onChange={(event) => setCredential(event.target.value)}
+          />
+        </label>
+        <button className="button primary" disabled={model.busy}>
+          Connect workspace <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </form>
+      <details>
+        <summary>First time setting up Quant Ci?</summary>
+        <p>On the server, apply migrations, then issue an owner credential:</p>
+        <code>python -m alembic upgrade head</code>
+        <code>
+          python -m backend.app.continuous.provision --name "My workspace"
+        </code>
+        <p>
+          Save the credential in your password manager. Use a separate
+          repository credential for CI.
+        </p>
+      </details>
+    </section>
+  );
+}
+
+function RepositoryList({ model }) {
+  const [url, setUrl] = useState("");
+  const [branch, setBranch] = useState("main");
+  return (
+    <div className="continuous-grid">
+      <section className="panel">
+        <h2>Your repositories</h2>
+        <p>
+          Each repository has its own history, credentials, and selection
+          policy.
+        </p>
+        {model.repositories.length === 0 ? (
+          <div className="repository-empty">
+            <GitBranch size={32} aria-hidden="true" />
+            <h3>Start with one repository</h3>
+            <p>
+              Register your GitHub repository, connect CI, and let full-suite
+              runs build the evidence.
+            </p>
+          </div>
+        ) : (
+          <ul className="repository-list">
+            {model.repositories.map((repo) => (
+              <li key={repo.id}>
+                <button
+                  disabled={model.busy}
+                  onClick={() => model.open(repo.id)}
+                >
+                  <span>
+                    <strong>
+                      {repo.repository_owner}/{repo.name}
+                    </strong>
+                    <small>
+                      {repo.status} · {repo.mode} mode
+                    </small>
+                    <small>Last report: {date(repo.last_ingested_at)}</small>
+                  </span>
+                  <ArrowRight aria-hidden="true" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {model.repositories.length === 100 && (
+          <p>
+            The first 100 repositories are shown. Use the paginated API for
+            additional repositories.
+          </p>
+        )}
+      </section>
+      <section className="panel">
+        <p className="eyebrow">CONNECT CI</p>
+        <h2>Register a repository</h2>
+        <p>
+          Start in shadow mode: run the full suite while measuring what the
+          recommendation would catch.
+        </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            model.register({ url, default_branch: branch });
+          }}
+        >
+          <label>
+            GitHub repository URL
+            <input
+              type="url"
+              required
+              placeholder="https://github.com/your-team/your-repository"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+            />
+          </label>
+          <label>
+            Default branch
+            <input
+              required
+              value={branch}
+              onChange={(event) => setBranch(event.target.value)}
+              maxLength={200}
+            />
+          </label>
+          <button disabled={model.busy} className="button primary">
+            Register repository
+          </button>
+        </form>
+        <p className="repository-note">
+          Registration does not install a GitHub App or verify GitHub ownership.
+          Only register repositories you are authorized to manage.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function Overview({ detail }) {
+  const { readiness, analytics } = detail;
+  return (
+    <>
+      <section className="panel repository-readiness">
+        <p className="eyebrow">EXECUTION READINESS</p>
+        <h2>{title(readiness.state)}</h2>
+        <p>
+          Shadow mode keeps the full suite running. Selective execution needs
+          measured evidence and an explicit owner decision.
+        </p>
+        {readiness.reasons.length > 0 && (
+          <ul>
+            {readiness.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        )}
+        <div className="repository-metrics">
+          <div>
+            <strong>
+              {readiness.history.full_runs} /{" "}
+              {readiness.policy.minimum_full_runs}
+            </strong>
+            <span>Full-suite runs</span>
+          </div>
+          <div>
+            <strong>
+              {readiness.history.eligible_executions} /{" "}
+              {readiness.policy.minimum_observations}
+            </strong>
+            <span>Eligible observations</span>
+          </div>
+          <div>
+            <strong>{percent(readiness.history.duration_coverage)}</strong>
+            <span>Duration coverage</span>
+          </div>
+          <div>
+            <strong>
+              {analytics.evaluated_runs} /{" "}
+              {readiness.policy.minimum_shadow_runs}
+            </strong>
+            <span>Evaluated shadow runs</span>
+          </div>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Measured failure coverage</h2>
+        <div className="repository-metrics">
+          <div>
+            <strong>{percent(analytics.failure_recall)}</strong>
+            <span>Failure recall</span>
+          </div>
+          <div>
+            <strong>{analytics.caught_failures}</strong>
+            <span>Failures caught</span>
+          </div>
+          <div>
+            <strong>{analytics.missed_failures}</strong>
+            <span>Failures missed</span>
+          </div>
+        </div>
+        <p>
+          Only complete full-suite outcomes matched to a prior recommendation
+          count. Skipped, unknown, and error outcomes do not become passing
+          labels. No failures means recall is not measured.
+        </p>
+        <p className="repository-note">
+          Latest {analytics.window_limit} linked runs. Actual CI time savings
+          have not been measured. Duration estimates exclude setup, parallel
+          scheduling, and runner overhead.
+        </p>
+      </section>
+    </>
+  );
+}
+
+function History({ detail }) {
+  return (
+    <>
+      <section className="panel">
+        <h2>Recent CI runs</h2>
+        <p>Latest 50 runs. Retries and matrix jobs remain separate.</p>
+        <div
+          className="repository-table"
+          tabIndex={0}
+          role="region"
+          aria-label="CI run history"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Run / job</th>
+                <th>Commit</th>
+                <th>Mode</th>
+                <th>Report</th>
+                <th>Completed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.runs.items.map((run) => (
+                <tr key={run.id}>
+                  <td>
+                    {run.external_id}
+                    <small>
+                      {run.job} · attempt {run.workflow_attempt}
+                    </small>
+                  </td>
+                  <td>
+                    <code>{run.commit_sha.slice(0, 10)}</code>
+                  </td>
+                  <td>{run.mode}</td>
+                  <td>{run.complete ? "Complete" : "Incomplete"}</td>
+                  <td>{date(run.completed_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!detail.runs.items.length && (
+          <p>No CI reports yet. Connect the workflow in Integration.</p>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Observed tests</h2>
+        <p>
+          First 100 test identities. Probabilities use eligible outcomes
+          available before the estimate.
+        </p>
+        <div
+          className="repository-table"
+          tabIndex={0}
+          role="region"
+          aria-label="Test statistics"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Test</th>
+                <th>Pass / fail</th>
+                <th>Other outcomes</th>
+                <th>Failure estimate</th>
+                <th>Duration estimate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.tests.items.map((test) => (
+                <tr key={test.canonical_id}>
+                  <td>
+                    <code>{test.canonical_id}</code>
+                    {test.critical && <small>Mandatory · critical</small>}
+                    {test.limited_history && <small>Limited history</small>}
+                  </td>
+                  <td>
+                    {test.passed} / {test.failed}
+                  </td>
+                  <td>{test.skipped + test.error + test.unknown}</td>
+                  <td>{percent(test.failure_probability)}</td>
+                  <td>
+                    {test.estimated_duration == null
+                      ? "Unknown"
+                      : `${test.estimated_duration.toFixed(3)} s`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!detail.tests.items.length && (
+          <p>Test history appears after the first report.</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Recommendations({ detail }) {
+  return (
+    <section className="panel">
+      <h2>Recommendation history</h2>
+      <p>
+        Latest 20 recommendations from CI discovery. The selected subset is a
+        proposal; the execution mode determines what actually runs.
+      </p>
+      {!detail.optimizations.items.length && (
+        <p>
+          No recommendations yet. The CI client collects exact pytest node IDs
+          before asking for a selection.
+        </p>
+      )}
+      {detail.optimizations.items.map((item) => (
+        <details className="repository-recommendation" key={item.id}>
+          <summary>
+            {date(item.selected_at)} · {item.selected_count}/
+            {item.candidate_count} selected · {title(item.status)}
+          </summary>
+          <p>
+            Execution: <strong>{item.execution_mode}</strong> · Budget:{" "}
+            {item.budget_seconds} s · Estimated selection:{" "}
+            {item.estimated_duration == null
+              ? "unknown"
+              : `${item.estimated_duration.toFixed(3)} s`}
+          </p>
+          <p>
+            Algorithm: {item.algorithm} · Expected failed tests:{" "}
+            {item.expected_failed_tests.toFixed(2)}. This is a model estimate,
+            not observed failures.
+          </p>
+          {item.warnings.map((warning) => (
+            <p key={warning}>{warning}</p>
+          ))}
+          <div
+            className="repository-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Recommendation candidates"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Test</th>
+                  <th>Selected</th>
+                  <th>Mandatory</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {item.candidates.map((candidate) => (
+                  <tr key={candidate.canonical_id}>
+                    <td>
+                      <code>{candidate.canonical_id}</code>
+                    </td>
+                    <td>{candidate.selected ? "Yes" : "No"}</td>
+                    <td>{candidate.mandatory ? "Yes" : "No"}</td>
+                    <td>{candidate.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
+    </section>
+  );
+}
+
+function Integration({ model }) {
+  const [issued, setIssued] = useState(null);
+  const [name, setName] = useState("GitHub Actions");
+  const [days, setDays] = useState(90);
+  const { repository, integrations } = model.detail;
+  return (
+    <>
+      <section className="panel">
+        <h2>Connect GitHub Actions</h2>
+        <ol className="integration-steps">
+          <li>
+            Copy the <code>integrations/quantci_ci</code> client package into
+            your repository. Install pytest and defusedxml alongside your test
+            dependencies.
+          </li>
+          <li>
+            Download the workflow and save it as{" "}
+            <code>.github/workflows/quantci.yml</code>. Adjust the Python
+            version, branch, dependency install, and test paths for your
+            project.
+          </li>
+          <li>
+            Add repository secrets: <code>QUANTCI_API_URL</code> (your reachable
+            HTTPS server origin), <code>QUANTCI_REPOSITORY_ID</code> (below),
+            and <code>QUANTCI_API_TOKEN</code> (a new integration credential).
+          </li>
+          <li>
+            Run on the trusted default branch. Pull requests run the full suite
+            without integration credentials. Keep the default shadow behavior
+            until you have evidence.
+          </li>
+        </ol>
+        <label>
+          Repository ID
+          <input
+            readOnly
+            value={repository.id}
+            onFocus={(event) => event.target.select()}
+          />
+        </label>
+        <button
+          className="button secondary"
+          disabled={model.busy}
+          onClick={model.workflow}
+        >
+          Download workflow
+        </button>
+        <p className="repository-note">
+          The template is not installed automatically. GitHub runners cannot
+          reach a localhost-only server. Enabling selective execution also
+          requires adding <code>--allow-selective</code> to the CI command.
+        </p>
+      </section>
+      <section className="panel">
+        <h2>Integration credentials</h2>
+        <p>
+          Create a replacement before revoking an old credential. The secret is
+          shown once.
+        </p>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setIssued(await model.issue({ name, expires_days: Number(days) }));
+          }}
+        >
+          <div className="repository-form-row">
+            <label>
+              Credential name
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                maxLength={100}
+              />
+            </label>
+            <label>
+              Expires in days
+              <input
+                type="number"
+                min={1}
+                max={365}
+                required
+                value={days}
+                onChange={(event) => setDays(event.target.value)}
+              />
+            </label>
+          </div>
+          <button
+            className="button primary"
+            disabled={model.busy || repository.status !== "active"}
+          >
+            Create integration credential
+          </button>
+        </form>
+        {issued && (
+          <div className="repository-secret" role="status">
+            <label>
+              Copy this secret now
+              <input
+                readOnly
+                value={issued.token}
+                onFocus={(event) => event.target.select()}
+              />
+            </label>
+            <p>
+              Save it as the QUANTCI_API_TOKEN GitHub secret. It will not appear
+              again.
+            </p>
+            <button
+              className="button secondary"
+              onClick={() => setIssued(null)}
+            >
+              I saved it · hide secret
+            </button>
+          </div>
+        )}
+        <ul className="repository-list">
+          {integrations.map((item) => (
+            <li key={item.id}>
+              <div className="repository-credential">
+                <span>
+                  <strong>{item.name}</strong>
+                  <small>
+                    {item.revoked_at
+                      ? "Revoked"
+                      : `Expires ${date(item.expires_at)}`}
+                  </small>
+                  <small>{item.scopes.join(", ")}</small>
+                </span>
+                {!item.revoked_at && (
+                  <button
+                    className="button secondary"
+                    disabled={model.busy}
+                    onClick={() => model.revoke(item.id)}
+                  >
+                    Revoke
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+function Settings({ model }) {
+  const { repository, readiness } = model.detail;
+  const [mode, setMode] = useState(repository.mode);
+  const [mandatory, setMandatory] = useState(
+    repository.policy.mandatory_test_ids.join("\n"),
+  );
+  const [interval, setInterval] = useState(repository.policy.full_suite_every);
+  return (
+    <section className="panel">
+      <h2>Execution policy</h2>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          model.change({
+            mode,
+            policy: {
+              ...repository.policy,
+              full_suite_every: Number(interval),
+              mandatory_test_ids: mandatory
+                .split("\n")
+                .map((value) => value.trim())
+                .filter(Boolean),
+            },
+          });
+        }}
+      >
+        <label>
+          Operating mode
+          <select
+            value={mode}
+            onChange={(event) => setMode(event.target.value)}
+          >
+            <option value="full">Full suite</option>
+            <option value="shadow">Shadow evaluation</option>
+            <option value="selective" disabled={!readiness.selective_ready}>
+              Selective execution{" "}
+              {readiness.selective_ready ? "" : "— evidence required"}
+            </option>
+          </select>
+        </label>
+        <label>
+          Maximum recommendations between full suites
+          <input
+            type="number"
+            min={1}
+            max={100}
+            required
+            value={interval}
+            onChange={(event) => setInterval(event.target.value)}
+          />
+        </label>
+        <label>
+          Mandatory pytest node IDs, one per line
+          <textarea
+            rows={5}
+            value={mandatory}
+            onChange={(event) => setMandatory(event.target.value)}
+            placeholder="tests/test_auth.py::test_login"
+          />
+        </label>
+        <p>
+          New, changed, and under-observed tests remain mandatory under the
+          current policy. Unresolved mandatory tests or unknown durations
+          trigger full-suite fallback.
+        </p>
+        <button className="button primary" disabled={model.busy}>
+          Save execution policy
+        </button>
+      </form>
+      <details>
+        <summary>Current policy and readiness thresholds</summary>
+        <pre>{JSON.stringify(repository.policy, null, 2)}</pre>
+        <p>
+          Thresholds are operator policy, not a statistical guarantee.
+          Additional policy fields can be updated through the authenticated API.
+        </p>
+      </details>
+      <hr />
+      <h3>
+        {repository.status === "archived"
+          ? "Restore repository"
+          : "Archive repository"}
+      </h3>
+      <p>
+        Archiving retains history and revokes integration credentials. Restoring
+        requires creating new credentials.
+      </p>
+      <button
+        className="button secondary"
+        disabled={model.busy}
+        onClick={() =>
+          model.change({
+            status: repository.status === "archived" ? "active" : "archived",
+          })
+        }
+      >
+        {repository.status === "archived"
+          ? "Restore repository"
+          : "Archive and revoke credentials"}
+      </button>
+    </section>
+  );
+}
+
+export default function Repositories() {
+  const model = useRepositories();
+  const [tab, setTab] = useState("Overview");
+  const detail = model.detail;
+  return (
+    <div className="workspace-content repository-workspace">
+      <div className="page-heading">
+        <p className="eyebrow">CONTINUOUS TEST INTELLIGENCE</p>
+        <h1>
+          {detail
+            ? `${detail.repository.repository_owner}/${detail.repository.name}`
+            : "Repositories"}
+        </h1>
+        <p>
+          Learn from every run. Measure recommendations before changing what CI
+          executes.
+        </p>
+      </div>
+      {model.connected && (
+        <div className="repository-toolbar">
+          {detail && (
+            <button
+              className="button secondary"
+              disabled={model.busy}
+              onClick={model.back}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              All repositories
+            </button>
+          )}
+          <span>
+            {detail
+              ? `${detail.repository.status} · ${detail.repository.mode} mode`
+              : "Owner workspace connected"}
+          </span>
+          {detail && (
+            <button
+              className="button secondary"
+              disabled={model.busy}
+              onClick={() => model.open(detail.repository.id)}
+            >
+              <RefreshCw size={16} aria-hidden="true" />
+              Refresh
+            </button>
+          )}
+          <button className="button secondary" onClick={model.disconnect}>
+            Disconnect
+          </button>
+        </div>
+      )}
+      {model.error && (
+        <div className="repository-error" role="alert">
+          {model.error}
+        </div>
+      )}
+      {model.busy && <p role="status">Updating repository data…</p>}
+      {!model.connected ? (
+        <Access model={model} />
+      ) : !detail ? (
+        <RepositoryList model={model} />
+      ) : (
+        <>
+          <nav className="repository-tabs" aria-label="Repository sections">
+            {[
+              "Overview",
+              "History",
+              "Recommendations",
+              "Integration",
+              "Settings",
+            ].map((name) => (
+              <button
+                key={name}
+                aria-current={tab === name ? "page" : undefined}
+                onClick={() => setTab(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+          <div className="repository-sections" key={detail.repository.id}>
+            {tab === "Overview" && <Overview detail={detail} />}
+            {tab === "History" && <History detail={detail} />}
+            {tab === "Recommendations" && <Recommendations detail={detail} />}
+            {tab === "Integration" && <Integration model={model} />}
+            {tab === "Settings" && <Settings model={model} />}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -32,10 +32,10 @@ RUN apt-get update && \
     git && \
     rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY requirements-runtime.txt .
 
 RUN python -m pip install --upgrade pip && \
-    python -m pip install -r requirements.txt && \
+    python -m pip install -r requirements-runtime.txt && \
     python -m pip check
 
 COPY . .

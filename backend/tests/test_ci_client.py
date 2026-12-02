@@ -56,7 +56,8 @@ def test_actual_pytest_report_keeps_parameter_ids_and_failure_exit(tmp_path):
     assert {record.status for record in records} == {"passed", "failed"}
 
 
-def test_selection_resolution_failure_executes_full_suite(tmp_path):
+@pytest.mark.parametrize("malformed", [False, True])
+def test_selection_resolution_failure_executes_full_suite(tmp_path, malformed):
     tests = tmp_path / "test_sample.py"
     tests.write_text(
         "def test_a():\n    assert True\ndef test_b():\n    assert True\n",
@@ -75,6 +76,8 @@ def test_selection_resolution_failure_executes_full_suite(tmp_path):
         encoding="utf-8",
     )
     manifest = tmp_path / "manifest.json"
+    if malformed:
+        selection.write_text("{broken json", encoding="utf-8")
     result = subprocess.run(
         [
             sys.executable,
@@ -122,3 +125,69 @@ def test_report_sanitization_removes_logs_and_other_properties(tmp_path):
         '<testsuite><testcase name="a"><properties><property name="secret" value="SECRET"/></properties><error message="SECRET">SECRET</error><system-out>SECRET</system-out></testcase></testsuite>'
     )
     assert "SECRET" not in sanitize_report(path)
+
+
+def test_required_ingestion_without_credentials_fails_a_passing_run(tmp_path):
+    tests = tmp_path / "test_ok.py"
+    tests.write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "integrations.quantci_ci.client",
+            "--commit",
+            "abcdef1234567",
+            "--require-ingestion",
+            "--report",
+            str(tmp_path / "report.xml"),
+            "--",
+            str(tests),
+            "--rootdir",
+            str(tmp_path),
+            "-q",
+        ],
+        cwd=ROOT,
+        env={
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith("QUANTCI_API_")
+        },
+        capture_output=True,
+        text=True,
+        timeout=40,
+        check=False,
+    )
+    assert "1 passed" in result.stdout
+    assert result.returncode == 1
+
+
+def test_filtered_collection_is_not_full_suite_evidence(tmp_path):
+    tests = tmp_path / "test_filtered.py"
+    tests.write_text(
+        "def test_a():\n    pass\ndef test_b():\n    pass\n", encoding="utf-8"
+    )
+    manifest = tmp_path / "manifest.json"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-p",
+            "integrations.quantci_ci.pytest_plugin",
+            str(tests),
+            "--rootdir",
+            str(tmp_path),
+            "--quantci-manifest",
+            str(manifest),
+            "-k",
+            "test_a",
+            "-q",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0
+    assert json.loads(manifest.read_text())["complete"] is False

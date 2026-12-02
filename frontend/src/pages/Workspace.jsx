@@ -6,11 +6,13 @@ import useProjectReview from "../hooks/useProjectReview";
 import Dashboard from "./Dashboard";
 import Optimizer from "./Optimizer";
 import Projects from "./Projects";
+import Repositories from "./Repositories";
 import "./workspace.css";
 
 const links = [
   ["/app", "Dashboard", LayoutDashboard],
   ["/app/projects", "My projects", FolderGit2],
+  ["/app/repositories", "Repositories", FolderGit2],
   ["/app/optimize", "Optimize", SlidersHorizontal],
 ];
 
@@ -53,6 +55,7 @@ export default function Workspace() {
         </div>
         <Routes>
           <Route index element={<Dashboard optimizer={optimizer} />} />
+          <Route path="repositories" element={<Repositories />} />
           <Route
             path="projects"
             element={<Projects optimizer={optimizer} review={review} />}

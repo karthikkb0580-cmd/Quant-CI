@@ -190,6 +190,7 @@ def recommend(
             and state["selective_ready"]
             and status == "feasible"
             and payload.discovery_complete
+            and bool(chosen)
             and not periodic_full
             else "full"
         )
