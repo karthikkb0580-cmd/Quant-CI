@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,7 +7,10 @@ import {
   KeyRound,
   RefreshCw,
 } from "lucide-react";
-import useRepositories from "../hooks/useRepositories";
+import EmptyRepository from "../components/EmptyRepository";
+import ConfirmAction from "../components/ConfirmAction";
+import CollectionPanel from "../components/CollectionPanel";
+import RepositoryOptimize from "../components/RepositoryOptimize";
 import "./repositories.css";
 
 const percent = (value) =>
@@ -18,53 +22,59 @@ const title = (value) => value.replaceAll("_", " ");
 function Access({ model }) {
   const [credential, setCredential] = useState("");
   return (
-    <section className="panel repository-access">
-      <KeyRound aria-hidden="true" size={28} />
-      <h2>Connect your workspace</h2>
-      <p>
-        Use the owner credential issued by your Quant Ci administrator. It stays
-        in memory for this session and clears when you leave this page.
-      </p>
-      <form
-        onSubmit={async (event) => {
-          event.preventDefault();
-          await model.connect(credential.trim());
-          setCredential("");
-        }}
-      >
-        <label>
-          Owner credential
-          <input
-            required
-            type="password"
-            autoComplete="off"
-            value={credential}
-            onChange={(event) => setCredential(event.target.value)}
-          />
-        </label>
-        <button className="button primary" disabled={model.busy}>
-          Connect workspace <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      </form>
-      <details>
-        <summary>First time setting up Quant Ci?</summary>
-        <p>On the server, apply migrations, then issue an owner credential:</p>
-        <code>python -m alembic upgrade head</code>
-        <code>
-          python -m backend.app.continuous.provision --name "My workspace"
-        </code>
+    <div className="access-layout">
+      <EmptyRepository />
+      <section className="panel repository-access">
+        <KeyRound aria-hidden="true" size={28} />
+        <h2>Connect your workspace</h2>
         <p>
-          Save the credential in your password manager. Use a separate
-          repository credential for CI.
+          Use the owner credential issued by your QuantCI administrator. It
+          stays in memory and clears when you disconnect, reload, or leave the
+          workspace.
         </p>
-      </details>
-    </section>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            await model.connect(credential.trim());
+            setCredential("");
+          }}
+        >
+          <label>
+            Owner credential
+            <input
+              required
+              type="password"
+              autoComplete="off"
+              value={credential}
+              onChange={(event) => setCredential(event.target.value)}
+            />
+          </label>
+          <button className="button primary" disabled={model.busy}>
+            Connect workspace <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </form>
+        <details>
+          <summary>First time setting up QuantCI?</summary>
+          <p>
+            On the server, apply migrations, then issue an owner credential:
+          </p>
+          <code>python -m alembic upgrade head</code>
+          <code>
+            python -m backend.app.continuous.provision --name "My workspace"
+          </code>
+          <p>
+            Save the credential in your password manager. Use a separate
+            repository credential for CI.
+          </p>
+        </details>
+      </section>
+    </div>
   );
 }
 
 function RepositoryList({ model }) {
   const [url, setUrl] = useState("");
-  const [branch, setBranch] = useState("main");
+  const [githubToken, setGithubToken] = useState("");
   return (
     <div className="continuous-grid">
       <section className="panel">
@@ -122,7 +132,13 @@ function RepositoryList({ model }) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            model.register({ url, default_branch: branch });
+            model.register({
+              url,
+              ...(githubToken.trim()
+                ? { github_token: githubToken.trim() }
+                : {}),
+            });
+            setGithubToken("");
           }}
         >
           <label>
@@ -136,12 +152,13 @@ function RepositoryList({ model }) {
             />
           </label>
           <label>
-            Default branch
+            GitHub read-only token (optional for public repositories)
             <input
-              required
-              value={branch}
-              onChange={(event) => setBranch(event.target.value)}
-              maxLength={200}
+              type="password"
+              autoComplete="off"
+              value={githubToken}
+              onChange={(event) => setGithubToken(event.target.value)}
+              maxLength={500}
             />
           </label>
           <button disabled={model.busy} className="button primary">
@@ -149,8 +166,9 @@ function RepositoryList({ model }) {
           </button>
         </form>
         <p className="repository-note">
-          Registration does not install a GitHub App or verify GitHub ownership.
-          Only register repositories you are authorized to manage.
+          GitHub metadata and read access are verified before connection. Public
+          analysis does not grant GitHub ownership or write access. Private
+          repositories require an authorized token with Actions read access.
         </p>
       </section>
     </div>
@@ -161,6 +179,54 @@ function Overview({ detail }) {
   const { readiness, analytics } = detail;
   return (
     <>
+      <section className="panel">
+        <h2>Repository evidence</h2>
+        <p>{detail.repository.url}</p>
+        <p>
+          Branch: {detail.repository.default_branch} ·{" "}
+          {detail.repository.github_metadata?.visibility ||
+            "Visibility not verified"}{" "}
+          ·{" "}
+          {detail.repository.github_metadata?.language ||
+            "Language unavailable"}
+        </p>
+        <div className="repository-metrics">
+          <div>
+            <strong>{readiness.history.observed_tests}</strong>
+            <span>Unique observed tests</span>
+          </div>
+          <div>
+            <strong>{readiness.history.executions}</strong>
+            <span>Execution observations</span>
+          </div>
+          <div>
+            <strong>{readiness.history.failures}</strong>
+            <span>Failed observations</span>
+          </div>
+          <div>
+            <strong>{date(readiness.history.last_execution_at)}</strong>
+            <span>Latest execution</span>
+          </div>
+        </div>
+        <p>
+          Collection:{" "}
+          {detail.collections.items[0]
+            ? title(detail.collections.items[0].status)
+            : "Waiting for historical collection"}
+        </p>
+        {detail.repository.github_metadata?.workflows?.length > 0 && (
+          <details>
+            <summary>Discovered workflows</summary>
+            <ul>
+              {detail.repository.github_metadata.workflows.map((workflow) => (
+                <li key={workflow.id}>
+                  {workflow.name} · {workflow.state}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
       <section className="panel repository-readiness">
         <p className="eyebrow">EXECUTION READINESS</p>
         <h2>{title(readiness.state)}</h2>
@@ -211,11 +277,19 @@ function Overview({ detail }) {
             <span>Failure recall</span>
           </div>
           <div>
-            <strong>{analytics.caught_failures}</strong>
+            <strong>
+              {analytics.evaluated_runs
+                ? analytics.caught_failures
+                : "Not measured"}
+            </strong>
             <span>Failures caught</span>
           </div>
           <div>
-            <strong>{analytics.missed_failures}</strong>
+            <strong>
+              {analytics.evaluated_runs
+                ? analytics.missed_failures
+                : "Not measured"}
+            </strong>
             <span>Failures missed</span>
           </div>
         </div>
@@ -234,12 +308,229 @@ function Overview({ detail }) {
   );
 }
 
+function Readiness({ detail, setTab }) {
+  const { readiness, analytics } = detail;
+  return (
+    <section className="panel readiness-focus">
+      <span
+        className={`readiness-label ${readiness.selective_ready ? "ready" : "pending"}`}
+      >
+        {readiness.selective_ready
+          ? "Backend readiness confirmed"
+          : "More evidence required"}
+      </span>
+      <h2>{title(readiness.state)}</h2>
+      <p>
+        Recommendations and execution are different decisions. Keep running the
+        full suite until the backend confirms the evidence and you explicitly
+        opt in.
+      </p>
+      <div className="readiness-evidence">
+        <div>
+          <span>Complete full-suite runs</span>
+          <strong>
+            {readiness.history.full_runs} / {readiness.policy.minimum_full_runs}
+          </strong>
+        </div>
+        <div>
+          <span>Eligible test observations</span>
+          <strong>
+            {readiness.history.eligible_executions} /{" "}
+            {readiness.policy.minimum_observations}
+          </strong>
+        </div>
+        <div>
+          <span>Tests with usable durations</span>
+          <strong>{percent(readiness.history.duration_coverage)}</strong>
+        </div>
+        <div>
+          <span>Evaluated shadow runs</span>
+          <strong>
+            {analytics.evaluated_runs} / {readiness.policy.minimum_shadow_runs}
+          </strong>
+        </div>
+        <div>
+          <span>Observed failure recall</span>
+          <strong>{percent(analytics.failure_recall)}</strong>
+        </div>
+      </div>
+      {readiness.reasons.length > 0 && (
+        <div className="readiness-reasons">
+          <h3>Missing prerequisites</h3>
+          <ul>
+            {readiness.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="repository-toolbar">
+        <button className="button primary" onClick={() => setTab("Collection")}>
+          Collect more evidence
+        </button>
+        <button className="button secondary" onClick={() => setTab("Settings")}>
+          Review execution policy
+        </button>
+      </div>
+      <p className="repository-note">
+        Readiness thresholds are operator policy, not a guarantee that no
+        failure will be missed.
+      </p>
+    </section>
+  );
+}
+
+function Shadow({ detail }) {
+  const { analytics } = detail;
+  return (
+    <section className="panel">
+      <p className="eyebrow">MEASURE BEFORE YOU SELECT</p>
+      <h2>Shadow evaluation</h2>
+      <p>
+        Compare prior recommendations against complete full-suite outcomes.
+        Unexecuted tests and incomplete reports cannot supply ground truth.
+      </p>
+      <div className="repository-metrics">
+        <div>
+          <strong>{analytics.evaluated_runs}</strong>
+          <span>Evaluated runs</span>
+        </div>
+        <div>
+          <strong>{percent(analytics.failure_recall)}</strong>
+          <span>Observed failure recall</span>
+        </div>
+        <div>
+          <strong>{analytics.missed_failures ?? "Not measured"}</strong>
+          <span>Missed failures</span>
+        </div>
+        <div>
+          <strong>
+            {analytics.actual_ci_runtime_savings == null
+              ? "Not measured"
+              : analytics.actual_ci_runtime_savings}
+          </strong>
+          <span>Actual CI time savings</span>
+        </div>
+      </div>
+      {analytics.items.length ? (
+        <div
+          className="repository-table"
+          tabIndex={0}
+          role="region"
+          aria-label="Shadow evaluations"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Evidence time</th>
+                <th>Evaluable</th>
+                <th>Observed failures</th>
+                <th>Failure recall</th>
+                <th>Limitation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {analytics.items.map((item) => (
+                <tr key={item.run_id}>
+                  <td>{date(item.completed_at)}</td>
+                  <td>{item.evaluable ? "Yes" : "No"}</td>
+                  <td>{item.observed_failures ?? "Unavailable"}</td>
+                  <td>{percent(item.failure_recall)}</td>
+                  <td>{item.limitation || "Matched full-suite evidence"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="repository-empty">
+          <h3>Waiting for matched outcomes.</h3>
+          <p>
+            Run the trusted CI workflow in shadow mode to begin evaluating
+            recommendations.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function History({ detail }) {
   return (
     <>
       <section className="panel">
+        <h2>Execution outcomes and data quality</h2>
+        <p>{detail.quality.completeness_note}</p>
+        <div className="repository-metrics">
+          <div>
+            <strong>{detail.quality.passed}</strong>
+            <span>Passed observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.failed}</strong>
+            <span>Failed observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.error}</strong>
+            <span>Error observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.skipped}</strong>
+            <span>Skipped observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.unknown}</strong>
+            <span>Unknown observations</span>
+          </div>
+          <div>
+            <strong>{percent(detail.quality.duration_coverage)}</strong>
+            <span>Observed duration coverage</span>
+          </div>
+          <div>
+            <strong>{percent(detail.quality.historical_failure_rate)}</strong>
+            <span>Failure rate among passed / failed outcomes</span>
+          </div>
+        </div>
+        {detail.quality.daily_outcomes.length > 0 ? (
+          <div
+            className="repository-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Daily execution outcomes"
+          >
+            <table>
+              <caption>Daily execution outcomes · past 30 days (UTC)</caption>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Observations</th>
+                  <th>Failures</th>
+                  <th>Errors</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.quality.daily_outcomes.map((day) => (
+                  <tr key={day.day}>
+                    <td>{day.day}</td>
+                    <td>{day.observations}</td>
+                    <td>{day.failed}</td>
+                    <td>{day.errors}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>No execution outcomes in the past 30 days.</p>
+        )}
+      </section>
+      <section className="panel">
         <h2>Recent CI runs</h2>
-        <p>Latest 50 runs. Retries and matrix jobs remain separate.</p>
+        <p>
+          Latest 50 report runs. Historical artifacts have unverified execution
+          mode and job identity. Their evidence time is the workflow update
+          time, not a verified test completion time.
+        </p>
         <div
           className="repository-table"
           tabIndex={0}
@@ -253,7 +544,7 @@ function History({ detail }) {
                 <th>Commit</th>
                 <th>Mode</th>
                 <th>Report</th>
-                <th>Completed</th>
+                <th>Completion / evidence time</th>
               </tr>
             </thead>
             <tbody>
@@ -262,7 +553,10 @@ function History({ detail }) {
                   <td>
                     {run.external_id}
                     <small>
-                      {run.job} · attempt {run.workflow_attempt}
+                      {run.source_type === "historical_github_artifact"
+                        ? "Historical artifact · job unverified"
+                        : run.job}{" "}
+                      · attempt {run.workflow_attempt}
                     </small>
                   </td>
                   <td>
@@ -533,13 +827,15 @@ function Integration({ model }) {
                   <small>{item.scopes.join(", ")}</small>
                 </span>
                 {!item.revoked_at && (
-                  <button
-                    className="button secondary"
+                  <ConfirmAction
+                    label="Revoke"
+                    title="Revoke integration credential?"
                     disabled={model.busy}
-                    onClick={() => model.revoke(item.id)}
+                    onConfirm={() => model.revoke(item.id)}
                   >
-                    Revoke
-                  </button>
+                    Workflows using this credential will need a new credential
+                    to connect.
+                  </ConfirmAction>
                 )}
               </div>
             </li>
@@ -637,26 +933,48 @@ function Settings({ model }) {
         Archiving retains history and revokes integration credentials. Restoring
         requires creating new credentials.
       </p>
-      <button
-        className="button secondary"
+      <ConfirmAction
+        label={
+          repository.status === "archived"
+            ? "Restore repository"
+            : "Archive and revoke credentials"
+        }
+        title={
+          repository.status === "archived"
+            ? "Restore repository?"
+            : "Archive repository?"
+        }
         disabled={model.busy}
-        onClick={() =>
+        onConfirm={() =>
           model.change({
             status: repository.status === "archived" ? "active" : "archived",
           })
         }
       >
         {repository.status === "archived"
-          ? "Restore repository"
-          : "Archive and revoke credentials"}
-      </button>
+          ? "Restore access to this repository. Create new integration credentials before using CI."
+          : "History will be retained. All integration credentials will be revoked."}
+      </ConfirmAction>
     </section>
   );
 }
 
-export default function Repositories() {
-  const model = useRepositories();
-  const [tab, setTab] = useState("Overview");
+export default function Repositories({ model }) {
+  const [params, setParams] = useSearchParams();
+  const sections = [
+    "Overview",
+    "Collection",
+    "History",
+    "Recommendations",
+    "Readiness",
+    "Shadow",
+    "Integration",
+    "Settings",
+  ];
+  const tab = sections.includes(params.get("tab"))
+    ? params.get("tab")
+    : "Overview";
+  const setTab = (value) => setParams({ tab: value });
   const detail = model.detail;
   return (
     <div className="workspace-content repository-workspace">
@@ -709,7 +1027,21 @@ export default function Repositories() {
           {model.error}
         </div>
       )}
-      {model.busy && <p role="status">Updating repository data…</p>}
+      {model.busy && (
+        <div className="repository-loading" role="status">
+          <span>Updating repository data…</span>
+          <div className="skeleton-stack" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      )}
+      {model.notice && (
+        <p className="status-message" role="status">
+          {model.notice}
+        </p>
+      )}
       {!model.connected ? (
         <Access model={model} />
       ) : !detail ? (
@@ -717,13 +1049,7 @@ export default function Repositories() {
       ) : (
         <>
           <nav className="repository-tabs" aria-label="Repository sections">
-            {[
-              "Overview",
-              "History",
-              "Recommendations",
-              "Integration",
-              "Settings",
-            ].map((name) => (
+            {sections.map((name) => (
               <button
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
@@ -735,8 +1061,18 @@ export default function Repositories() {
           </nav>
           <div className="repository-sections" key={detail.repository.id}>
             {tab === "Overview" && <Overview detail={detail} />}
+            {tab === "Readiness" && (
+              <Readiness detail={detail} setTab={setTab} />
+            )}
+            {tab === "Shadow" && <Shadow detail={detail} />}
+            {tab === "Collection" && <CollectionPanel model={model} />}
             {tab === "History" && <History detail={detail} />}
-            {tab === "Recommendations" && <Recommendations detail={detail} />}
+            {tab === "Recommendations" && (
+              <>
+                <RepositoryOptimize model={model} />
+                <Recommendations detail={detail} />
+              </>
+            )}
             {tab === "Integration" && <Integration model={model} />}
             {tab === "Settings" && <Settings model={model} />}
           </div>

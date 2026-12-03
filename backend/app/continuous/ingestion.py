@@ -21,7 +21,13 @@ from backend.app.continuous.tables import (
 
 
 def ingest(
-    engine: Engine, principal: Principal, repository_id: UUID, payload: ReportInput
+    engine: Engine,
+    principal: Principal,
+    repository_id: UUID,
+    payload: ReportInput,
+    *,
+    source_type: str = "live_ci_report",
+    source_metadata: dict | None = None,
 ) -> dict:
     received = utcnow()
     if payload.run.completed_at > received + timedelta(minutes=5):
@@ -63,6 +69,7 @@ def ingest(
                     "Recommendation must belong to this repository and commit and precede execution",
                 )
         run_values = payload.run.model_dump()
+        run_values.update(source_type=source_type, source_metadata=source_metadata)
         run = (
             connection.execute(
                 select(runs).where(
@@ -235,7 +242,8 @@ def ingest(
             .where(executions.c.run_id == run["id"], executions.c.status == "unknown")
         ).scalar_one()
         complete = (
-            payload.run.expected_tests is not None
+            source_type == "live_ci_report"
+            and payload.run.expected_tests is not None
             and count == payload.run.expected_tests
             and payload.run.exit_code in (0, 1)
             and not unknown

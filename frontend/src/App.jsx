@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-import Landing from "./pages/Landing";
+import { LogoMark } from "./components/Brand";
 
+const Landing = lazy(() => import("./pages/Landing"));
 const Workspace = lazy(() => import("./pages/Workspace"));
 
 class ErrorBoundary extends Component {
@@ -35,8 +36,8 @@ export default function App() {
     window.scrollTo(0, 0);
     document.title =
       pathname === "/"
-        ? "Quant Ci — Make every test run count"
-        : "Quant Ci — Workspace";
+        ? "QuantCI — Run smarter. Test less."
+        : "QuantCI — Workspace";
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
 
@@ -48,6 +49,7 @@ export default function App() {
       <Suspense
         fallback={
           <main className="route-message" role="status">
+            <LogoMark loading />
             Loading workspace…
           </main>
         }
@@ -62,7 +64,7 @@ export default function App() {
                 <p className="eyebrow">PAGE NOT FOUND</p>
                 <h1>That route doesn’t exist.</h1>
                 <Link className="button primary" to="/">
-                  Back to Quant Ci
+                  Back to QuantCI
                 </Link>
               </main>
             }

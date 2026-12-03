@@ -1,22 +1,28 @@
-import json
 from pathlib import Path
 
 
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
-    source = json.loads(
-        (root / "results/evaluation/heldout_summary_v2.json").read_text(
-            encoding="utf-8"
-        )
+    forbidden = (
+        "heldout_summary",
+        "data/evaluation",
+        "ActiveMQ",
+        "HBase",
+        "706,691",
+        "QuantCI 2.0",
     )
-    bundled = json.loads(
-        (root / "frontend/src/data/heldout_summary_v2.json").read_text(encoding="utf-8")
-    )
-    if source != bundled:
+    violations = []
+    for path in (root / "frontend/src").rglob("*"):
+        if path.suffix not in (".js", ".jsx", ".json") or ".test." in path.name:
+            continue
+        source = path.read_text(encoding="utf-8")
+        if any(value in source for value in forbidden):
+            violations.append(str(path.relative_to(root)))
+    if violations:
         raise SystemExit(
-            "Frontend evaluation snapshot is stale; copy the verified heldout_summary_v2.json into frontend/src/data before building"
+            "Production UI contains research snapshots: " + ", ".join(violations)
         )
-    print("Frontend evaluation snapshot matches the verified report.")
+    print("Production UI is independent of precomputed research snapshots.")
 
 
 if __name__ == "__main__":

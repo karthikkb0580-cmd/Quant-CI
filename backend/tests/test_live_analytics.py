@@ -54,6 +54,11 @@ def test_shadow_evidence_gates_explicit_selective_mode(live):
     assert evidence["missed_failures"] == 0
     assert evidence["actual_ci_runtime_savings"] is None
     assert abs(evidence["items"][0]["estimated_runtime_reduction"] - 2 / 3) < 0.00001
+    assert not client.get(path + "/readiness", headers=headers(token)).json()[
+        "selective_ready"
+    ]
+    for _ in range(19):
+        shadow_report(client, path, token)
     assert client.get(path + "/readiness", headers=headers(token)).json()[
         "selective_ready"
     ]

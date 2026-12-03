@@ -25,9 +25,9 @@
   width: 100%;
   min-width: 0;
   padding: 0.85rem;
-  border: 1px solid #d6d3df;
+  border: 1px solid var(--line);
   border-radius: 5px;
-  background: #fffefa;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 1rem;
@@ -37,7 +37,7 @@
   margin-right: 0.5rem;
   border: 0;
   border-radius: 3px;
-  color: #fffefa;
+  color: var(--surface);
   background: var(--accent);
 }
 .import-panel form .button {
@@ -86,7 +86,7 @@
 .csv-format code {
   display: block;
   padding: 1rem;
-  background: #fffefa;
+  background: var(--surface);
   overflow-wrap: anywhere;
   font-size: 0.875rem;
 }

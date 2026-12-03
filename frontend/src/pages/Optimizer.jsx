@@ -4,9 +4,8 @@ import { seconds } from "../lib/optimizer";
 export default function Optimizer({ optimizer: state }) {
   const { candidates, result, busy, mode, totalDuration, budgetSeconds } =
     state;
-  const historical = mode === "historical";
   const imported = mode === "csv";
-  const readOnlySource = historical || imported;
+  const readOnlySource = imported;
   const selected = new Set(result?.selected_tests || []);
   const savings =
     result && totalDuration
@@ -33,33 +32,8 @@ export default function Optimizer({ optimizer: state }) {
           >
             Manual tests
           </button>
-          <button
-            aria-pressed={historical}
-            onClick={() => state.changeMode("historical")}
-          >
-            Historical data
-          </button>
         </div>
-        {historical ? (
-          <div className="history-controls">
-            <label htmlFor="repository">Repository</label>
-            <select
-              id="repository"
-              value={state.repository}
-              onChange={(event) => state.changeRepository(event.target.value)}
-            >
-              <option value="activemq">ActiveMQ</option>
-              <option value="hbase">HBase</option>
-            </select>
-            <button
-              className="button secondary"
-              disabled={Boolean(busy)}
-              onClick={() => state.loadHistory()}
-            >
-              {busy === "history" ? "Loading history…" : "Load history"}
-            </button>
-          </div>
-        ) : imported ? (
+        {imported ? (
           <p>
             CSV project: <strong>{state.csvName}</strong>. Session data; risk
             scores come from your uploaded history.
@@ -84,13 +58,25 @@ export default function Optimizer({ optimizer: state }) {
         <div>
           <span>Full suite estimate</span>
           <strong title={String(totalDuration)}>
-            {seconds(totalDuration)} <small>s</small>
+            {candidates.length ? (
+              <>
+                {seconds(totalDuration)} <small>s</small>
+              </>
+            ) : (
+              "Unavailable"
+            )}
           </strong>
         </div>
         <div>
           <span>Execution budget</span>
           <strong title={String(budgetSeconds)}>
-            {seconds(budgetSeconds)} <small>s</small>
+            {candidates.length ? (
+              <>
+                {seconds(budgetSeconds)} <small>s</small>
+              </>
+            ) : (
+              "Unavailable"
+            )}
           </strong>
         </div>
         <div>
@@ -244,9 +230,7 @@ export default function Optimizer({ optimizer: state }) {
             <p>
               {imported
                 ? "Candidates from your selected CSV project. Risk scores and test IDs are read-only."
-                : historical
-                  ? "Loaded from the selected repository’s training partition. Risk scores and test IDs are read-only."
-                  : "Test identifiers must be unique. No tests are executed here."}
+                : "Test identifiers must be unique. No tests are executed here."}
             </p>
           </div>
           {!readOnlySource && (
@@ -353,11 +337,7 @@ export default function Optimizer({ optimizer: state }) {
           </div>
         ) : (
           <div className="empty-inventory" role="status">
-            {busy === "history"
-              ? "Loading training history…"
-              : historical
-                ? "Choose a repository and load its history to begin."
-                : "No candidates yet. Add a test to get started."}
+            No candidates yet. Add a test to get started.
           </div>
         )}
       </section>

@@ -56,3 +56,11 @@ def test_explicit_test_retries_are_distinct():
 def test_report_byte_limit():
     with pytest.raises(ValueError, match="5 MB"):
         parse_junit(b" " * 5000001)
+
+
+def test_file_paths_disambiguate_reconstructed_ids_and_unrecognized_status_is_unknown():
+    records = parse_junit(
+        b'<testsuite><testcase file="tests/a.py" name="test_same"/><testcase file="tests/b.py" name="test_same" status="unknown"/></testsuite>'
+    )
+    assert records[0].canonical_id != records[1].canonical_id
+    assert records[1].status == "unknown"

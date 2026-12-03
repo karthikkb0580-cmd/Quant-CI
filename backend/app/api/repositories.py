@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, Field, SecretStr
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
@@ -55,6 +55,49 @@ from backend.app.continuous.tables import (
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 User = Annotated[Principal, Depends(authenticate)]
+
+
+class ConnectRepository(RepositoryCreate):
+    github_token: SecretStr | None = Field(default=None, max_length=500)
+
+
+@router.post("/connect", response_model=RepositoryView, status_code=201)
+def connect_repository(payload: ConnectRepository, request: Request, user: User):
+    from integrations.python_collector.collector import discover
+    from integrations.python_collector.github_client import (
+        CollectionError,
+        GitHubClient,
+    )
+
+    user.require_owner()
+    slug = "/".join(payload.url.rsplit("/", 2)[-2:])
+    try:
+        metadata = discover(
+            GitHubClient(
+                payload.github_token.get_secret_value()
+                if payload.github_token
+                else None
+            ),
+            slug,
+        )
+    except CollectionError as error:
+        raise HTTPException(422, {"code": error.code, "message": str(error)}) from None
+    repository = create_repository(
+        RepositoryCreate(
+            url=payload.url,
+            external_id=metadata["id"],
+            default_branch=metadata["default_branch"],
+        ),
+        request,
+        user,
+    )
+    with live_engine(request).begin() as connection:
+        connection.execute(
+            update(repositories)
+            .where(repositories.c.id == repository["id"])
+            .values(github_metadata=metadata)
+        )
+    return {**repository, "github_metadata": metadata}
 
 
 @router.get("/{repository_id}/workflow")

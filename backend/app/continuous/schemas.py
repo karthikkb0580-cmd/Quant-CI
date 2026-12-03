@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -29,7 +29,7 @@ class Policy(Input):
     minimum_full_runs: int = Field(default=5, ge=2, le=1000)
     minimum_observations: int = Field(default=20, ge=1, le=1000000)
     minimum_shadow_runs: int = Field(default=5, ge=1, le=100)
-    minimum_failure_observations: int = Field(default=1, ge=1, le=10000)
+    minimum_failure_observations: int = Field(default=20, ge=1, le=10000)
     minimum_shadow_recall: float = Field(default=0.95, ge=0, le=1)
     stale_days: int = Field(default=14, ge=1, le=365)
     full_suite_every: int = Field(default=10, ge=1, le=100)
@@ -83,6 +83,7 @@ class RepositoryView(BaseModel):
     created_at: datetime
     updated_at: datetime
     last_ingested_at: datetime | None
+    github_metadata: dict | None = None
 
 
 class RepositoryPage(BaseModel):
@@ -125,8 +126,8 @@ class RunMetadata(Input):
     pull_request: int | None = Field(default=None, ge=1)
     started_at: AwareDatetime
     completed_at: AwareDatetime
-    mode: Literal["full", "shadow", "selective"] = "full"
-    exit_code: int = Field(ge=0, le=255)
+    mode: Literal["full", "shadow", "selective", "unknown"] = "full"
+    exit_code: int | None = Field(ge=0, le=255)
     expected_tests: int | None = Field(default=None, ge=0, le=100000)
     optimization_id: UUID | None = None
 
@@ -158,6 +159,8 @@ class TestStatistics(BaseModel):
     critical: bool
     file_path: str | None
     framework: str
+    identity_provenance: str
+    identity_confidence: str
     total_executions: int
     eligible_executions: int
     passed: int
@@ -195,8 +198,38 @@ class HistorySummary(BaseModel):
     last_execution_at: datetime | None
     full_runs: int
     last_full_run_at: datetime | None
-    duration_coverage: float
+    duration_coverage: float | None
     as_of: datetime
+
+
+class DailyOutcomes(BaseModel):
+    day: date
+    observations: int
+    failed: int
+    errors: int
+
+
+class SourceObservations(BaseModel):
+    source_type: str
+    observations: int
+
+
+class DataQuality(BaseModel):
+    observations: int
+    duration_observations: int
+    average_observed_duration: float | None
+    passed: int
+    failed: int
+    error: int
+    skipped: int
+    unknown: int
+    historical_failure_rate: float | None
+    duration_coverage: float | None
+    daily_outcomes: list[DailyOutcomes]
+    sources: list[SourceObservations]
+    as_of: datetime
+    window_days: int
+    completeness_note: str
 
 
 class ReadinessView(BaseModel):
@@ -214,6 +247,8 @@ class RunView(RunMetadata):
     received_at: datetime
     status: str
     complete: bool
+    source_type: str = "live_ci_report"
+    source_metadata: dict | None = None
 
 
 class RunPage(BaseModel):
@@ -328,9 +363,9 @@ class AnalyticsView(BaseModel):
     items: list[ShadowEvaluation]
     evaluated_runs: int
     linked_runs: int
-    observed_failures: int
-    caught_failures: int
-    missed_failures: int
+    observed_failures: int | None
+    caught_failures: int | None
+    missed_failures: int | None
     failure_recall: float | None
     window_limit: int
     as_of: datetime

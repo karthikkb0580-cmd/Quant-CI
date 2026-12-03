@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import bindparam, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -14,6 +14,11 @@ from backend.app.history.optimizer import (
 )
 
 router = APIRouter(prefix="/api/optimization", tags=["Optimization"])
+
+
+def research_only(request: Request):
+    if request.app.state.settings.environment == "production":
+        raise HTTPException(404, "Research endpoints are unavailable in production")
 
 
 class CandidateInput(BaseModel):
@@ -75,7 +80,7 @@ class HistoricalOptimizationRequest(BaseModel):
     budget_seconds: float = Field(ge=0)
 
 
-@router.post("/select-from-history")
+@router.post("/select-from-history", dependencies=[Depends(research_only)])
 def select_tests_from_history(request: HistoricalOptimizationRequest):
     identifiers = [item.test_id for item in request.candidates]
 
@@ -176,7 +181,7 @@ def select_tests_from_history(request: HistoricalOptimizationRequest):
     }
 
 
-@router.get("/historical-tests")
+@router.get("/historical-tests", dependencies=[Depends(research_only)])
 def get_historical_tests(
     repository: str,
     limit: int = 50,

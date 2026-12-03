@@ -45,3 +45,7 @@ secrets
 *.p12
 tests
 backend/tests
+research
+results
+experiments
+models

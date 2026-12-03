@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../lib/api";
 import { budgetFor, sumDurations, validateCandidates } from "../lib/optimizer";
 
-export default function useOptimizer(initialMode = "manual") {
-  const [mode, setMode] = useState(initialMode);
-  const [repository, setRepository] = useState("activemq");
+export default function useOptimizer() {
+  const [mode, setMode] = useState("manual");
   const [csvName, setCsvName] = useState("");
   const [candidates, setCandidates] = useState([]);
   const [budgetPercent, setBudgetPercent] = useState(25);
@@ -32,11 +31,6 @@ export default function useOptimizer(initialMode = "manual") {
   function changeMode(next) {
     reset();
     setMode(next);
-    setCandidates([]);
-  }
-  function changeRepository(next) {
-    reset();
-    setRepository(next);
     setCandidates([]);
   }
   function changeBudget(value) {
@@ -87,37 +81,10 @@ export default function useOptimizer(initialMode = "manual") {
       }
     }
   }
-  async function loadHistory(selectedRepository = repository) {
-    setMode("historical");
-    setRepository(selectedRepository);
-    setCandidates([]);
-    await run(
-      "history",
-      (signal) =>
-        requestJson(
-          `/api/optimization/historical-tests?repository=${encodeURIComponent(selectedRepository)}&limit=50`,
-          { signal },
-        ),
-      (data) => {
-        if (!data.tests?.length) {
-          setError(
-            "No historical training tests were found for this repository.",
-          );
-          return;
-        }
-        setCandidates(
-          data.tests.map((candidate) => ({
-            ...candidate,
-            key: crypto.randomUUID(),
-          })),
-        );
-      },
-    );
-  }
   async function optimize() {
     let normalized;
     try {
-      normalized = validateCandidates(candidates, mode === "historical");
+      normalized = validateCandidates(candidates, false);
     } catch (failure) {
       setError(failure.message);
       return;
@@ -128,25 +95,18 @@ export default function useOptimizer(initialMode = "manual") {
       );
       return;
     }
-    const historical = mode === "historical";
     await run(
       "optimize",
       (signal) =>
-        requestJson(
-          historical
-            ? "/api/optimization/select-from-history"
-            : "/api/optimization/select",
-          {
-            signal,
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              budget_seconds: budgetSeconds,
-              candidates: normalized,
-              ...(historical ? { repository } : {}),
-            }),
-          },
-        ),
+        requestJson("/api/optimization/select", {
+          signal,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            budget_seconds: budgetSeconds,
+            candidates: normalized,
+          }),
+        }),
       setResult,
     );
   }
@@ -163,7 +123,6 @@ export default function useOptimizer(initialMode = "manual") {
   }
   return {
     mode,
-    repository,
     csvName,
     candidates,
     budgetPercent,
@@ -173,12 +132,10 @@ export default function useOptimizer(initialMode = "manual") {
     busy,
     error,
     changeMode,
-    changeRepository,
     changeBudget,
     addCandidate,
     removeCandidate,
     updateCandidate,
-    loadHistory,
     loadCsv,
     optimize,
   };

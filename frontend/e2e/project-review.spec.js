@@ -127,7 +127,7 @@ test("source upload produces evidence, model guidance and a verified ordered bud
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
-    path: "../.validation/project-review-desktop.png",
+    path: "test-results/project-review-desktop.png",
     fullPage: true,
   });
   await page.locator("#report-heading").click();
@@ -137,7 +137,7 @@ test("source upload produces evidence, model guidance and a verified ordered bud
       behavior: "instant",
     }),
   );
-  await page.screenshot({ path: "../.validation/project-review-preview.png" });
+  await page.screenshot({ path: "test-results/project-review-preview.png" });
   for (const width of [320, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -149,7 +149,7 @@ test("source upload produces evidence, model guidance and a verified ordered bud
   await page.setViewportSize({ width: 320, height: 900 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
-    path: "../.validation/project-review-mobile.png",
+    path: "test-results/project-review-mobile.png",
     fullPage: true,
   });
 
@@ -163,8 +163,8 @@ test("source upload produces evidence, model guidance and a verified ordered bud
   expect(JSON.stringify(exported)).not.toContain(
     "fixture-secret-never-display",
   );
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
-  await page.getByRole("link", { name: "My projects", exact: true }).click();
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.getByRole("link", { name: "Source Review", exact: true }).click();
   await expect(page.locator(".budget-explanation > strong")).toHaveText(
     "2 checks scheduled · 30 / 30 s",
   );

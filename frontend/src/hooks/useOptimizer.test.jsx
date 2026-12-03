@@ -9,7 +9,7 @@ const json = (data) => ({
   json: async () => data,
 });
 
-it("ignores a late history response after changing repositories", async () => {
+it("ignores a late optimization response after changing candidate sources", async () => {
   let resolve;
   vi.stubGlobal(
     "fetch",
@@ -23,9 +23,15 @@ it("ignores a late history response after changing repositories", async () => {
   const { result } = renderHook(() => useOptimizer());
   let request;
   act(() => {
-    request = result.current.loadHistory("activemq");
+    result.current.loadCsv({
+      name: "uploaded",
+      candidates: [{ test_id: "a", estimated_duration: 1, risk_score: 0.5 }],
+    });
   });
-  act(() => result.current.changeRepository("hbase"));
+  act(() => {
+    request = result.current.optimize();
+  });
+  act(() => result.current.changeMode("manual"));
   await act(async () => {
     resolve(
       json({
@@ -34,7 +40,8 @@ it("ignores a late history response after changing repositories", async () => {
     );
     await request;
   });
-  expect(result.current.repository).toBe("hbase");
+  expect(result.current.mode).toBe("manual");
+  expect(result.current.result).toBeNull();
   expect(result.current.candidates).toEqual([]);
   expect(result.current.busy).toBe("");
 });
@@ -68,7 +75,13 @@ it("sends a fractional budget and invalidates results when the budget changes", 
 it("displays network errors without retaining a busy state", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network")));
   const { result } = renderHook(() => useOptimizer());
-  await act(async () => result.current.loadHistory());
+  act(() =>
+    result.current.loadCsv({
+      name: "uploaded",
+      candidates: [{ test_id: "a", estimated_duration: 1, risk_score: 0.5 }],
+    }),
+  );
+  await act(async () => result.current.optimize());
   await waitFor(() =>
     expect(result.current.error).toContain("Unable to reach"),
   );

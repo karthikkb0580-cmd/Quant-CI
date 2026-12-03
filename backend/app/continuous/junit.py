@@ -92,7 +92,7 @@ def parse_junit(content: bytes, default_attempt: int = 1) -> list[Execution]:
             canonical = canonical_nodeid(nodeid)
             file_path = canonical.partition("::")[0]
         else:
-            canonical = f"junit:{class_name or ''}::{name}"
+            canonical = f"junit:{file_path + ':' if file_path else ''}{class_name or ''}::{name}"
             if len(canonical) > 1024:
                 raise ValueError("Test identifier is too long")
         try:
@@ -128,7 +128,12 @@ def parse_junit(content: bytes, default_attempt: int = 1) -> list[Execution]:
             if outcomes
             else "passed"
         )
-        if not outcomes and case.get("status") in {"notrun", "disabled", "incomplete"}:
+        if not outcomes and case.get("status") not in {
+            None,
+            "run",
+            "passed",
+            "success",
+        }:
             status = "unknown"
         parameter = (
             name[name.find("[") :] if "[" in name and name.endswith("]") else None

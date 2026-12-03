@@ -97,6 +97,7 @@ repositories = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
     Column("last_ingested_at", DateTime(timezone=True)),
+    Column("github_metadata", JSONB),
     UniqueConstraint("id", "owner_id", name="uq_live_repository_owner"),
     UniqueConstraint(
         "owner_id", "provider", "external_id", name="uq_live_external_repository"
@@ -149,10 +150,12 @@ runs = Table(
     Column("received_at", DateTime(timezone=True), nullable=False),
     Column("status", String(30), nullable=False),
     Column("mode", String(20), nullable=False),
-    Column("exit_code", Integer, nullable=False),
+    Column("exit_code", Integer),
     Column("expected_tests", Integer),
     Column("complete", Boolean, nullable=False),
     Column("optimization_id", Uuid),
+    Column("source_type", String(40), nullable=False, server_default="live_ci_report"),
+    Column("source_metadata", JSONB),
     UniqueConstraint(
         "repository_id",
         "external_id",
@@ -164,7 +167,9 @@ runs = Table(
     CheckConstraint("workflow_attempt > 0", name="ck_live_run_attempt"),
     CheckConstraint("expected_tests >= 0", name="ck_live_expected_tests"),
     CheckConstraint("completed_at >= started_at", name="ck_live_run_times"),
-    CheckConstraint("mode IN ('full', 'shadow', 'selective')", name="ck_live_run_mode"),
+    CheckConstraint(
+        "mode IN ('full', 'shadow', 'selective', 'unknown')", name="ck_live_run_mode"
+    ),
     Index("ix_live_runs_history", "repository_id", "completed_at", "received_at"),
 )
 
