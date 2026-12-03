@@ -14,7 +14,7 @@ Migration `0006_collections` is additive:
 
 - `live_collections`: repository-scoped jobs, bounded options, run snapshots and completed-artifact checkpoints, summaries, timestamps, cancellation and error codes.
 - `live_repositories.github_metadata`: verified external ID metadata, workflows, language/visibility/default branch, access-check time, and explicit read-only authority.
-- `live_runs.source_type` and `source_metadata`: live versus historical evidence, workflow/run/artifact/report identifiers, and unverified completeness. Existing runs default to the existing live CI source.
+- `live_runs.source_type` and `source_metadata`: live versus historical evidence, workflow/run/artifact/report identifiers, and unverified completeness. Existing runs default to the existing live CI source. The run-mode constraint also permits `unknown`, and exit code becomes nullable so historical collection never invents a full-suite mode or process exit status.
 
 Existing history tables and datasets are retained. SQLAlchemy metadata includes the new table for migration drift checking. Historical observations use existing test/run/execution/receipt tables and uniqueness constraints. Source identities avoid combining unrelated reports under a purported job. Exact pytest IDs are retained; reconstructed JUnit IDs also include available file paths. Existing reconstructed identities without a file path are not automatically merged with richer identities.
 
@@ -45,6 +45,8 @@ Archive buffers are bounded in memory and no downloaded archive members are writ
 ## Evidence and product boundaries
 
 The dashboard, collection progress, outcome history, daily trend table, estimates, recommendation history and readiness come from authenticated repository APIs. Zero is reserved for actual observed empty counts. Unknown ratios and durations are null. Historical reports do not establish job/attempt association unless evidence exists; the current collector skips rerun artifacts and stores initial-run report jobs as unattributed.
+
+Historical observation time uses the workflow update timestamp as a conservative proxy; source metadata records that provenance and the frontend labels it as evidence time. It is not a verified individual test-completion timestamp. Historical execution mode is unknown and exit code is null.
 
 There is no GitHub App installation/OAuth flow, webhook receiver, automatic token persistence, or claim of ML calibration. Existing provisioned owner authentication remains in place. A server-scoped GitHub token is not silently reused across tenants. CI execution happens on authorized runners, never in the production API process.
 

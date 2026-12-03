@@ -22,7 +22,7 @@
   padding: 0.8rem;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: #fffefa;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
 }
@@ -211,15 +211,15 @@
 .repository-secret {
   margin-block: 1.5rem;
   padding: 1.5rem;
-  background: #eae5f2;
+  background: var(--elevated);
   border: 1px solid var(--line);
   border-radius: 5px;
 }
 .repository-error {
   padding: 1rem;
-  background: #fff1eb;
-  color: #8a321c;
-  border: 1px solid #dcae9f;
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error);
   border-radius: 5px;
   margin-bottom: 1.5rem;
   overflow-wrap: anywhere;
@@ -236,7 +236,7 @@
   max-width: 100%;
   overflow: auto;
   padding: 1rem;
-  background: #f1eee6;
+  background: var(--elevated);
   font-size: 0.8rem;
 }
 .repository-workspace hr {

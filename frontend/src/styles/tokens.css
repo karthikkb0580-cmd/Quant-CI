@@ -1,0 +1,217 @@
+:root {
+  --bg: #fafafa;
+  --bg-secondary: #f4f4f5;
+  --surface: #ffffff;
+  --elevated: #f4f4f5;
+  --text: #18181b;
+  --muted: #52525b;
+  --subtle: #64646e;
+  --line: #e4e4e7;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-soft: #f0eaff;
+  --cyan: #076a77;
+  --amber: #a85c00;
+  --success: #11734e;
+  --warning: #8a5800;
+  --error: #b42336;
+  --error-bg: #fff1f2;
+  --on-accent: #ffffff;
+  --display: "Space Grotesk Variable", sans-serif;
+  --body: "Inter Variable", sans-serif;
+  --mono: "JetBrains Mono Variable", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #050507;
+  --bg-secondary: #0b0c10;
+  --surface: #101116;
+  --elevated: #16171d;
+  --line: #27272a;
+  --text: #f8fafc;
+  --muted: #a1a1aa;
+  --subtle: #93939e;
+  --accent: #a78bfa;
+  --accent-hover: #bca6ff;
+  --accent-soft: #211a35;
+  --cyan: #22d3ee;
+  --amber: #ff9d32;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --error-bg: #2a141b;
+  color-scheme: dark;
+}
+body {
+  color: var(--text);
+  background: var(--bg);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+}
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+}
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.button {
+  min-height: 44px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  padding: 0.75rem 1.15rem;
+  letter-spacing: -0.01em;
+}
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.button.primary {
+  background: #7c3aed;
+  color: #fff;
+  border-color: #8b5cf6;
+  box-shadow: inset 0 1px 0 #ffffff24;
+}
+.button.primary:hover:not(:disabled) {
+  background: #6d28d9;
+}
+.button.secondary {
+  color: var(--text);
+  border-color: var(--line);
+  background: var(--surface);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--elevated);
+  border-color: var(--subtle);
+}
+.brand {
+  gap: 0.65rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.06em;
+}
+.brand-ci {
+  color: inherit;
+}
+.quantci-symbol {
+  color: var(--accent);
+  overflow: visible;
+}
+.brand:hover .symbol-orbit {
+  opacity: 1;
+}
+.symbol-loading .symbol-orbit {
+  transform-origin: center;
+  animation: symbol-spin 2.5s linear infinite;
+}
+@keyframes symbol-spin {
+  to {
+    transform: rotate(322deg);
+  }
+}
+.icon-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.icon-button:hover {
+  color: var(--text);
+  background: var(--elevated);
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  font-weight: 500;
+}
+.muted-heading {
+  color: var(--muted);
+}
+.error-message {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+.route-message {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+}
+.route-message svg {
+  width: 42px;
+  height: 42px;
+}
+.skip-link {
+  color: #fff;
+  background: #6d28d9;
+}
+.skeleton-stack {
+  display: grid;
+  gap: 0.8rem;
+  padding-block: 1rem;
+}
+.skeleton-stack span {
+  height: 12px;
+  width: 70%;
+  border-radius: 3px;
+  background: var(--line);
+  animation: skeleton-breathe 1.4s ease-in-out infinite alternate;
+}
+.skeleton-stack span:nth-child(2) {
+  width: 50%;
+}
+.skeleton-stack span:last-child {
+  width: 85%;
+}
+@keyframes skeleton-breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+dialog {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.75rem;
+  border-radius: 10px;
+  max-width: min(440px, calc(100vw - 2rem));
+}
+dialog::backdrop {
+  background: #0009;
+  backdrop-filter: blur(3px);
+}
+dialog .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+.status-message {
+  color: var(--success);
+  font-size: 0.8rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

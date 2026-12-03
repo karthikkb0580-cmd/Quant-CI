@@ -7,17 +7,21 @@ export default function useRepositories() {
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const pending = useRef(null);
   useEffect(() => () => pending.current?.abort(), []);
 
-  async function run(task) {
+  async function run(task, message = "") {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      return await task(controller.signal);
+      const result = await task(controller.signal);
+      if (!controller.signal.aborted) setNotice(message);
+      return result;
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
       return null;
@@ -81,6 +85,7 @@ export default function useRepositories() {
     detail,
     busy,
     error,
+    notice,
     connect: (credential) =>
       run(async (signal) => {
         const page = await api(
@@ -102,6 +107,7 @@ export default function useRepositories() {
       setRepositories([]);
       setDetail(null);
       setError("");
+      setNotice("");
       setBusy(false);
     },
     open: (id) => run((signal) => load(id, signal)),
@@ -109,6 +115,7 @@ export default function useRepositories() {
       pending.current?.abort();
       setDetail(null);
       setError("");
+      setNotice("");
       setBusy(false);
     },
     register: (body) =>
@@ -120,12 +127,12 @@ export default function useRepositories() {
           github_token: body.github_token,
         });
         await load(repository.id, signal);
-      }),
+      }, "Repository connected. Historical collection requested."),
     collect: (body) =>
       run(async (signal) => {
         await api(`/${detail.repository.id}/collections`, signal, "POST", body);
         await load(detail.repository.id, signal);
-      }),
+      }, "Collection requested. Progress reflects reports received from GitHub."),
     cancelCollection: (id) =>
       run(async (signal) => {
         await api(
@@ -165,7 +172,7 @@ export default function useRepositories() {
             ),
           );
         await load(repository.id, signal);
-      }),
+      }, "Repository settings saved."),
     issue: (body) =>
       run(async (signal) => {
         const issued = await api(

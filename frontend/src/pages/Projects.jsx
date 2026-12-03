@@ -7,7 +7,7 @@ import "./projects.css";
 
 const columns =
   "project,run_id,timestamp,commit_sha,changed_files_text,test_id,failed,duration_seconds";
-const example = `${columns}\nmy-project,build-1,2026-01-01T00:00:00Z,abcdef1,src/app.py,test_login,1,0.05\nmy-project,build-1,2026-01-01T00:00:00Z,abcdef1,src/app.py,test_home,0,0.1\n`;
+const template = `${columns}\n`;
 
 export default function Projects({ optimizer, review }) {
   const [url, setUrl] = useState("");
@@ -296,7 +296,7 @@ export default function Projects({ optimizer, review }) {
             </button>
           </form>
           <details className="csv-format">
-            <summary>CSV format and example</summary>
+            <summary>CSV format and blank template</summary>
             <p>Required columns:</p>
             <code>{columns}</code>
             <p>
@@ -306,10 +306,10 @@ export default function Projects({ optimizer, review }) {
             </p>
             <a
               className="text-link"
-              download="quantci-history-example.csv"
-              href={`data:text/csv;charset=utf-8,${encodeURIComponent(example)}`}
+              download="quantci-history-template.csv"
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(template)}`}
             >
-              Download example CSV
+              Download blank CSV template
             </a>
           </details>
           <div aria-live="polite">

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("landing demo, scrolling, navigation and accessibility", async ({
+test("landing storytelling, scrolling, navigation and accessibility", async ({
   page,
 }) => {
   const errors = [];
@@ -12,10 +12,10 @@ test("landing demo, scrolling, navigation and accessibility", async ({
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Less waiting.",
+    "Run smarter.",
   );
   await expect(
-    page.getByText("Your dashboard starts empty.", { exact: false }),
+    page.getByText("Connect your first repository.", { exact: false }),
   ).toBeVisible();
   await expect(page.locator(".evaluation-demo")).toHaveCount(0);
   await expect(
@@ -36,11 +36,14 @@ test("landing demo, scrolling, navigation and accessibility", async ({
     .toBe(true);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({
-    path: "../.validation/landing-desktop.png",
+    path: "test-results/landing-desktop.png",
     fullPage: true,
   });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole("link", { name: "Open workspace", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Launch Workspace", exact: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/app\/repositories/);
   await expect(page.getByLabel("Owner credential")).toBeVisible();
   expect(errors).toEqual([]);
@@ -62,15 +65,26 @@ for (const width of [320, 768, 1024, 1440]) {
     await page.locator(".landing-footer").scrollIntoViewIfNeeded();
     if (width === 320)
       await page.screenshot({
-        path: "../.validation/landing-mobile.png",
+        path: "test-results/landing-mobile.png",
         fullPage: true,
       });
     await page.goto("/app/projects");
+    if (width <= 900)
+      await page
+        .getByRole("button", { name: "Open workspace navigation" })
+        .click();
     await expect(
       page
-        .getByRole("navigation", { name: "Workspace navigation" })
-        .getByRole("link", { name: "Optimize" }),
+        .getByRole("navigation", {
+          name:
+            width <= 900
+              ? "Mobile workspace navigation"
+              : "Workspace navigation",
+          exact: true,
+        })
+        .getByRole("link", { name: "Manual optimizer", exact: true }),
     ).toBeVisible();
+    if (width <= 900) await page.keyboard.press("Escape");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
