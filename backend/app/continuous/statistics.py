@@ -2,7 +2,7 @@ import math
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import Double, Numeric, and_, case, cast, func, select
 from sqlalchemy.engine import Connection
 
 from backend.app.continuous.analytics import shadow_analytics
@@ -36,8 +36,9 @@ def test_statistics(
     )
     columns.extend(
         [
-            func.avg(executions.c.duration_seconds)
+            func.avg(cast(executions.c.duration_seconds, Numeric))
             .filter(duration_ok)
+            .cast(Double)
             .label("average_duration"),
             func.percentile_cont(0.5)
             .within_group(executions.c.duration_seconds)
@@ -85,6 +86,12 @@ def test_statistics(
             max(record["average_duration"] or 0, record["median_duration"] or 0) or None
         )
         record.update(
+            identity_provenance="quantci.nodeid"
+            if record["framework"] == "pytest"
+            else "junit_metadata",
+            identity_confidence="exact"
+            if record["framework"] == "pytest"
+            else "reconstructed",
             eligible_executions=observations,
             failure_probability=alpha / (alpha + beta),
             posterior_standard_deviation=math.sqrt(
@@ -154,7 +161,7 @@ def history_summary(connection: Connection, repository: dict, before: datetime) 
     result["duration_coverage"] = (
         result["tests_with_durations"] / result["observed_tests"]
         if result["observed_tests"]
-        else 0.0
+        else None
     )
     result["as_of"] = before
     return result
@@ -183,20 +190,27 @@ def readiness(
             reasons.append("More completed full-suite runs are required")
         if summary["eligible_executions"] < policy.minimum_observations:
             reasons.append("More completed test observations are required")
-        if summary["duration_coverage"] < 1:
+        if summary["duration_coverage"] is None or summary["duration_coverage"] < 1:
             reasons.append("Some tests have no usable positive duration")
         if reasons:
             state = "insufficient_history"
         elif (
             evidence
             and evidence["evaluated_runs"] >= policy.minimum_shadow_runs
-            and evidence["observed_failures"] >= policy.minimum_failure_observations
+            and (evidence["observed_failures"] or 0)
+            >= max(20, policy.minimum_failure_observations)
             and evidence["failure_recall"] is not None
             and evidence["failure_recall"] >= policy.minimum_shadow_recall
         ):
             state = "ready_for_selective_testing"
         else:
             reasons.append("More complete shadow evaluation evidence is required")
+            if evidence and (evidence["observed_failures"] or 0) < max(
+                20, policy.minimum_failure_observations
+            ):
+                reasons.append(
+                    "At least 20 observed failures in matched shadow evaluations are required; a single detected failure is insufficient"
+                )
     return {
         "state": state,
         "selective_ready": state == "ready_for_selective_testing",

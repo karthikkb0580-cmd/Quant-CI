@@ -27,7 +27,7 @@ export async function requestJson(
                     `${item.loc?.slice(1).join(".") || "Request"}: ${item.msg}`,
                 )
                 .join("; ")
-            : "The request could not be completed.";
+            : data.detail?.message || "The request could not be completed.";
       throw new Error(detail);
     }
     return data;

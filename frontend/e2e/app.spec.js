@@ -14,10 +14,13 @@ test("landing demo, scrolling, navigation and accessibility", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Less waiting.",
   );
-  await page.getByRole("button", { name: "25%", exact: true }).click();
-  await expect(page.locator(".demo-reading strong")).toContainText("58");
-  await page.getByRole("button", { name: "100%", exact: true }).click();
-  await expect(page.locator(".failure-matrix .caught")).toHaveCount(73);
+  await expect(
+    page.getByText("Your dashboard starts empty.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".evaluation-demo")).toHaveCount(0);
+  await expect(
+    page.getByText(/ActiveMQ|HBase|706,691|QuantCI 2.0/),
+  ).toHaveCount(0);
   await page.locator(".landing-footer").scrollIntoViewIfNeeded();
   await expect(page.locator(".landing-footer")).toBeVisible();
   await expect
@@ -37,11 +40,9 @@ test("landing demo, scrolling, navigation and accessibility", async ({
     fullPage: true,
   });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole("link", { name: "Explore the optimizer" }).click();
-  await expect(page).toHaveURL(/\/app\/optimize/);
-  await expect(
-    page.getByRole("button", { name: "Load history" }),
-  ).toBeVisible();
+  await page.getByRole("link", { name: "Open workspace", exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/repositories/);
+  await expect(page.getByLabel("Owner credential")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -107,37 +108,17 @@ test("manual fractional budgets, validation and stale result reset", async ({
   await expect(page.locator(".selection-state")).toHaveText("Skipped");
 });
 
-test("PostgreSQL historical discovery and optimization", async ({ page }) => {
+test("legacy historical query cannot preload research data", async ({
+  page,
+}) => {
   await page.goto("/app/optimize?mode=historical");
-  await page.getByRole("button", { name: "Load history" }).click();
   await expect(
-    page.getByLabel("Test 1 identifier", { exact: true }),
+    page.getByText("No candidates yet. Add a test to get started."),
   ).toBeVisible();
-  const candidates = await page
-    .locator("tbody tr input[aria-label$='identifier']")
-    .evaluateAll((inputs) => inputs.map((input) => input.value));
-  expect(candidates.length).toBe(50);
-  const responsePromise = page.waitForResponse((response) =>
-    response.url().endsWith("/api/optimization/select-from-history"),
+  await expect(page.getByRole("button", { name: "Load history" })).toHaveCount(
+    0,
   );
-  await page.getByRole("button", { name: "Run optimization" }).click();
-  const response = await responsePromise;
-  expect(response.status()).toBe(200);
-  const data = await response.json();
-  expect(data.selected_tests.length).toBeGreaterThan(0);
-  expect(data.selected_tests.every((id) => candidates.includes(id))).toBe(true);
-  expect(data.budget_utilization).toBeLessThanOrEqual(1);
-  await page.screenshot({
-    path: "../.validation/optimizer-desktop.png",
-    fullPage: true,
-  });
-  await page.getByLabel("Repository", { exact: true }).selectOption("hbase");
-  await expect(page.locator("tbody tr")).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Load history" }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(50);
+  await expect(page.getByText(/ActiveMQ|HBase/)).toHaveCount(0);
 });
 
 test("displayed selection totals match a hand-calculated example", async ({

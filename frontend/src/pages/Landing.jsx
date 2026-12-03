@@ -10,8 +10,6 @@ import {
   Zap,
 } from "lucide-react";
 import Brand from "../components/Brand";
-import EvaluationDemo from "../components/EvaluationDemo";
-import { evaluation, recordCount } from "../data/evaluation";
 import useScrollMotion from "../hooks/useScrollMotion";
 import "./landing.css";
 
@@ -23,8 +21,8 @@ const steps = [
     text: "Use historical test outcomes and durations. Keep training history separate from the data used to evaluate the selection.",
     code: [
       "source: historical CI outcomes",
-      "repositories: ActiveMQ, HBase",
-      "records: 706,691",
+      "scope: your connected repository",
+      "source: validated JUnit reports",
     ],
   },
   {
@@ -74,7 +72,7 @@ export default function Landing() {
           <Brand />
           <nav aria-label="Main navigation">
             <a href="#how-it-works">How it works</a>
-            <a href="#evaluation">Evaluation</a>
+            <a href="#evidence">Your evidence</a>
             <Link className="button nav-cta" to="/app">
               Open workspace
             </Link>
@@ -85,7 +83,7 @@ export default function Landing() {
         <section className="hero site-container" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span className="tiny-rule" /> ML PROJECT REVIEW & TEST PLANNING
+              <span className="tiny-rule" /> CONTINUOUS TEST INTELLIGENCE
             </p>
             <h1 id="hero-title">
               Less waiting.
@@ -93,16 +91,16 @@ export default function Landing() {
               More <em>signal.</em>
             </h1>
             <p className="hero-description">
-              Turn your repository into a review you can act on. Find source
-              errors, understand model risks, and decide what to test
-              first—within the time you have.
+              Learn from your repository’s real CI outcomes. Collect test
+              history, understand failure risks, and recommend tests within your
+              time budget.
             </p>
             <div className="hero-actions">
-              <Link className="button primary" to="/app/projects">
-                Analyze your project
+              <Link className="button primary" to="/app/repositories">
+                Connect your repository
               </Link>
-              <a className="button secondary" href="#demo">
-                Explore the results
+              <a className="button secondary" href="#how-it-works">
+                See how it works
               </a>
             </div>
             <div className="hero-note">
@@ -160,30 +158,21 @@ export default function Landing() {
         <div className="dataset-band">
           <div className="site-container dataset-inner">
             <p>
-              Built on execution history.
+              Your repository.
               <br />
-              <strong>Measured on held-out data.</strong>
+              <strong>Your execution evidence.</strong>
             </p>
             <div>
-              <strong>
-                <span className="sr-only">
-                  {recordCount.toLocaleString("en-US")}
-                </span>
-                <span aria-hidden="true" data-counter={recordCount}>
-                  {recordCount.toLocaleString("en-US")}
-                </span>
-              </strong>
-              <span>historical records</span>
+              <strong>Connect</strong>
+              <span>Discover GitHub workflows</span>
             </div>
             <div>
-              <strong>
-                ActiveMQ <span className="plus-sign">+</span> HBase
-              </strong>
-              <span>evaluation repositories</span>
+              <strong>Collect</strong>
+              <span>Validate real test reports</span>
             </div>
             <div>
-              <strong>Risk / second</strong>
-              <span>the selection principle</span>
+              <strong>Optimize</strong>
+              <span>Protect mandatory tests</span>
             </div>
           </div>
         </div>
@@ -211,25 +200,11 @@ export default function Landing() {
               Quant Ci gives you a way to choose that order using historical
               failure probability and estimated duration.
             </p>
-            <div className="budget-illustration">
-              <div>
-                <span>Full candidate suite</span>
-                <span>100%</span>
-              </div>
-              <div className="illustration-track full">
-                <span />
-              </div>
-              <div>
-                <span>Your selected budget</span>
-                <span>10%</span>
-              </div>
-              <div className="illustration-track partial">
-                <span />
-              </div>
-              <small>
-                Illustration of a budget constraint, not a runtime guarantee.
-              </small>
-            </div>
+            <p>
+              Set an execution budget after collecting your repository’s
+              reports. Unknown durations trigger a conservative full-suite
+              recommendation.
+            </p>
           </div>
         </section>
         <section
@@ -295,27 +270,7 @@ export default function Landing() {
           </div>
         </section>
         <section
-          id="demo"
-          className="site-container demo-section"
-          aria-labelledby="demo-title"
-        >
-          <div className="section-intro" data-reveal>
-            <p className="eyebrow">CHANGE THE BUDGET. SEE THE TRADE-OFF.</p>
-            <h2 id="demo-title">
-              Less time.
-              <br />
-              <span className="muted-heading">How much signal?</span>
-            </h2>
-            <p>
-              Explore the recorded evaluation at three time budgets.
-              <br />
-              The result changes. The evidence stays visible.
-            </p>
-          </div>
-          <EvaluationDemo />
-        </section>
-        <section
-          id="evaluation"
+          id="evidence"
           className="results-section"
           aria-labelledby="results-title"
         >
@@ -324,50 +279,37 @@ export default function Landing() {
               <div>
                 <p className="eyebrow">EVIDENCE, WITH CONTEXT</p>
                 <h2 id="results-title">
-                  The numbers.
+                  Real runs.
                   <br />
-                  And their limits.
+                  Useful decisions.
                 </h2>
               </div>
               <p>
-                These results come from a chronological held-out evaluation of
-                ActiveMQ and HBase. Failure scores use training history only.
-                New repositories may behave differently.
+                Your dashboard starts empty. Test counts, outcomes, and duration
+                coverage appear only after your repository’s reports are
+                collected.
               </p>
             </div>
-            <div className="evaluation-rows">
-              {evaluation.map((row) => (
-                <div className="evaluation-row" key={row.budget} data-reveal>
-                  <div className="evaluation-budget">
-                    <strong>{row.budget}%</strong>
-                    <span>estimated time budget</span>
-                  </div>
-                  <div className="evaluation-bar" aria-hidden="true">
-                    <span
-                      style={{ width: `${(row.caught / row.total) * 100}%` }}
-                    />
-                  </div>
-                  <div className="evaluation-caught">
-                    <strong>
-                      {row.caught}
-                      <span> / {row.total}</span>
-                    </strong>
-                    <span>failures caught</span>
-                  </div>
-                </div>
-              ))}
+            <div className="stack-list">
+              <div>
+                <strong>Observed</strong>
+                <span>Validated outcomes from your CI reports</span>
+              </div>
+              <div>
+                <strong>Estimated</strong>
+                <span>Failure risk and selected test duration</span>
+              </div>
+              <div>
+                <strong>Measured</strong>
+                <span>
+                  Failure recall from matched full-suite runs, when available
+                </span>
+              </div>
             </div>
-            <details className="methodology">
-              <summary>What these results do—and don’t—measure</summary>
-              <p>
-                The historical baseline uses Laplace-smoothed failure frequency.
-                Tests are ranked by failure probability divided by estimated
-                duration. The reported budgets refer to estimated
-                candidate-suite execution time, not CI wall-clock time. These
-                are aggregate held-out observations, not a promise of future
-                failure coverage or a replacement for full regression testing.
-              </p>
-            </details>
+            <p>
+              Missing reports stay unavailable. Estimated test duration is never
+              presented as measured CI time savings.
+            </p>
           </div>
         </section>
         <section
@@ -445,12 +387,12 @@ export default function Landing() {
               <br />a better purpose.
             </h2>
             <p>
-              Load historical tests or enter your own.
+              Connect your repository and collect its test reports.
               <br />
               Set a budget. Inspect the selection.
             </p>
-            <Link className="button dark" to="/app/optimize">
-              Start optimizing
+            <Link className="button dark" to="/app/repositories">
+              Open repository workspace
             </Link>
             <span className="final-watermark" aria-hidden="true">
               Q

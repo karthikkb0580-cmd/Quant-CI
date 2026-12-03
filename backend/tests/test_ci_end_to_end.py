@@ -48,7 +48,7 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
         while not server.started and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started
-        for attempt in range(1, 4):
+        for attempt in range(1, 23):
             result = subprocess.run(
                 [
                     sys.executable,
@@ -105,16 +105,25 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
                     client.patch(
                         path, headers=owner, json={"mode": "selective"}
                     ).status_code
+                    == 409
+                )
+            if attempt == 21:
+                evidence = client.get(path + "/analytics", headers=owner).json()
+                assert evidence["observed_failures"] == 20
+                assert (
+                    client.patch(
+                        path, headers=owner, json={"mode": "selective"}
+                    ).status_code
                     == 200
                 )
         history = client.get(path + "/runs", headers=owner).json()["items"]
-        assert len(history) == 3
+        assert len(history) == 22
         assert history[0]["mode"] == "selective"
         assert history[0]["expected_tests"] == 1
         assert history[1]["expected_tests"] == 2
         statistics = client.get(path + "/statistics", headers=owner).json()
-        assert statistics["executions"] == 5
-        assert statistics["failures"] == 3
+        assert statistics["executions"] == 43
+        assert statistics["failures"] == 22
         recommendation = client.get(path + "/optimizations", headers=owner).json()[
             "items"
         ][0]

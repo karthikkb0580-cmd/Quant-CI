@@ -39,7 +39,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("register, inspect, configure and revoke a real repository integration", async ({
+test("register, inspect, configure and revoke with mocked GitHub discovery", async ({
   page,
 }) => {
   test.skip(
@@ -49,6 +49,17 @@ test("register, inspect, configure and revoke a real repository integration", as
   const { token } = JSON.parse(
     readFileSync(process.env.QUANTCI_BROWSER_SESSION, "utf8"),
   );
+  await page.route("**/api/v1/repositories/connect", async (route) => {
+    const response = await route.fetch({
+      url: route.request().url().replace("/connect", ""),
+    });
+    await route.fulfill({ response });
+  });
+  await page.route("**/api/v1/repositories/*/collections", async (route) => {
+    if (route.request().method() === "POST")
+      await route.fulfill({ status: 202, json: { status: "queued" } });
+    else await route.continue();
+  });
   await page.goto("/app/repositories");
   await page.getByLabel("Owner credential").fill(token);
   await page.getByRole("button", { name: "Connect workspace" }).click();

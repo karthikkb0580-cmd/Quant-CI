@@ -1,0 +1,32 @@
+name: Collect repository test history
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quantci-history-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: vars.QUANTCI_COLLECTION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.10"
+      - run: python -m pip install -r requirements-runtime.txt
+      - name: Collect and wait for outcome
+        env:
+          QUANTCI_API_URL: ${{ secrets.QUANTCI_API_URL }}
+          QUANTCI_API_TOKEN: ${{ secrets.QUANTCI_API_TOKEN }}
+          QUANTCI_REPOSITORY_ID: ${{ secrets.QUANTCI_REPOSITORY_ID }}
+          QUANTCI_GITHUB_TOKEN: ${{ secrets.QUANTCI_GITHUB_TOKEN }}
+        run: python -m integrations.python_collector.cli --days 30

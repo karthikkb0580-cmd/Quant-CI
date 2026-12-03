@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
+from backend.app.api.collections import router as collections_router
 from backend.app.api.evaluation import router as evaluation_router
 from backend.app.api.health import router as health_router
 from backend.app.api.history_preview import router as history_preview_router
@@ -160,6 +161,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(optimization_router)
     app.include_router(history_preview_router, prefix="/api/v1")
     app.include_router(repositories_router, prefix="/api/v1")
+    app.include_router(collections_router, prefix="/api/v1")
 
     frontend = Path(__file__).resolve().parents[2] / "frontend/dist"
     if (frontend / "index.html").is_file():

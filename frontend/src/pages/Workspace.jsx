@@ -1,9 +1,8 @@
-import { NavLink, Route, Routes, useSearchParams } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { FolderGit2, LayoutDashboard, SlidersHorizontal } from "lucide-react";
 import Brand from "../components/Brand";
 import useOptimizer from "../hooks/useOptimizer";
 import useProjectReview from "../hooks/useProjectReview";
-import Dashboard from "./Dashboard";
 import Optimizer from "./Optimizer";
 import Projects from "./Projects";
 import Repositories from "./Repositories";
@@ -18,10 +17,7 @@ const links = [
 
 export default function Workspace() {
   const review = useProjectReview();
-  const [params] = useSearchParams();
-  const optimizer = useOptimizer(
-    params.get("mode") === "historical" ? "historical" : "manual",
-  );
+  const optimizer = useOptimizer();
   return (
     <div className="workspace">
       <aside className="sidebar">
@@ -51,10 +47,10 @@ export default function Workspace() {
       <main id="main-content" tabIndex={-1} className="workspace-main">
         <div className="workspace-topbar">
           <span>Quant Ci workspace</span>
-          <span className="quiet-badge">Estimates, not execution</span>
+          <span className="quiet-badge">Repository test intelligence</span>
         </div>
         <Routes>
-          <Route index element={<Dashboard optimizer={optimizer} />} />
+          <Route index element={<Navigate to="/app/repositories" replace />} />
           <Route path="repositories" element={<Repositories />} />
           <Route
             path="projects"

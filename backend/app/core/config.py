@@ -8,7 +8,7 @@ from backend.app.database import database_url
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "QuantCI Live Analysis API"
-    app_version: str = "2.0.0"
+    app_version: str = "1.0.0"
     environment: str = "development"
     max_upload_bytes: int = 500_000_000
     hard_upload_ceiling_bytes: int = 1_000_000_000

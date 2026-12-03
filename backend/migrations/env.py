@@ -1,6 +1,6 @@
 from alembic import context
 
-from backend.app.continuous.tables import metadata as live_metadata
+from backend.app.continuous.collection_tables import metadata as live_metadata
 from backend.app.database import create_postgres_engine, database_url
 from backend.app.history.tables import metadata
 

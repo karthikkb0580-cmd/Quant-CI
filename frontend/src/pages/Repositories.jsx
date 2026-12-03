@@ -7,6 +7,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import useRepositories from "../hooks/useRepositories";
+import CollectionPanel from "../components/CollectionPanel";
+import RepositoryOptimize from "../components/RepositoryOptimize";
 import "./repositories.css";
 
 const percent = (value) =>
@@ -64,7 +66,7 @@ function Access({ model }) {
 
 function RepositoryList({ model }) {
   const [url, setUrl] = useState("");
-  const [branch, setBranch] = useState("main");
+  const [githubToken, setGithubToken] = useState("");
   return (
     <div className="continuous-grid">
       <section className="panel">
@@ -122,7 +124,13 @@ function RepositoryList({ model }) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            model.register({ url, default_branch: branch });
+            model.register({
+              url,
+              ...(githubToken.trim()
+                ? { github_token: githubToken.trim() }
+                : {}),
+            });
+            setGithubToken("");
           }}
         >
           <label>
@@ -136,12 +144,13 @@ function RepositoryList({ model }) {
             />
           </label>
           <label>
-            Default branch
+            GitHub read-only token (optional for public repositories)
             <input
-              required
-              value={branch}
-              onChange={(event) => setBranch(event.target.value)}
-              maxLength={200}
+              type="password"
+              autoComplete="off"
+              value={githubToken}
+              onChange={(event) => setGithubToken(event.target.value)}
+              maxLength={500}
             />
           </label>
           <button disabled={model.busy} className="button primary">
@@ -149,8 +158,9 @@ function RepositoryList({ model }) {
           </button>
         </form>
         <p className="repository-note">
-          Registration does not install a GitHub App or verify GitHub ownership.
-          Only register repositories you are authorized to manage.
+          GitHub metadata and read access are verified before connection. Public
+          analysis does not grant GitHub ownership or write access. Private
+          repositories require an authorized token with Actions read access.
         </p>
       </section>
     </div>
@@ -161,6 +171,54 @@ function Overview({ detail }) {
   const { readiness, analytics } = detail;
   return (
     <>
+      <section className="panel">
+        <h2>Repository evidence</h2>
+        <p>{detail.repository.url}</p>
+        <p>
+          Branch: {detail.repository.default_branch} ·{" "}
+          {detail.repository.github_metadata?.visibility ||
+            "Visibility not verified"}{" "}
+          ·{" "}
+          {detail.repository.github_metadata?.language ||
+            "Language unavailable"}
+        </p>
+        <div className="repository-metrics">
+          <div>
+            <strong>{readiness.history.observed_tests}</strong>
+            <span>Unique observed tests</span>
+          </div>
+          <div>
+            <strong>{readiness.history.executions}</strong>
+            <span>Execution observations</span>
+          </div>
+          <div>
+            <strong>{readiness.history.failures}</strong>
+            <span>Failed observations</span>
+          </div>
+          <div>
+            <strong>{date(readiness.history.last_execution_at)}</strong>
+            <span>Latest execution</span>
+          </div>
+        </div>
+        <p>
+          Collection:{" "}
+          {detail.collections.items[0]
+            ? title(detail.collections.items[0].status)
+            : "Waiting for historical collection"}
+        </p>
+        {detail.repository.github_metadata?.workflows?.length > 0 && (
+          <details>
+            <summary>Discovered workflows</summary>
+            <ul>
+              {detail.repository.github_metadata.workflows.map((workflow) => (
+                <li key={workflow.id}>
+                  {workflow.name} · {workflow.state}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
       <section className="panel repository-readiness">
         <p className="eyebrow">EXECUTION READINESS</p>
         <h2>{title(readiness.state)}</h2>
@@ -211,11 +269,19 @@ function Overview({ detail }) {
             <span>Failure recall</span>
           </div>
           <div>
-            <strong>{analytics.caught_failures}</strong>
+            <strong>
+              {analytics.evaluated_runs
+                ? analytics.caught_failures
+                : "Not measured"}
+            </strong>
             <span>Failures caught</span>
           </div>
           <div>
-            <strong>{analytics.missed_failures}</strong>
+            <strong>
+              {analytics.evaluated_runs
+                ? analytics.missed_failures
+                : "Not measured"}
+            </strong>
             <span>Failures missed</span>
           </div>
         </div>
@@ -238,8 +304,74 @@ function History({ detail }) {
   return (
     <>
       <section className="panel">
+        <h2>Execution outcomes and data quality</h2>
+        <p>{detail.quality.completeness_note}</p>
+        <div className="repository-metrics">
+          <div>
+            <strong>{detail.quality.passed}</strong>
+            <span>Passed observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.failed}</strong>
+            <span>Failed observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.error}</strong>
+            <span>Error observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.skipped}</strong>
+            <span>Skipped observations</span>
+          </div>
+          <div>
+            <strong>{detail.quality.unknown}</strong>
+            <span>Unknown observations</span>
+          </div>
+          <div>
+            <strong>{percent(detail.quality.duration_coverage)}</strong>
+            <span>Observed duration coverage</span>
+          </div>
+          <div>
+            <strong>{percent(detail.quality.historical_failure_rate)}</strong>
+            <span>Failure rate among passed / failed outcomes</span>
+          </div>
+        </div>
+        {detail.quality.daily_outcomes.length > 0 ? (
+          <div
+            className="repository-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Daily execution outcomes"
+          >
+            <table>
+              <caption>Daily execution outcomes · past 30 days (UTC)</caption>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Observations</th>
+                  <th>Failures</th>
+                  <th>Errors</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.quality.daily_outcomes.map((day) => (
+                  <tr key={day.day}>
+                    <td>{day.day}</td>
+                    <td>{day.observations}</td>
+                    <td>{day.failed}</td>
+                    <td>{day.errors}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>No execution outcomes in the past 30 days.</p>
+        )}
+      </section>
+      <section className="panel">
         <h2>Recent CI runs</h2>
-        <p>Latest 50 runs. Retries and matrix jobs remain separate.</p>
+        <p>Latest 50 report runs. Historical artifacts have unverified execution mode and job identity. Their evidence time is the workflow update time, not a verified test completion time.</p>
         <div
           className="repository-table"
           tabIndex={0}
@@ -253,7 +385,7 @@ function History({ detail }) {
                 <th>Commit</th>
                 <th>Mode</th>
                 <th>Report</th>
-                <th>Completed</th>
+                <th>Completion / evidence time</th>
               </tr>
             </thead>
             <tbody>
@@ -262,7 +394,7 @@ function History({ detail }) {
                   <td>
                     {run.external_id}
                     <small>
-                      {run.job} · attempt {run.workflow_attempt}
+                      {run.source_type === "historical_github_artifact" ? "Historical artifact · job unverified" : run.job} · attempt {run.workflow_attempt}
                     </small>
                   </td>
                   <td>
@@ -719,6 +851,7 @@ export default function Repositories() {
           <nav className="repository-tabs" aria-label="Repository sections">
             {[
               "Overview",
+              "Collection",
               "History",
               "Recommendations",
               "Integration",
@@ -735,8 +868,14 @@ export default function Repositories() {
           </nav>
           <div className="repository-sections" key={detail.repository.id}>
             {tab === "Overview" && <Overview detail={detail} />}
+            {tab === "Collection" && <CollectionPanel model={model} />}
             {tab === "History" && <History detail={detail} />}
-            {tab === "Recommendations" && <Recommendations detail={detail} />}
+            {tab === "Recommendations" && (
+              <>
+                <RepositoryOptimize model={model} />
+                <Recommendations detail={detail} />
+              </>
+            )}
             {tab === "Integration" && <Integration model={model} />}
             {tab === "Settings" && <Settings model={model} />}
           </div>

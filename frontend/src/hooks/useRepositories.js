@@ -47,6 +47,8 @@ export default function useRepositories() {
       "/optimizations?limit=20",
       "/analytics",
       "/integrations",
+      "/collections",
+      "/data-quality",
     ];
     const [
       repository,
@@ -56,6 +58,8 @@ export default function useRepositories() {
       optimizations,
       analytics,
       integrations,
+      collections,
+      quality,
     ] = await Promise.all(names.map((name) => api(`/${id}${name}`, signal)));
     if (!signal.aborted)
       setDetail({
@@ -66,6 +70,8 @@ export default function useRepositories() {
         optimizations,
         analytics,
         integrations,
+        collections,
+        quality,
       });
   }
 
@@ -107,10 +113,42 @@ export default function useRepositories() {
     },
     register: (body) =>
       run(async (signal) => {
-        const repository = await api("", signal, "POST", body);
+        const repository = await api("/connect", signal, "POST", body);
         if (!signal.aborted)
           setRepositories((current) => [repository, ...current]);
+        await api(`/${repository.id}/collections`, signal, "POST", {
+          github_token: body.github_token,
+        });
         await load(repository.id, signal);
+      }),
+    collect: (body) =>
+      run(async (signal) => {
+        await api(`/${detail.repository.id}/collections`, signal, "POST", body);
+        await load(detail.repository.id, signal);
+      }),
+    cancelCollection: (id) =>
+      run(async (signal) => {
+        await api(
+          `/${detail.repository.id}/collections/${id}/cancel`,
+          signal,
+          "POST",
+        );
+        await load(detail.repository.id, signal);
+      }),
+    resumeCollection: (id, credential) =>
+      run(async (signal) => {
+        await api(
+          `/${detail.repository.id}/collections/${id}/resume`,
+          signal,
+          "POST",
+          credential ? { github_token: credential } : {},
+        );
+        await load(detail.repository.id, signal);
+      }),
+    optimize: (body) =>
+      run(async (signal) => {
+        await api(`/${detail.repository.id}/optimize`, signal, "POST", body);
+        await load(detail.repository.id, signal);
       }),
     change: (body) =>
       run(async (signal) => {

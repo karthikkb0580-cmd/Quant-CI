@@ -44,3 +44,33 @@ def test_missing_database_does_not_report_ready(monkeypatch):
         response = client.get("/api/v1/readiness")
     assert response.status_code == 503
     assert "private connection details" not in response.text
+
+
+def test_empty_production_startup_has_no_research_file_dependency(
+    postgres, monkeypatch
+):
+    from pathlib import Path
+
+    original = Path.open
+
+    def without_research(path, *args, **kwargs):
+        if {"research", "data", "results", "models"}.intersection(path.parts):
+            raise FileNotFoundError("Research files are absent in production")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", without_research)
+    application = create_app(Settings(environment="production"))
+    application.state.live_engine = postgres
+    with TestClient(application) as client:
+        assert client.get("/api/v1/health").status_code == 200
+        assert client.get("/api/v1/readiness").status_code == 200
+        assert (
+            client.get(
+                "/api/optimization/historical-tests", params={"repository": "activemq"}
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post("/api/optimization/select-from-history", json={}).status_code
+            == 404
+        )
