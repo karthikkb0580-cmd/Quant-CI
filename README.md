@@ -1,6 +1,6 @@
 # QuantCI
 
-The local application now includes continuous repository intelligence at `/app/repositories`: authenticated JUnit ingestion, repository-specific history, shadow evaluation, mandatory test policies, and explicitly enabled pytest selection. Frontend branding is **Quant Ci**. This upgrade has not been deployed to the public links below.
+The application includes continuous repository intelligence at `/app/repositories`: authenticated JUnit ingestion, repository-specific history, shadow evaluation, mandatory test policies, and explicitly enabled pytest selection. Frontend branding is **Quant Ci**. Use the [GitHub, Vercel, and Render deployment guide](docs/DEPLOYMENT.md) to configure automatic deployment and verify that both public services run the expected commit.
 
 Start with the [continuous intelligence setup and delivery report](docs/CONTINUOUS_INTELLIGENCE_DELIVERY.md). The [phase log](docs/CONTINUOUS_INTELLIGENCE_PROGRESS.md) records implementation and verification. Existing project review, historical evaluation, and optional research workflows remain available. For the web application, `requirements-runtime.txt` avoids installing the optional ML and quantum research stack; `requirements.txt` retains the full development environment.
 

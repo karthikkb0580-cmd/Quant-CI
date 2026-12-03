@@ -88,7 +88,7 @@ All paths below start with `/api/v1/repositories`, require a bearer credential, 
 | `GET` `/{id}/optimizations` | Paginated immutable recommendation snapshots |
 | `GET` `/{id}/analytics` | Matched shadow measurements and limitations |
 
-The request/response schemas are in `continuous/schemas.py` and development OpenAPI at `/docs`. Production disables interactive API documentation. Existing endpoints retain their behavior. The existing health/readiness endpoints do not certify the live repository database; monitor database connectivity/migrations separately.
+The request/response schemas are in `continuous/schemas.py` and development OpenAPI at `/docs`. Production disables interactive API documentation. `/api/v1/health` reports liveness and the deployed revision. In production, `/api/v1/readiness` additionally checks PostgreSQL connectivity and the current migration revision, returning 503 when either check fails. See the [deployment guide](DEPLOYMENT.md) for automatic migrations, hosting settings, and post-push verification.
 
 ## Statistical and execution semantics
 

@@ -165,6 +165,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if (frontend / "index.html").is_file():
         app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="assets")
 
+        if (frontend / "build.json").is_file():
+
+            @app.get("/build.json", include_in_schema=False)
+            def frontend_build():
+                return FileResponse(frontend / "build.json")
+
         @app.get("/", include_in_schema=False)
         @app.get("/app", include_in_schema=False)
         @app.get("/app/{page:path}", include_in_schema=False)

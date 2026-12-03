@@ -35,7 +35,7 @@ jobs:
       - name: Configure Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: "3.14.10"
           cache: pip
           cache-dependency-path: requirements.txt
 
@@ -55,10 +55,13 @@ jobs:
         run: python -m compileall -q backend/app src tests backend/tests
 
       - name: Lint Python
-        run: python -m ruff check backend src tests scripts/validation
+        run: python -m ruff check backend src tests scripts/validation integrations
 
       - name: Check Python formatting
-        run: python -m ruff format --check backend src tests scripts/validation
+        run: python -m ruff format --check backend src tests scripts/validation integrations
+
+      - name: Verify standalone frontend evaluation data
+        run: python -m scripts.validation.check_frontend_data
 
       - name: Execute regression tests
         run: python -m pytest backend/tests tests -q --junitxml=results/ci_test_report.xml
@@ -104,6 +107,8 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+        env:
+          QUANTCI_BUILD_REVISION: ${{ github.sha }}
 
   continuous:
     name: PostgreSQL continuous intelligence
@@ -131,4 +136,14 @@ jobs:
       - name: Install runtime and test dependencies
         run: python -m pip install -r requirements-runtime.txt pytest==9.2.0 httpx==0.29.0
       - name: Verify migrations and authenticated CI flow
-        run: python -m pytest backend/tests/test_repository_ownership.py backend/tests/test_junit.py backend/tests/test_live_ingestion.py backend/tests/test_live_statistics.py backend/tests/test_live_selection.py backend/tests/test_live_analytics.py backend/tests/test_ci_client.py backend/tests/test_ci_end_to_end.py backend/tests/test_postgres_migration.py --postgres -q
+        # Offline ML experiments use the full dependencies in the Windows job.
+        run: >-
+          python -m pytest backend/tests --postgres -q
+          --ignore=backend/tests/test_history_ml_baseline.py
+          --ignore=backend/tests/test_history_evaluate_optimizer.py
+
+      - name: Build production image
+        run: docker build --build-arg QUANTCI_BUILD_REVISION="$GITHUB_SHA" -t quantci-ci .
+
+      - name: Verify production startup, restart, migrations, frontend and API
+        run: python -m scripts.validation.docker_smoke --image quantci-ci --expected-revision "$GITHUB_SHA"

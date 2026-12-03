@@ -6,7 +6,8 @@ services:
     region: singapore
     branch: main
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/v1/health
+    dockerContext: .
+    healthCheckPath: /api/v1/readiness
     autoDeployTrigger: checksPass
 
     envVars:

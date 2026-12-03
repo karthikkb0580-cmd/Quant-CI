@@ -8,8 +8,9 @@ RUN npm ci
 
 COPY frontend/ ./
 
-COPY results/evaluation/ /app/results/evaluation/
-
+ARG RENDER_GIT_COMMIT
+ARG QUANTCI_BUILD_REVISION
+ENV RENDER_GIT_COMMIT=$RENDER_GIT_COMMIT QUANTCI_BUILD_REVISION=$QUANTCI_BUILD_REVISION
 RUN npm run build
 
 FROM python:3.14.10-slim
@@ -49,4 +50,7 @@ USER quantci
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "python -m alembic upgrade head && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
+ARG QUANTCI_BUILD_REVISION
+ENV QUANTCI_BUILD_REVISION=$QUANTCI_BUILD_REVISION
+
+CMD ["python", "-m", "backend.app.start"]

@@ -30,7 +30,7 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
     ).json()["token"]
     tests = tmp_path / "test_service.py"
     tests.write_text(
-        'import os\nimport time\ndef test_critical():\n    time.sleep(0.02)\n    assert "QUANTCI_API_TOKEN" not in os.environ\n    assert False, "PRIVATE_STACK_DETAIL"\ndef test_secondary():\n    time.sleep(0.08)\n    assert True\n',
+        'import os\nimport time\ndef test_critical():\n    time.sleep(0.02)\n    assert "QUANTCI_API_TOKEN" not in os.environ\n    assert False, "PRIVATE_STACK_DETAIL"\ndef test_secondary():\n    time.sleep(2)\n    assert True\n',
         encoding="utf-8",
     )
     listener = socket.socket()
@@ -59,7 +59,7 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
                     "--run-id",
                     f"real-ci-{attempt}",
                     "--budget",
-                    "0.06",
+                    "1",
                     "--allow-selective",
                     "--require-ingestion",
                     "--report",
@@ -119,7 +119,7 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
             "items"
         ][0]
         assert recommendation["mandatory_tests"] == ["test_service.py::test_critical"]
-        assert recommendation["estimated_duration"] <= 0.06
+        assert recommendation["estimated_duration"] <= 1
         (tmp_path / "summary.json").write_text(json.dumps(statistics))
     finally:
         server.should_exit = True

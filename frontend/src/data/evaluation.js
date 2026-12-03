@@ -1,4 +1,4 @@
-import report from "../../../results/evaluation/heldout_summary_v2.json";
+import report from "./heldout_summary_v2.json";
 
 export const repositories = [
   { id: "activemq", name: "ActiveMQ", records: 159402 },
