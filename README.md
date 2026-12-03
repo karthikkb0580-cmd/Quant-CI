@@ -13,10 +13,6 @@ The platform combines repository analysis, authenticated JUnit ingestion, reposi
 [GitHub](https://github.com/karthikkb0580-cmd/Quant-CI) ·
 [Deployment Guide](docs/DEPLOYMENT.md)
 
-**Documentation updated:** 3 December 2026.
-
-> Verification results below describe the tested source and local production image. Confirm the deployed commit using the public deployment verification workflow before assuming that the hosted services contain the latest changes.
-
 ---
 
 ## Contents
