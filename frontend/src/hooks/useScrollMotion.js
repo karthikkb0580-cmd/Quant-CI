@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export default function useScrollMotion(root, onStep) {
+export default function useScrollMotion(root) {
   useEffect(() => {
     let cancelled = false;
     let media;
@@ -33,12 +33,12 @@ export default function useScrollMotion(root, onStep) {
                 0.4,
               )
               .from(
-                ".hero-eyebrow, .hero-description",
+                ".hero-description",
                 { opacity: 0, y: 12, duration: 0.6, stagger: 0.15 },
                 0.65,
               )
               .from(
-                ".hero-actions, .hero-github",
+                ".hero-actions",
                 { opacity: 0, y: 10, duration: 0.5, stagger: 0.1 },
                 1,
               );
@@ -72,42 +72,6 @@ export default function useScrollMotion(root, onStep) {
                 },
               },
             );
-            gsap.from(".ordered-nodes span", {
-              opacity: 0.15,
-              x: -22,
-              stagger: 0.08,
-              scrollTrigger: {
-                trigger: ".congestion-visual",
-                start: "top 80%",
-                end: "bottom 50%",
-                scrub: 1,
-              },
-            });
-            gsap.from(".closing-core", {
-              opacity: 0.2,
-              scale: 0.88,
-              scrollTrigger: {
-                trigger: ".closing-section",
-                start: "top bottom",
-                end: "center center",
-                scrub: 1,
-              },
-            });
-          },
-          root,
-        );
-        media.add(
-          "(min-width: 1100px) and (prefers-reduced-motion: no-preference)",
-          () => {
-            ScrollTrigger.create({
-              trigger: ".workflow-section",
-              start: "top top",
-              end: "+=1300",
-              pin: ".workflow-pin",
-              anticipatePin: 1,
-              onUpdate: (self) =>
-                onStep(Math.min(4, Math.floor(self.progress * 5))),
-            });
           },
           root,
         );
@@ -118,5 +82,5 @@ export default function useScrollMotion(root, onStep) {
       media?.revert();
       window.removeEventListener("scroll", compactHeader);
     };
-  }, [root, onStep]);
+  }, [root]);
 }

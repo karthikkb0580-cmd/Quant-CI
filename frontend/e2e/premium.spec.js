@@ -1,6 +1,21 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("3D has a usable fallback when WebGL is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === "webgl2" ? null : original.call(this, type, ...args);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".quantum-scene")).toHaveClass(/scene-fallback/);
+  await expect(page.locator(".scene-static svg")).toBeVisible();
+  await page.locator(".nav-cta").click();
+  await expect(page.getByLabel("Owner credential")).toBeVisible();
+});
+
 for (const theme of ["dark", "light"]) {
   test(`${theme} theme is accessible and persists across routes and reload`, async ({
     page,
@@ -8,12 +23,15 @@ for (const theme of ["dark", "light"]) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await expect(page.locator(".quantum-core").first()).not.toHaveClass(
-      /motion-active/,
+    await expect(page.locator(".quantum-scene")).toHaveClass(/scene-ready/);
+    await expect(page.locator(".scene-canvas")).toHaveAttribute(
+      "data-animating",
+      "false",
     );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.screenshot({ path: `test-results/hero-${theme}.png` });
     await page.goto("/app/repositories");
+    await expect(page.getByLabel("Owner credential")).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.screenshot({
       path: `test-results/workspace-${theme}.png`,
@@ -57,31 +75,28 @@ test("mobile navigation and dialogs work from the keyboard", async ({
   await expect(drawer).toBeFocused();
 });
 
-test("illustration, copy configuration and workflow controls have real behavior", async ({
+test("minimal landing keeps setup and documentation reachable", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
-    .getByRole("slider", { name: /Illustrative execution budget/ })
-    .fill("1");
-  await expect(page.locator(".playground-explanation")).toContainText(
-    "budget is infeasible",
-  );
-  await expect(page.locator(".playground-node.mandatory")).toHaveCount(2);
-  await page.getByRole("button", { name: "Copy CI configuration" }).click();
+    .getByRole("link", { name: "How it works", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".minimal-steps li")).toHaveCount(3);
   await expect(
-    page.getByText("Copied configuration", { exact: true }),
+    page.getByRole("heading", { name: "From history to action." }),
   ).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "python -m integrations.quantci_ci.client",
-  );
-  await page.getByRole("button", { name: /05 Validate/ }).click();
-  await expect(page.locator(".workflow-active")).toContainText(
-    "Earn the right to run less.",
-  );
+  await expect(
+    page
+      .getByRole("navigation", { name: "Footer navigation" })
+      .getByRole("link", { name: "Docs" }),
+  ).toHaveAttribute("href", /README\.md$/);
+  await page
+    .getByRole("link", { name: "Connect repository", exact: true })
+    .click();
+  await expect(page.getByLabel("Owner credential")).toBeVisible();
 });
 
 test("cinematic resources stay off workspace routes and motion cleans up", async ({
@@ -95,16 +110,32 @@ test("cinematic resources stay off workspace routes and motion cleans up", async
   await expect(page.getByLabel("Owner credential")).toBeVisible();
   expect(
     resources.filter((url) =>
-      /assets\/(gsap|ScrollTrigger|QuantumCore|Landing)-/.test(url),
+      /assets\/(gsap|ScrollTrigger|QuantumScene|quantumSceneEngine|Landing)-/.test(
+        url,
+      ),
     ),
   ).toEqual([]);
   await page.getByRole("link", { name: "QuantCI home" }).first().click();
-  await expect(page.locator(".hero-visual .quantum-core")).toHaveClass(
-    /motion-active/,
+  await expect(page.locator(".scene-canvas")).toHaveAttribute(
+    "data-animating",
+    "true",
   );
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect
+    .poll(async () =>
+      Number(
+        await page
+          .locator(".scene-canvas")
+          .getAttribute("data-scroll-progress"),
+      ),
+    )
+    .toBeGreaterThan(0.2);
+  await page.screenshot({ path: "test-results/processor-scrolled.png" });
+  await page.setViewportSize({ width: 1440, height: 700 });
   await page.locator(".landing-footer").scrollIntoViewIfNeeded();
-  await expect(page.locator(".hero-visual .quantum-core")).not.toHaveClass(
-    /motion-active/,
+  await expect(page.locator(".scene-canvas")).toHaveAttribute(
+    "data-animating",
+    "false",
   );
   await page.locator(".nav-cta").click();
   await expect(page.getByLabel("Owner credential")).toBeVisible();

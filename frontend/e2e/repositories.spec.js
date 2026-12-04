@@ -80,6 +80,34 @@ test("register, inspect, configure and revoke with mocked GitHub discovery", asy
   await expect(
     page.getByText("No CI reports yet. Connect the workflow in Integration."),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Readiness", exact: true }).click();
+  await expect(
+    page.getByText("More evidence required", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Missing prerequisites" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Shadow", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Waiting for matched outcomes." }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Recommendations", exact: true })
+    .click();
+  await page.getByLabel("Commit SHA", { exact: true }).fill("abcdef1");
+  await page.getByLabel("Estimated execution budget in seconds").fill("10");
+  await page
+    .getByLabel("Candidate test identities, one per line")
+    .fill("tests/test_auth.py::test_login");
+  await page
+    .getByRole("button", { name: "Generate recommendation", exact: true })
+    .click();
+  await expect(page.locator(".repository-recommendation")).toHaveCount(1);
+  await page.locator(".repository-recommendation summary").click();
+  await expect(page.locator(".repository-recommendation")).toContainText(
+    "full",
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "Integration", exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download workflow" }).click();

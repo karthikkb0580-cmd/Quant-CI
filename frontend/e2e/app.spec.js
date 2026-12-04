@@ -63,11 +63,15 @@ for (const width of [320, 768, 1024, 1440]) {
       ),
     ).toBe(true);
     await page.locator(".landing-footer").scrollIntoViewIfNeeded();
-    if (width === 320)
+    if (width === 320) {
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
       await page.screenshot({
         path: "test-results/landing-mobile.png",
         fullPage: true,
       });
+    }
     await page.goto("/app/projects");
     if (width <= 900)
       await page
