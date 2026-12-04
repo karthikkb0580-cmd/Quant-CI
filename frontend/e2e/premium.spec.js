@@ -1,6 +1,32 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("liquid theme switch finishes in charcoal without losing form input", async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/app/repositories");
+  await page.getByLabel("Owner credential").fill("unsent-form-entry");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator(".theme-wipe")).toBeAttached();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".theme-wipe")).toHaveCount(0);
+  await expect(page.getByLabel("Owner credential")).toHaveValue(
+    "unsent-form-entry",
+  );
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(32, 33, 37)",
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator(".theme-wipe")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
 test("3D has a usable fallback when WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
