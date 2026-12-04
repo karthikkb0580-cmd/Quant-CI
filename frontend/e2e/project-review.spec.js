@@ -163,8 +163,22 @@ test("source upload produces evidence, model guidance and a verified ordered bud
   expect(JSON.stringify(exported)).not.toContain(
     "fixture-secret-never-display",
   );
-  await page.getByRole("link", { name: "Overview", exact: true }).click();
-  await page.getByRole("link", { name: "Source Review", exact: true }).click();
+  await page.getByRole("button", { name: "Open workspace navigation" }).click();
+  await page
+    .getByRole("navigation", {
+      name: "Mobile workspace navigation",
+      exact: true,
+    })
+    .getByRole("link", { name: "Overview", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Open workspace navigation" }).click();
+  await page
+    .getByRole("navigation", {
+      name: "Mobile workspace navigation",
+      exact: true,
+    })
+    .getByRole("link", { name: "Source Review", exact: true })
+    .click();
   await expect(page.locator(".budget-explanation > strong")).toHaveText(
     "2 checks scheduled · 30 / 30 s",
   );

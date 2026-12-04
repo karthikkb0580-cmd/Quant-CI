@@ -48,9 +48,10 @@ export default function App() {
       </a>
       <Suspense
         fallback={
-          <main className="route-message" role="status">
+          <main id="main-content" tabIndex={-1} className="route-message">
             <LogoMark loading />
-            Loading workspace…
+            <h1 className="sr-only">QuantCI</h1>
+            <p role="status">Loading…</p>
           </main>
         }
       >
