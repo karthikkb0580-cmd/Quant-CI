@@ -27,14 +27,14 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #050507;
-  --bg-secondary: #0b0c10;
-  --surface: #101116;
-  --elevated: #16171d;
-  --line: #27272a;
+  --bg: #202125;
+  --bg-secondary: #24252a;
+  --surface: #292a30;
+  --elevated: #303138;
+  --line: #41424b;
   --text: #f8fafc;
   --muted: #a1a1aa;
-  --subtle: #93939e;
+  --subtle: #aaaab5;
   --accent: #a78bfa;
   --accent-hover: #bca6ff;
   --accent-soft: #211a35;
@@ -213,5 +213,68 @@ dialog .dialog-actions {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+.theme-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: none;
+  --ink-color: #202125;
+}
+.theme-wipe.ink-light {
+  --ink-color: #fafafa;
+}
+.theme-ink {
+  position: absolute;
+  left: var(--ink-x);
+  top: var(--ink-y);
+  width: 100px;
+  height: 100px;
+  margin: -50px;
+  background: var(--ink-color);
+  border-radius: 41% 59% 65% 35% / 56% 35% 65% 44%;
+  animation: ink-spread 460ms cubic-bezier(0.55, 0.05, 0.4, 1) both;
+}
+.theme-ink i {
+  position: absolute;
+  inset: -5%;
+  background: var(--ink-color);
+  border-radius: 65% 35% 42% 58% / 37% 63% 37% 63%;
+  transform: rotate(35deg);
+}
+.theme-ink i:nth-child(2) {
+  inset: 12% -12%;
+  transform: rotate(-40deg);
+}
+.theme-ink i:nth-child(3) {
+  inset: -10% 16%;
+  transform: rotate(60deg);
+  box-shadow: inset 1px 1px 2px #ffffff12;
+}
+.theme-wipe.ink-reveal {
+  animation: ink-clear 340ms ease-out both;
+}
+@keyframes ink-spread {
+  from {
+    transform: scale(0) rotate(-30deg);
+  }
+  45% {
+    border-radius: 65% 35% 32% 68% / 38% 65% 35% 62%;
+  }
+  to {
+    transform: scale(var(--ink-scale)) rotate(15deg);
+    border-radius: 50%;
+  }
+}
+@keyframes ink-clear {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-wipe {
+    display: none;
   }
 }

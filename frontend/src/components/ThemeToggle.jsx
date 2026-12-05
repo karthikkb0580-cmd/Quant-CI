@@ -11,7 +11,15 @@ export default function ThemeToggle() {
       className="icon-button"
       aria-label={`Switch to ${dark ? "light" : "dark"} theme`}
       title={`Switch to ${dark ? "light" : "dark"} theme`}
-      onClick={() => context.choose(dark ? "light" : "dark")}
+      disabled={context.transitioning}
+      aria-busy={context.transitioning || undefined}
+      onClick={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        context.choose(dark ? "light" : "dark", {
+          x: bounds.left + bounds.width / 2,
+          y: bounds.top + bounds.height / 2,
+        });
+      }}
     >
       {dark ? (
         <Sun size={18} aria-hidden="true" />

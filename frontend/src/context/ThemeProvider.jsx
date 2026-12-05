@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThemeContext } from "./ThemeContext";
 
 function savedPreference() {
@@ -12,6 +12,10 @@ function savedPreference() {
 
 export default function ThemeProvider({ children }) {
   const [preference, setPreference] = useState(savedPreference);
+  const [wipe, setWipe] = useState(null);
+  const timers = useRef([]);
+  const changing = useRef(false);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches,
   );
@@ -27,9 +31,9 @@ export default function ThemeProvider({ children }) {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#050507" : "#fafafa");
+      ?.setAttribute("content", theme === "dark" ? "#202125" : "#fafafa");
   }, [theme]);
-  function choose(value) {
+  function commit(value) {
     setPreference(value);
     try {
       localStorage.setItem("quantci-theme", value);
@@ -37,9 +41,61 @@ export default function ThemeProvider({ children }) {
       return;
     }
   }
+  function choose(value, origin) {
+    if (changing.current || !["dark", "light", "system"].includes(value))
+      return;
+    if (
+      !origin ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      commit(value);
+      return;
+    }
+    changing.current = true;
+    const radius = Math.hypot(
+      Math.max(origin.x, innerWidth - origin.x),
+      Math.max(origin.y, innerHeight - origin.y),
+    );
+    setWipe({
+      ...origin,
+      scale: (radius / 50) * 1.6,
+      dark: value === "dark",
+      revealing: false,
+    });
+    timers.current = [
+      setTimeout(() => {
+        commit(value);
+        setWipe((current) => current && { ...current, revealing: true });
+      }, 460),
+      setTimeout(() => {
+        setWipe(null);
+        changing.current = false;
+        timers.current = [];
+      }, 800),
+    ];
+  }
   return (
-    <ThemeContext.Provider value={{ theme, preference, choose }}>
+    <ThemeContext.Provider
+      value={{ theme, preference, choose, transitioning: Boolean(wipe) }}
+    >
       {children}
+      {wipe && (
+        <div
+          className={`theme-wipe ${wipe.dark ? "ink-dark" : "ink-light"} ${wipe.revealing ? "ink-reveal" : ""}`}
+          aria-hidden="true"
+          style={{
+            "--ink-x": `${wipe.x}px`,
+            "--ink-y": `${wipe.y}px`,
+            "--ink-scale": wipe.scale,
+          }}
+        >
+          <div className="theme-ink">
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+      )}
     </ThemeContext.Provider>
   );
 }
