@@ -120,6 +120,7 @@ jobs:
           }
 
       - name: Retain QuantCI reports
+              - name: Retain QuantCI reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -128,4 +129,5 @@ jobs:
             .quantci/report.xml
             .quantci/code_findings.json
           retention-days: 7
+          include-hidden-files: true
           if-no-files-found: warn
