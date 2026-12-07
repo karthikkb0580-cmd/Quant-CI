@@ -18,6 +18,7 @@ from backend.app.api.evaluation import router as evaluation_router
 from backend.app.api.health import router as health_router
 from backend.app.api.history_preview import router as history_preview_router
 from backend.app.api.intelligence import router as intelligence_router
+from backend.app.api.oauth import router as oauth_router
 from backend.app.api.optimization import router as optimization_router
 from backend.app.api.project_review import router as project_review_router
 from backend.app.api.repositories import router as repositories_router
@@ -59,7 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         title=configuration.app_name,
         version=configuration.app_version,
-        docs_url="/docs" if configuration.environment != "production" else None,
+        docs_url=("/docs" if configuration.environment != "production" else None),
         redoc_url=None,
         openapi_url=(
             "/openapi.json" if configuration.environment != "production" else None
@@ -69,15 +70,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = configuration
     app.state.upload_lock = asyncio.Lock()
     app.state.review_lock = asyncio.Lock()
-
     app.state.upload_store = UploadStore()
+
     app.add_middleware(RepositoryBodyLimit)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(configuration.cors_origins),
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", "X-Upload-Token", "X-Filename"],
+        allow_methods=[
+            "GET",
+            "POST",
+            "PATCH",
+            "DELETE",
+            "OPTIONS",
+        ],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Upload-Token",
+            "X-Filename",
+        ],
     )
 
     @app.middleware("http")
@@ -87,7 +99,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         try:
             response = await call_next(request)
-        except Exception as exc:  # noqa: BLE001 -- the HTTP boundary must sanitize unexpected failures.
+        except Exception as exc:  # noqa: BLE001
             logger.error(
                 json.dumps(
                     {
@@ -97,14 +109,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     }
                 )
             )
+
             response = JSONResponse(
-                status_code=500, content={"detail": "An unexpected error occurred"}
+                status_code=500,
+                content={"detail": "An unexpected error occurred"},
             )
 
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
+
         logger.info(
             json.dumps(
                 {
@@ -113,7 +128,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "method": request.method,
                     "path": request.url.path,
                     "status": response.status_code,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                    "duration_ms": round(
+                        (time.perf_counter() - started) * 1000,
+                        2,
+                    ),
                 }
             )
         )
@@ -121,21 +139,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     @app.exception_handler(ValueError)
-    async def value_error_handler(request: Request, exc: ValueError):
+    async def value_error_handler(
+        request: Request,
+        exc: ValueError,
+    ):
         return JSONResponse(
             status_code=400,
             content={"detail": "Invalid request data"},
         )
 
     @app.exception_handler(SQLAlchemyError)
-    async def database_error_handler(request: Request, exc: SQLAlchemyError):
+    async def database_error_handler(
+        request: Request,
+        exc: SQLAlchemyError,
+    ):
         return JSONResponse(
             status_code=503,
             content={"detail": "Repository storage is temporarily unavailable"},
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_error_handler(request: Request, exc: RequestValidationError):
+    async def validation_error_handler(
+        request: Request,
+        exc: RequestValidationError,
+    ):
         return JSONResponse(
             status_code=422,
             content={
@@ -151,31 +178,95 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         prefix="/api/v1",
     )
 
-    app.include_router(uploads_router, prefix="/api/v1")
-    app.include_router(intelligence_router, prefix="/api/v1")
-    app.include_router(project_review_router, prefix="/api/v1")
-    app.include_router(static_analysis_router, prefix="/api/v1")
-    app.include_router(test_discovery_router, prefix="/api/v1")
-    app.include_router(test_impact_router, prefix="/api/v1")
-    app.include_router(evaluation_router, prefix="/api/v1")
-    app.include_router(optimization_router)
-    app.include_router(history_preview_router, prefix="/api/v1")
-    app.include_router(repositories_router, prefix="/api/v1")
-    app.include_router(collections_router, prefix="/api/v1")
+    app.include_router(
+        oauth_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        uploads_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        intelligence_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        project_review_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        static_analysis_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        test_discovery_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        test_impact_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        evaluation_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        optimization_router,
+    )
+
+    app.include_router(
+        history_preview_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        repositories_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        collections_router,
+        prefix="/api/v1",
+    )
 
     frontend = Path(__file__).resolve().parents[2] / "frontend/dist"
+
     if (frontend / "index.html").is_file():
-        app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="assets")
+        app.mount(
+            "/assets",
+            StaticFiles(directory=frontend / "assets"),
+            name="assets",
+        )
 
         if (frontend / "build.json").is_file():
 
-            @app.get("/build.json", include_in_schema=False)
+            @app.get(
+                "/build.json",
+                include_in_schema=False,
+            )
             def frontend_build():
                 return FileResponse(frontend / "build.json")
 
-        @app.get("/", include_in_schema=False)
-        @app.get("/app", include_in_schema=False)
-        @app.get("/app/{page:path}", include_in_schema=False)
+        @app.get(
+            "/",
+            include_in_schema=False,
+        )
+        @app.get(
+            "/app",
+            include_in_schema=False,
+        )
+        @app.get(
+            "/app/{page:path}",
+            include_in_schema=False,
+        )
         def frontend_page():
             return FileResponse(frontend / "index.html")
 

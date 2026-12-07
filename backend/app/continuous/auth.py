@@ -1,9 +1,11 @@
 import hashlib
 import hmac
+import os
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 from fastapi import Depends, HTTPException, Request
@@ -73,23 +75,86 @@ class Principal:
             raise HTTPException(403, "An owner credential is required")
 
 
+def browser_origin() -> str:
+    origin = os.getenv("QUANTCI_PUBLIC_ORIGIN", "").strip()
+    parsed = urlsplit(origin)
+
+    production = os.getenv("QUANTCI_ENV") == "production"
+
+    valid_scheme = parsed.scheme == "https" or (
+        not production
+        and parsed.scheme == "http"
+        and parsed.hostname in {"localhost", "127.0.0.1"}
+    )
+
+    if (
+        not valid_scheme
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or parsed.path
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise HTTPException(503, "Browser authentication is not configured")
+
+    return origin
+
+
+def browser_cookie_name() -> str:
+    origin = os.getenv("QUANTCI_PUBLIC_ORIGIN", "")
+
+    if origin.startswith("https://"):
+        return "__Host-quantci_session"
+
+    return "quantci_session"
+
+
+def require_browser_origin(request: Request) -> None:
+    if request.headers.get("origin") != browser_origin():
+        raise HTTPException(403, "Untrusted request origin")
+
+
 def authenticate(
     request: Request,
-    authorization: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    authorization: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer),
+    ],
 ) -> Principal:
     failure = HTTPException(
-        401, "Invalid or expired credential", headers={"WWW-Authenticate": "Bearer"}
+        401,
+        "Invalid or expired credential",
+        headers={"WWW-Authenticate": "Bearer"},
     )
-    if authorization is None or authorization.scheme.lower() != "bearer":
+
+    browser_session = False
+
+    if authorization is not None:
+        if authorization.scheme.lower() != "bearer":
+            raise failure
+
+        token = authorization.credentials
+    else:
+        if request.headers.get("authorization"):
+            raise failure
+
+        token = request.cookies.get(browser_cookie_name(), "")
+        browser_session = True
+
+        if token and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            require_browser_origin(request)
+
+    if len(token) > 150 or not token.startswith("qc_") or "." not in token:
         raise failure
-    token = authorization.credentials
-    if len(token) > 150 or not token.startswith("qc_"):
-        raise failure
+
     try:
         identifier = UUID(hex=token[3:].split(".", 1)[0])
     except ValueError:
         raise failure from None
+
     now = utcnow()
+
     with live_engine(request).begin() as connection:
         record = (
             connection.execute(
@@ -98,10 +163,14 @@ def authenticate(
             .mappings()
             .first()
         )
+
         expected = record["token_hash"] if record else "0" * 64
+
         valid = hmac.compare_digest(
-            expected, hashlib.sha256(token.encode()).hexdigest()
+            expected,
+            hashlib.sha256(token.encode()).hexdigest(),
         )
+
         if (
             not valid
             or record is None
@@ -109,16 +178,30 @@ def authenticate(
             or record["expires_at"] <= now
         ):
             raise failure
+
+        scopes = frozenset(record["scopes"])
+
+        if browser_session:
+            if (
+                "browser_session" not in scopes
+                or "owner" not in scopes
+                or record["repository_id"] is not None
+            ):
+                raise failure
+        elif "browser_session" in scopes:
+            raise failure
+
         connection.execute(
             update(credentials)
             .where(credentials.c.id == identifier)
             .values(last_used_at=now)
         )
+
         return Principal(
             record["owner_id"],
             identifier,
             record["repository_id"],
-            frozenset(record["scopes"]),
+            scopes,
         )
 
 
