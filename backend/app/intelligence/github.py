@@ -131,9 +131,31 @@ def clone_public_repository(url: str, destination: Path) -> dict:
         if directory_size(destination) > MAX_REPOSITORY_BYTES:
             raise GitHubImportError("Repository exceeds size limit")
 
+        revision = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(destination),
+                "rev-parse",
+                "HEAD",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+
+        commit_sha = revision.stdout.strip()
+
+        if revision.returncode != 0 or not re.fullmatch(
+            r"[0-9a-fA-F]{40,64}", commit_sha
+        ):
+            raise GitHubImportError("Unable to identify analyzed commit")
+
         shutil.rmtree(destination / ".git", ignore_errors=True)
 
         return {
+            "commit_sha": commit_sha,
             "repository_url": validated_url,
             "repository_bytes": directory_size(destination),
         }

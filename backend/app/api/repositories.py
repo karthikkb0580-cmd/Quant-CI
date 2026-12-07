@@ -1,5 +1,7 @@
+import asyncio
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -53,6 +55,11 @@ from backend.app.continuous.tables import (
     runs,
     test_cases,
 )
+from backend.app.intelligence.github import (
+    GitHubImportError,
+    clone_public_repository,
+)
+from backend.app.intelligence.project_review import review_project
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 User = Annotated[Principal, Depends(authenticate)]
@@ -95,6 +102,126 @@ def connect_repository(payload: ConnectRepository, request: Request, user: User)
             .values(github_metadata=metadata)
         )
     return {**repository, "github_metadata": metadata}
+
+
+def build_source_analysis(url):
+    with TemporaryDirectory(prefix="quantci-source-") as folder:
+        destination = Path(folder) / "project"
+
+        snapshot = clone_public_repository(url, destination)
+        report = review_project(destination)
+        discovery = report["test_discovery"]
+
+        candidates = list(
+            dict.fromkeys(
+                item["id"]
+                for item in discovery["python_test_cases"]
+                if 0 < len(item["id"]) <= 1024
+            )
+        )
+
+        return {
+            "commit_sha": snapshot["commit_sha"],
+            "analyzed_at": utcnow().isoformat(),
+            "analysis_type": "static_source_analysis",
+            "execution_performed": False,
+            "summary": report["summary"],
+            "safety": report["safety"],
+            "test_file_count": discovery["test_file_count"],
+            "python_test_case_count": discovery["python_test_case_count"],
+            "ci_configuration_count": discovery["ci_configuration_count"],
+            "candidate_count": len(candidates),
+            "candidates": candidates[:500],
+            "candidates_truncated": len(candidates) > 500,
+            "findings": report["findings"][:100],
+            "finding_count": len(report["findings"]),
+            "test_plan": report["test_plan"][:100],
+            "test_plan_count": len(report["test_plan"]),
+            "limitations": report["limitations"],
+        }
+
+
+@router.get("/{repository_id}/source-analysis")
+def get_source_analysis(
+    repository_id: UUID,
+    request: Request,
+    user: User,
+):
+    with live_engine(request).connect() as connection:
+        repository = repository_access(connection, user, repository_id)
+
+        return repository["source_analysis"]
+
+
+@router.post("/{repository_id}/source-analysis")
+async def analyze_repository_source(
+    repository_id: UUID,
+    request: Request,
+    user: User,
+):
+    user.require_owner()
+
+    engine = live_engine(request)
+
+    with engine.connect() as connection:
+        repository = repository_access(connection, user, repository_id)
+
+    if repository["status"] != "active":
+        raise HTTPException(409, "Repository is archived")
+
+    metadata = repository.get("github_metadata") or {}
+
+    if metadata.get("visibility") != "public":
+        raise HTTPException(
+            403,
+            "Source analysis requires a verified public repository",
+        )
+
+    lock = request.app.state.upload_lock
+
+    if lock.locked():
+        raise HTTPException(
+            429,
+            "Another source analysis is running. Please retry.",
+        )
+
+    async with lock:
+        try:
+            report = await asyncio.to_thread(
+                build_source_analysis,
+                repository["url"],
+            )
+        except (GitHubImportError, ValueError) as failure:
+            raise HTTPException(422, str(failure)) from failure
+
+        with engine.begin() as connection:
+            current = repository_access(
+                connection,
+                user,
+                repository_id,
+                lock=True,
+            )
+
+            if (
+                current["status"] != "active"
+                or current["url"] != repository["url"]
+                or (current.get("github_metadata") or {}).get("visibility") != "public"
+            ):
+                raise HTTPException(
+                    409,
+                    "Repository configuration changed during analysis",
+                )
+
+            connection.execute(
+                update(repositories)
+                .where(
+                    repositories.c.id == repository_id,
+                    repositories.c.owner_id == user.owner_id,
+                )
+                .values(source_analysis=report)
+            )
+
+        return report
 
 
 @router.get("/{repository_id}/workflow")

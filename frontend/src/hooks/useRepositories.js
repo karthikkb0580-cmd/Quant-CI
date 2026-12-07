@@ -130,6 +130,13 @@ export default function useRepositories() {
       quality,
     ] = await Promise.all(names.map((name) => api(`/${id}${name}`, signal)));
 
+    const sourceResult = await api(`/${id}/source-analysis`, signal)
+      .then((data) => ({ data, error: "" }))
+      .catch((failure) => ({
+        data: null,
+        error: failure.message,
+      }));
+
     if (!signal.aborted) {
       setDetail({
         repository,
@@ -141,6 +148,8 @@ export default function useRepositories() {
         integrations,
         collections,
         quality,
+        sourceAnalysis: sourceResult.data,
+        sourceAnalysisError: sourceResult.error,
       });
     }
   }
@@ -272,6 +281,39 @@ export default function useRepositories() {
 
         await load(detail.repository.id, signal);
       }),
+
+    analyzeSource: () =>
+      run(async (signal) => {
+        const id = detail.repository.id;
+
+        const report = await requestJson(
+          `/api/v1/repositories/${id}/source-analysis`,
+          {
+            method: "POST",
+            signal,
+            timeout: 240000,
+            credentials: "same-origin",
+            headers: {
+              ...authHeaders(),
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (!signal.aborted) {
+          setDetail((current) =>
+            current?.repository.id === id
+              ? {
+                  ...current,
+                  sourceAnalysis: report,
+                  sourceAnalysisError: "",
+                }
+              : current,
+          );
+        }
+
+        return report;
+      }, "Repository source analysis completed."),
 
     optimize: (body) =>
       run(async (signal) => {
