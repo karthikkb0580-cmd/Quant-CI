@@ -21,51 +21,99 @@ const title = (value) => value.replaceAll("_", " ");
 
 function Access({ model }) {
   const [credential, setCredential] = useState("");
+
+  const loginFailed =
+    new URLSearchParams(window.location.search).get("auth") === "error";
+
   return (
     <div className="access-layout">
       <EmptyRepository />
+
       <section className="panel repository-access">
         <KeyRound aria-hidden="true" size={28} />
-        <h2>Connect your workspace</h2>
+
+        <p className="eyebrow">QUANTCI WORKSPACE</p>
+
+        <h2>Welcome to QuantCI</h2>
+
         <p>
-          Use the owner credential issued by your QuantCI administrator. It
-          stays in memory and clears when you disconnect, reload, or leave the
-          workspace.
+          Connect your GitHub account to create your personal workspace and
+          start optimizing your CI pipelines.
         </p>
+
+        {loginFailed && (
+          <p className="repository-error" role="alert">
+            GitHub sign-in failed. Please try again.
+          </p>
+        )}
+
+        <button
+          type="button"
+          className="button primary github-login-button"
+          disabled={model.busy}
+          onClick={() => window.location.assign("/api/v1/auth/github")}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15a10.77 10.77 0 0 1 5.63 0c2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.24 2.69.12 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
+          </svg>
+          Continue with GitHub
+        </button>
+
+        <div className="auth-divider">
+          <span>OR</span>
+        </div>
+
         <form
           onSubmit={async (event) => {
             event.preventDefault();
+
             await model.connect(credential.trim());
+
             setCredential("");
           }}
         >
           <label>
-            Owner credential
+            Existing owner credential
             <input
               required
               type="password"
               autoComplete="off"
+              placeholder="Enter your owner credential"
               value={credential}
               onChange={(event) => setCredential(event.target.value)}
             />
           </label>
-          <button className="button primary" disabled={model.busy}>
-            Connect workspace <ArrowRight size={16} aria-hidden="true" />
+
+          <button className="button secondary" disabled={model.busy}>
+            Connect workspace
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
+
+        <p className="repository-note">
+          Your workspace is isolated from other users. GitHub login does not
+          automatically grant access to your private repositories.
+        </p>
+
         <details>
-          <summary>First time setting up QuantCI?</summary>
+          <summary>Self-hosted administrator setup</summary>
+
           <p>
-            On the server, apply migrations, then issue an owner credential:
+            Administrators can still provision owner credentials for self-hosted
+            installations.
           </p>
+
           <code>python -m alembic upgrade head</code>
+
           <code>
             python -m backend.app.continuous.provision --name "My workspace"
           </code>
-          <p>
-            Save the credential in your password manager. Use a separate
-            repository credential for CI.
-          </p>
         </details>
       </section>
     </div>
