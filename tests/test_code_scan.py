@@ -1,4 +1,3 @@
-
 import pytest
 
 from integrations.quantci_ci.code_scan import scan_source
@@ -42,10 +41,7 @@ from integrations.quantci_ci.code_scan import scan_source
 def test_risk_detection(source, expected_rule):
     report = scan_source("example.py", source)
 
-    rules = {
-        finding["rule_id"]
-        for finding in report["findings"]
-    }
+    rules = {finding["rule_id"] for finding in report["findings"]}
 
     assert expected_rule in rules
 
@@ -84,10 +80,7 @@ def test_import_alias():
         "import os as operating_system\noperating_system.system(command)",
     )
 
-    assert any(
-        finding["rule_id"] == "QC002"
-        for finding in report["findings"]
-    )
+    assert any(finding["rule_id"] == "QC002" for finding in report["findings"])
 
 
 def test_secret_not_exposed():

@@ -28,6 +28,22 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
     token = client.post(
         path + "/integrations", headers=owner, json={"name": "Real CI"}
     ).json()["token"]
+    subprocess.run(
+        ["git", "init", "-q"],
+        cwd=tmp_path,
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+
+    python_path = os.pathsep.join(
+        part
+        for part in (
+            str(ROOT),
+            os.environ.get("PYTHONPATH", ""),
+        )
+        if part
+    )
     tests = tmp_path / "test_service.py"
     tests.write_text(
         'import os\nimport time\ndef test_critical():\n    time.sleep(0.02)\n    assert "QUANTCI_API_TOKEN" not in os.environ\n    assert False, "PRIVATE_STACK_DETAIL"\ndef test_secondary():\n    time.sleep(2)\n    assert True\n',
@@ -70,9 +86,10 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
                     str(tmp_path),
                     "-q",
                 ],
-                cwd=ROOT,
+                cwd=tmp_path,
                 env={
                     **os.environ,
+                    "PYTHONPATH": python_path,
                     "QUANTCI_API_URL": address,
                     "QUANTCI_API_TOKEN": token,
                     "QUANTCI_REPOSITORY_ID": repository["id"],

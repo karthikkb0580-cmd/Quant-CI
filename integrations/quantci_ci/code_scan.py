@@ -1,4 +1,3 @@
-
 import ast
 import json
 import re
@@ -8,7 +7,6 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 from io import BytesIO
 from pathlib import Path
-
 
 MAX_FILE_BYTES = 500_000
 MAX_FILES = 5_000
@@ -58,10 +56,7 @@ def qualified_name(node):
 
 def dynamic_string(node):
     if isinstance(node, ast.JoinedStr):
-        return any(
-            isinstance(value, ast.FormattedValue)
-            for value in node.values
-        )
+        return any(isinstance(value, ast.FormattedValue) for value in node.values)
 
     if isinstance(node, ast.BinOp):
         return isinstance(node.op, (ast.Add, ast.Mod))
@@ -118,9 +113,7 @@ class CodeAnalyzer(ast.NodeVisitor):
     def visit_Import(self, node):
         for alias in node.names:
             local = alias.asname or alias.name.split(".")[0]
-            self.aliases[local] = (
-                alias.name if alias.asname else local
-            )
+            self.aliases[local] = alias.name if alias.asname else local
 
         self.generic_visit(node)
 
@@ -128,9 +121,7 @@ class CodeAnalyzer(ast.NodeVisitor):
         if node.module and node.level == 0:
             for alias in node.names:
                 local = alias.asname or alias.name
-                self.aliases[local] = (
-                    f"{node.module}.{alias.name}"
-                )
+                self.aliases[local] = f"{node.module}.{alias.name}"
 
         self.generic_visit(node)
 
@@ -254,9 +245,7 @@ class CodeAnalyzer(ast.NodeVisitor):
 
 
 def classify_business(filename, tree):
-    signals = set(
-        re.findall(r"[a-z0-9_]+", filename.lower())
-    )
+    signals = set(re.findall(r"[a-z0-9_]+", filename.lower()))
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -285,10 +274,7 @@ def scan_source(filename, source):
         "file": filename,
         "business_categories": categories,
         "potentially_business_critical": bool(categories),
-        "findings": [
-            asdict(finding)
-            for finding in analyzer.findings
-        ],
+        "findings": [asdict(finding) for finding in analyzer.findings],
     }
 
 
@@ -324,9 +310,9 @@ def discover_files(root):
     return sorted(
         {
             name
-            for name in result.stdout.decode(
-                "utf-8", errors="surrogateescape"
-            ).split("\0")
+            for name in result.stdout.decode("utf-8", errors="surrogateescape").split(
+                "\0"
+            )
             if name.endswith(".py")
         }
     )
@@ -372,9 +358,7 @@ def scan_repository(path):
                 errors.append("Repository scan byte limit reached.")
                 break
 
-            encoding, _ = tokenize.detect_encoding(
-                BytesIO(raw).readline
-            )
+            encoding, _ = tokenize.detect_encoding(BytesIO(raw).readline)
 
             source = raw.decode(encoding)
             reports.append(scan_source(filename, source))
@@ -386,29 +370,16 @@ def scan_repository(path):
             ValueError,
             RecursionError,
         ) as exc:
-            errors.append(
-                f"{filename}: {type(exc).__name__}"
-            )
+            errors.append(f"{filename}: {type(exc).__name__}")
 
-    findings = [
-        finding
-        for report in reports
-        for finding in report["findings"]
-    ]
+    findings = [finding for report in reports for finding in report["findings"]]
 
-    counts = Counter(
-        finding["severity"]
-        for finding in findings
-    )
+    counts = Counter(finding["severity"] for finding in findings)
 
     complete = not errors
 
-    requires_full_suite = (
-        not complete
-        or any(
-            finding["severity"] in {"CRITICAL", "HIGH"}
-            for finding in findings
-        )
+    requires_full_suite = not complete or any(
+        finding["severity"] in {"CRITICAL", "HIGH"} for finding in findings
     )
 
     return {

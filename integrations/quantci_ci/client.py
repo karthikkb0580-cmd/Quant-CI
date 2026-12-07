@@ -4,10 +4,6 @@ import os
 import subprocess
 import sys
 import tempfile
-from integrations.quantci_ci.code_scan import (
-    scan_repository,
-    write_report,
-)
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -18,6 +14,11 @@ from xml.etree.ElementTree import ParseError, tostring
 
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
+
+from integrations.quantci_ci.code_scan import (
+    scan_repository,
+    write_report,
+)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -72,6 +73,7 @@ class Api:
                 "Quant Ci request failed; check connectivity, permissions, and report validity"
             ) from None
 
+
 def apply_code_safety_policy(args):
     try:
         report = scan_repository(Path.cwd())
@@ -81,31 +83,21 @@ def apply_code_safety_policy(args):
             Path(".quantci/code_findings.json"),
         )
 
-        print(
-            f"QuantCI scanned {report['files_scanned']} Python files."
-        )
+        print(f"QuantCI scanned {report['files_scanned']} Python files.")
 
-        print(
-            f"Security findings: {report['total_findings']}"
-        )
+        print(f"Security findings: {report['total_findings']}")
 
         if report["requires_full_suite"]:
             args.allow_selective = False
 
-            print(
-                "QuantCI safety policy requires full-suite execution."
-            )
+            print("QuantCI safety policy requires full-suite execution.")
 
-    except Exception as exc:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         args.allow_selective = False
 
-        print(
-            f"QuantCI code analysis unavailable: {type(exc).__name__}"
-        )
+        print(f"QuantCI code analysis unavailable: {type(exc).__name__}")
 
-        print(
-            "Falling back to full-suite execution."
-        )
+        print("Falling back to full-suite execution.")
 
     return args
 
