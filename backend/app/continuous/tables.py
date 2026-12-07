@@ -98,6 +98,7 @@ repositories = Table(
     Column("updated_at", DateTime(timezone=True), nullable=False),
     Column("last_ingested_at", DateTime(timezone=True)),
     Column("github_metadata", JSONB),
+    Column("source_analysis", JSONB),
     UniqueConstraint("id", "owner_id", name="uq_live_repository_owner"),
     UniqueConstraint(
         "owner_id", "provider", "external_id", name="uq_live_external_repository"

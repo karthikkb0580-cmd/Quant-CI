@@ -4,6 +4,8 @@ export default function RepositoryOptimize({ model }) {
   const [budget, setBudget] = useState("");
   const [commit, setCommit] = useState("");
   const [identifiers, setIdentifiers] = useState("");
+  const source = model.detail?.sourceAnalysis;
+
   return (
     <section className="panel">
       <h2>Configure a repository recommendation</h2>
@@ -13,6 +15,33 @@ export default function RepositoryOptimize({ model }) {
         requests keep discovery unverified, so CI continues to run the full
         suite.
       </p>
+      {source?.candidates?.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={model.busy}
+            onClick={() => {
+              setCommit(source.commit_sha);
+              setIdentifiers(source.candidates.join("\\n"));
+
+              if (!budget) {
+                setBudget("60");
+              }
+            }}
+          >
+            Use discovered tests
+          </button>
+
+          <p>
+            {source.candidates.length} static test candidates available. Confirm
+            their runtime identities before generating a recommendation.
+            {source.candidates_truncated &&
+              " Only the first 500 candidates are included."}
+          </p>
+        </>
+      )}
+
       <form
         onSubmit={(event) => {
           event.preventDefault();

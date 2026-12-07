@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,7 +11,7 @@ import EmptyRepository from "../components/EmptyRepository";
 import ConfirmAction from "../components/ConfirmAction";
 import CollectionPanel from "../components/CollectionPanel";
 import RepositoryOptimize from "../components/RepositoryOptimize";
-import RepositoryAnalysis from "../components/RepositoryAnalysis";
+import SourceEvidence from "../components/SourceEvidence";
 import "./repositories.css";
 
 const percent = (value) =>
@@ -1033,6 +1033,7 @@ export default function Repositories({ model }) {
     : "Overview";
   const setTab = (value) => setParams({ tab: value });
   const detail = model.detail;
+  const attemptedAnalysis = useRef(new Set());
   const latest = detail?.collections.items[0];
   const active = latest && ["queued", "collecting"].includes(latest.status);
 
@@ -1045,6 +1046,27 @@ export default function Repositories({ model }) {
 
     return () => clearTimeout(timer);
   }, [active, detail, latest, model]);
+
+  useEffect(() => {
+    if (
+      !detail ||
+      model.busy ||
+      detail.sourceAnalysis ||
+      detail.sourceAnalysisError ||
+      detail.repository.status !== "active" ||
+      detail.repository.github_metadata?.visibility !== "public" ||
+      attemptedAnalysis.current.has(detail.repository.id)
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      attemptedAnalysis.current.add(detail.repository.id);
+      model.analyzeSource();
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [detail, model]);
 
   return (
     <div className="workspace-content repository-workspace">
@@ -1130,15 +1152,11 @@ export default function Repositories({ model }) {
             ))}
           </nav>
           <div className="repository-sections" key={detail.repository.id}>
-            {tab === "Overview" && (
-              <>
-                <RepositoryAnalysis
-                  key={detail.repository.id}
-                  repository={detail.repository}
-                />
-                <Overview detail={detail} />
-              </>
+            {["Overview", "Recommendations", "Readiness"].includes(tab) && (
+              <SourceEvidence model={model} tab={tab} />
             )}
+
+            {tab === "Overview" && <Overview detail={detail} />}
             {tab === "Readiness" && (
               <Readiness detail={detail} setTab={setTab} />
             )}
