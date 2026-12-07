@@ -17,6 +17,7 @@ from backend.app.continuous.auth import (
     repository_access,
     utcnow,
 )
+from backend.app.continuous.github_sessions import github_access_token
 from backend.app.continuous.ingestion import ingest
 from backend.app.continuous.schemas import (
     AnalyticsView,
@@ -73,11 +74,7 @@ def connect_repository(payload: ConnectRepository, request: Request, user: User)
     slug = "/".join(payload.url.rsplit("/", 2)[-2:])
     try:
         metadata = discover(
-            GitHubClient(
-                payload.github_token.get_secret_value()
-                if payload.github_token
-                else None
-            ),
+            GitHubClient(github_access_token(user, payload.github_token)),
             slug,
         )
     except CollectionError as error:
