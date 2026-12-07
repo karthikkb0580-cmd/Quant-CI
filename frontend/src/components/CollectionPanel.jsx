@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const label = (value) => value.replaceAll("_", " ");
 const metric = (value) => (value == null ? "Unavailable" : value);
@@ -11,14 +11,6 @@ export default function CollectionPanel({ model }) {
   const latest = jobs[0];
   const active = latest && ["queued", "collecting"].includes(latest.status);
   const stale = active && latest.interrupted;
-  useEffect(() => {
-    if (!active || stale || model.busy) return;
-    const timer = setTimeout(
-      () => model.open(model.detail.repository.id),
-      5000,
-    );
-    return () => clearTimeout(timer);
-  }, [active, stale, model]);
   return (
     <section className="panel">
       <p className="eyebrow">GITHUB ACTIONS HISTORY</p>

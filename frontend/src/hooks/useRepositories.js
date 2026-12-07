@@ -223,9 +223,22 @@ export default function useRepositories() {
           setRepositories((current) => [repository, ...current]);
         }
 
-        await api(`/${repository.id}/collections`, signal, "POST", {
-          github_token: body.github_token,
-        });
+        try {
+          await api(`/${repository.id}/collections`, signal, "POST", {
+            github_token: body.github_token,
+          });
+        } catch (failure) {
+          if (!signal.aborted) {
+            await load(repository.id, signal);
+
+            throw new Error(
+              `Repository registered, but collection could not start: ${failure.message}. Retry from Collection.`,
+              { cause: failure },
+            );
+          }
+
+          return;
+        }
 
         await load(repository.id, signal);
       }, "Repository connected. Historical collection requested."),
