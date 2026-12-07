@@ -3,7 +3,7 @@ from backend.tests.test_repository_ownership import headers, register
 
 
 def test_automatic_collection_token_forwarding(live, monkeypatch):
-    client, engine, tokens = live
+    client, _engine, tokens = live
 
     received = []
 
@@ -49,7 +49,7 @@ def test_automatic_collection_token_forwarding(live, monkeypatch):
 
 
 def test_resume_uses_resolved_token(live, monkeypatch):
-    client, engine, tokens = live
+    client, _engine, tokens = live
 
     received = []
 
