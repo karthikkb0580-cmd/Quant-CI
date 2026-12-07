@@ -271,3 +271,18 @@ runs.append_constraint(
         name="fk_live_run_optimization",
     )
 )
+github_identities = Table(
+    "live_github_identities",
+    metadata,
+    Column("github_user_id", BigInteger, primary_key=True, autoincrement=False),
+    Column(
+        "owner_id",
+        Uuid,
+        ForeignKey("live_owners.id"),
+        nullable=False,
+        unique=True,
+    ),
+    Column("github_login", String(100), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
