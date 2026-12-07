@@ -4,6 +4,10 @@ import os
 import subprocess
 import sys
 import tempfile
+from integrations.quantci_ci.code_scan import (
+    scan_repository,
+    write_report,
+)
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -67,6 +71,43 @@ class Api:
             raise ValueError(
                 "Quant Ci request failed; check connectivity, permissions, and report validity"
             ) from None
+
+def apply_code_safety_policy(args):
+    try:
+        report = scan_repository(Path.cwd())
+
+        write_report(
+            report,
+            Path(".quantci/code_findings.json"),
+        )
+
+        print(
+            f"QuantCI scanned {report['files_scanned']} Python files."
+        )
+
+        print(
+            f"Security findings: {report['total_findings']}"
+        )
+
+        if report["requires_full_suite"]:
+            args.allow_selective = False
+
+            print(
+                "QuantCI safety policy requires full-suite execution."
+            )
+
+    except Exception as exc:
+        args.allow_selective = False
+
+        print(
+            f"QuantCI code analysis unavailable: {type(exc).__name__}"
+        )
+
+        print(
+            "Falling back to full-suite execution."
+        )
+
+    return args
 
 
 def sanitize_report(path: Path) -> str:
@@ -247,7 +288,9 @@ def main() -> None:
     parser.add_argument("--require-ingestion", action="store_true")
     parser.add_argument("--report", type=Path, default=Path(".quantci/report.xml"))
     parser.add_argument("pytest_args", nargs=argparse.REMAINDER)
-    sys.exit(run(parser.parse_args()))
+    args = parser.parse_args()
+    args = apply_code_safety_policy(args)
+    sys.exit(run(args))
 
 
 if __name__ == "__main__":
