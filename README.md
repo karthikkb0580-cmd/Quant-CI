@@ -2,363 +2,1097 @@
 
 # QuantCI
 
-### Run smarter. Test less. Validate continuously.
+### Intelligent Testing. Safer Releases. Optimized Computing.
 
-**A repository-aware continuous test intelligence and budget-constrained test selection platform.**
+**A risk-aware CI/CD intelligence and DevSecOps platform combining source-code analysis, historical test intelligence, budget-constrained optimization, and quantum computing research.**
 
 [![CI](https://github.com/karthikkb0580-cmd/Quant-CI/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikkb0580-cmd/Quant-CI/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.14.10-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
-![Qiskit](https://img.shields.io/badge/Qiskit-Optional%20Research-6929C4?logo=qiskit&logoColor=white)
+[![Python](https://img.shields.io/badge/Python-3.14.10-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-Frontend-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Qiskit](https://img.shields.io/badge/Qiskit-Quantum_Research-6929C4?style=for-the-badge&logo=qiskit&logoColor=white)](https://www.ibm.com/quantum/qiskit)
 
-[Website](https://quant-ci-tawny.vercel.app) · [Workspace](https://quant-ci-tawny.vercel.app/app/repositories) · [API](https://quantci-api.onrender.com/api/v1/health) · [GitHub Actions](https://github.com/karthikkb0580-cmd/Quant-CI/actions) · [Documentation](docs/DEPLOYMENT.md)
+[![Stars](https://img.shields.io/github/stars/karthikkb0580-cmd/Quant-CI?style=flat-square)](https://github.com/karthikkb0580-cmd/Quant-CI/stargazers)
+[![Forks](https://img.shields.io/github/forks/karthikkb0580-cmd/Quant-CI?style=flat-square)](https://github.com/karthikkb0580-cmd/Quant-CI/network/members)
+[![Issues](https://img.shields.io/github/issues/karthikkb0580-cmd/Quant-CI?style=flat-square)](https://github.com/karthikkb0580-cmd/Quant-CI/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/karthikkb0580-cmd/Quant-CI?style=flat-square)](https://github.com/karthikkb0580-cmd/Quant-CI/commits/main/)
+![Repository Size](https://img.shields.io/github/repo-size/karthikkb0580-cmd/Quant-CI?style=flat-square)
+
+[**Live Website**](https://quant-ci-tawny.vercel.app) ·
+[**Repository Workspace**](https://quant-ci-tawny.vercel.app/app/repositories) ·
+[**API Health**](https://quantci-api.onrender.com/api/v1/health) ·
+[**Documentation**](docs/) ·
+[**Report an Issue**](https://github.com/karthikkb0580-cmd/Quant-CI/issues)
 
 </div>
 
 ---
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Problem Statement](#problem-statement)
+- [Proposed Solution](#proposed-solution)
+- [Core Features](#core-features)
+- [System Architecture](#system-architecture)
+- [Code Intelligence Engine](#code-intelligence-engine)
+- [End-to-End Workflow](#end-to-end-workflow)
+- [Historical Data Intelligence](#historical-data-intelligence)
+- [Statistical Risk Estimation](#statistical-risk-estimation)
+- [Optimization Engine](#optimization-engine)
+- [Execution Modes](#execution-modes)
+- [Safety and Decision Engine](#safety-and-decision-engine)
+- [Quantum Computing Research](#quantum-computing-research)
+- [Dataset and Evaluation](#dataset-and-evaluation)
+- [Database Architecture](#database-architecture)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [Installation](#installation)
+- [GitHub Actions Integration](#github-actions-integration)
+- [API Reference](#api-reference)
+- [Testing and Validation](#testing-and-validation)
+- [Security and Privacy](#security-and-privacy)
+- [Deployment Architecture](#deployment-architecture)
+- [Real-World Applications](#real-world-applications)
+- [Limitations](#limitations)
+- [Development Roadmap](#development-roadmap)
+- [Contributing](#contributing)
+- [Author](#author)
+
+---
+
 ## Overview
 
-QuantCI helps software teams understand their repositories, learn from real CI execution history, and prioritize tests under an estimated execution-time budget. It combines authenticated JUnit report ingestion, repository-local statistical risk estimation, mandatory-test policies, shadow evaluation, and a classical optimization engine.
+**QuantCI** is an intelligent continuous integration and software testing optimization platform designed to improve testing efficiency while preserving configurable software reliability and security policies.
 
-Unlike indiscriminate test skipping, QuantCI defaults to full-suite execution when evidence is incomplete. Selective pytest execution requires explicit opt-in and readiness checks. Tests execute in the repository's trusted CI runner, not on the QuantCI API server.
+Traditional CI/CD pipelines frequently execute complete automated test suites after every code change. For repositories containing thousands of tests, this can increase infrastructure costs, developer waiting time, and resource consumption.
 
-The production workspace starts empty: historical observations and recommendations are derived from connected repositories and submitted reports, not preloaded research metrics. Separate offline experiments investigate machine learning, classical optimization, and quantum optimization with QAOA.
+QuantCI addresses this challenge by combining:
 
-> **Project status:** Working engineering and research prototype. Production CI savings, statistically guaranteed failure recall, and quantum advantage have not been established. Public links identify configured deployment targets; their current deployment revisions and availability must be verified independently.
+- Repository-specific historical test intelligence.
+- Statistical failure probability estimation.
+- Budget-constrained test selection.
+- AST-based source-code security scanning.
+- Heuristic business-criticality classification.
+- Mandatory test protection.
+- Shadow-mode validation.
+- Conservative full-suite fallback.
+- Classical and quantum optimization research.
 
-## Table of contents
+QuantCI continuously collects real execution outcomes from configured repositories and uses them to generate explainable testing recommendations.
 
-- [Problem and solution](#problem-and-solution)
-- [Features](#features)
-- [System architecture](#system-architecture)
-- [End-to-end workflow](#end-to-end-workflow)
-- [Historical data collection](#historical-data-collection)
-- [Risk estimation and optimization](#risk-estimation-and-optimization)
-- [Execution modes and safety](#execution-modes-and-safety)
-- [Database design](#database-design)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Getting started](#getting-started)
-- [GitHub Actions integration](#github-actions-integration)
-- [API reference](#api-reference)
-- [Configuration](#configuration)
-- [Testing and verification](#testing-and-verification)
-- [Offline research](#offline-research)
-- [Security and privacy](#security-and-privacy)
-- [Deployment](#deployment)
-- [Limitations and roadmap](#limitations-and-roadmap)
-- [Troubleshooting](#troubleshooting)
-- [Documentation and contributing](#documentation-and-contributing)
+The production platform uses classical optimization. Quantum computing remains a separate experimental research component.
 
-## Problem and solution
+> QuantCI is an engineering and research prototype. It does not claim guaranteed failure detection, comprehensive vulnerability coverage, enterprise certification, or demonstrated quantum advantage.
 
-Modern CI pipelines can spend significant time executing large regression suites, even when only a small portion of a repository has changed. Running fewer tests can reduce execution cost, but it also risks missing regressions. QuantCI approaches this as a constrained decision problem, rather than assuming test skipping is always safe.
+---
 
-| Challenge | QuantCI approach |
-| --- | --- |
-| Expensive regression suites | Budget-aware test recommendations |
-| Missing historical datasets | Bounded GitHub artifact discovery and live JUnit ingestion |
-| New or rarely executed tests | Mandatory policies and exploration safeguards |
-| Uncertain prediction quality | Shadow recommendations evaluated against full-suite outcomes |
-| Stale or incomplete evidence | Conservative full-suite fallback |
-| Unclear selection decisions | Test-level risk, duration, ranking, and reason information |
-| Research-to-production gap | Separate offline ML and quantum experiments |
+## Problem Statement
 
-## Features
+Modern software applications contain increasingly large and complex test suites.
 
-| Module | Capabilities |
-| --- | --- |
-| Repository workspace | GitHub connection, repository registration, ownership isolation, archive/restore, execution settings |
-| Historical collector | Workflow and artifact discovery, bounded ZIP/JUnit processing, checkpointing, cancellation, resume, deduplication |
-| Continuous intelligence | Exact pytest identities when available, execution history, failure and duration statistics, data-quality indicators |
-| Recommendation engine | Historical risk scores, mandatory tests, estimated execution budgets, ranked selections and explanations |
-| Shadow evaluation | Compare recommendations with complete observed outcomes; track caught and missed failures |
-| CI integration | Scoped credentials, downloadable workflow, pytest discovery, sanitized JUnit reporting, explicitly enabled selective execution |
-| Source review | GitHub source, ZIP, Python file and notebook analysis; static inspection, test discovery and impact-analysis tools |
-| Manual optimizer | User-supplied candidate risks and durations, including CSV workflows |
-| Frontend | Responsive workspace, light/dark themes, animated landing page, real Three.js processor scene, reduced-motion and WebGL fallback |
-| Research | Chronological evaluation, ML baselines, OR-Tools experiments, QUBO, Ising conversion and QAOA simulation |
+Executing every test after every commit introduces several challenges:
 
-## System architecture
+| Problem | Impact |
+|---|---|
+| Repeated regression testing | Increased execution time |
+| Large test suites | Higher computational workload |
+| Expensive CI runners | Increased infrastructure costs |
+| Slow developer feedback | Reduced development productivity |
+| Missing historical intelligence | Uninformed testing decisions |
+| Unsafe test skipping | Undetected software regressions |
+| Security-sensitive code changes | Increased operational risk |
+| Limited explainability | Difficulty trusting automated decisions |
+| Incomplete execution history | Unreliable failure predictions |
 
-QuantCI separates user interaction, API services, persistent execution evidence, trusted test execution, and optional research. The diagrams describe the implemented logical architecture; they do not imply every service runs in a separate container.
+Traditional testing systems execute configured tests but do not necessarily determine which tests provide the greatest expected value within a constrained execution budget.
+
+---
+
+## Proposed Solution
+
+QuantCI introduces an intelligence layer between repository analysis and automated test execution.
+
+Instead of blindly skipping tests, QuantCI:
+
+1. Discovers available source files and test candidates.
+2. Scans Python source code for potentially unsafe patterns.
+3. Identifies possible business-critical components.
+4. Retrieves historical test execution statistics.
+5. Estimates test failure probabilities and execution durations.
+6. Protects mandatory and critical tests.
+7. Generates budget-aware test recommendations.
+8. Evaluates recommendations against safety policies.
+9. Executes the selected subset or configured full suite.
+10. Stores actual execution outcomes for future recommendations.
+
+The objective is to maximize expected failure detection while minimizing unnecessary computational work.
+
+---
+
+## Core Features
+
+### Repository Intelligence
+
+- GitHub repository registration.
+- Repository-specific execution history.
+- Repository ownership and authorization.
+- Historical workflow artifact collection.
+- Source-file and uploaded project inspection.
+- Repository lifecycle management.
+- Data-quality monitoring.
+
+### Code Intelligence
+
+- Python Abstract Syntax Tree analysis.
+- Potential security issue detection.
+- File-level business-criticality signals.
+- Severity and confidence classification.
+- File and line-level findings.
+- Remediation recommendations.
+- Machine-readable JSON reports.
+- Conservative execution fallback.
+
+### Test Intelligence
+
+- Historical test failure estimation.
+- Execution duration estimation.
+- Test discovery through pytest.
+- JUnit XML report ingestion.
+- Repository-local test statistics.
+- Mandatory test configuration.
+- Protection for new, stale and under-observed tests.
+
+### Optimization
+
+- Risk-per-second greedy selection.
+- Execution budget configuration.
+- Mandatory-aware optimization.
+- Feasibility validation.
+- Explainable test recommendations.
+- Manual candidate optimization.
+- Classical solver benchmarking.
+
+### Safety
+
+- Full-suite fallback.
+- Shadow-mode evaluation.
+- Explicit selective-execution opt-in.
+- Periodic full-suite execution.
+- Historical readiness validation.
+- Security-based execution restrictions.
+- Repository-scoped integration credentials.
+
+### Quantum Research
+
+- QUBO problem formulation.
+- Ising Hamiltonian conversion.
+- QAOA simulation.
+- Classical-versus-quantum benchmarking.
+- Approximation ratio analysis.
+- Solver runtime comparison.
+
+---
+
+## System Architecture
+
+QuantCI follows a modular architecture separating the frontend, backend, persistent data, CI execution environment and optional research modules.
 
 ```mermaid
 flowchart TB
-    DEV[Developer or QA engineer]
-    UI[React and Vite workspace]
-    DEV --> UI
-    UI -->|HTTPS API proxy| API
 
-    subgraph Backend[FastAPI application]
-        API[API and request validation]
-        AUTH[Ownership and scoped authorization]
-        REPO[Repository management]
-        COL[Historical collection service]
-        ING[Transactional JUnit ingestion]
-        STATS[Temporal statistics and data quality]
-        READY[Readiness and shadow analytics]
-        OPT[Mandatory-aware classical optimizer]
-        REVIEW[Static source review and manual optimizer]
+    USER["Developer / DevOps Engineer / QA Engineer"]
+
+    subgraph CLIENT["Presentation Layer"]
+        WEB["React + Vite"]
+        DASH["Repository Workspace"]
+        REVIEW["Source Review Interface"]
+        ANALYTICS["Execution Analytics"]
+        WEB --> DASH
+        WEB --> REVIEW
+        WEB --> ANALYTICS
+    end
+
+    subgraph BACKEND["FastAPI Application"]
+        API["REST API"]
+        AUTH["Authentication and Authorization"]
+        REPO["Repository Management"]
+        COLLECT["Historical Data Collector"]
+        INGEST["JUnit Ingestion Service"]
+        STATS["Temporal Statistics Engine"]
+        READY["Readiness and Shadow Analytics"]
+        OPT["Mandatory-Aware Optimizer"]
+        SOURCE["Static Source Review"]
+
         API --> AUTH
         AUTH --> REPO
-        AUTH --> COL
-        AUTH --> ING
+        AUTH --> COLLECT
+        AUTH --> INGEST
         AUTH --> STATS
         AUTH --> READY
-        AUTH --> OPT
-        API --> REVIEW
+        API --> SOURCE
         STATS --> OPT
         READY --> OPT
     end
 
-    subgraph External[External sources and trusted execution]
-        GH[GitHub API and CI artifacts]
-        CI[Trusted GitHub Actions runner]
-        PY[pytest discovery and execution]
-        XML[Sanitized JUnit report]
-        CI --> PY --> XML
+    subgraph RUNNER["Trusted CI Execution Environment"]
+        GHCI["GitHub Actions"]
+        SCAN["QuantCI Code Scanner"]
+        POLICY["Client Safety Gate"]
+        DISCOVER["pytest Discovery"]
+        EXEC["Test Execution"]
+        XML["Sanitized JUnit XML"]
+        JSON["Code Findings JSON"]
+
+        GHCI --> SCAN
+        SCAN --> JSON
+        SCAN --> POLICY
+        POLICY --> DISCOVER
+        DISCOVER --> EXEC
+        EXEC --> XML
     end
 
-    COL -->|Discover and download artifacts| GH
-    GH -->|Bounded ZIP and XML parsing| COL
-    COL --> ING
-    CI -->|Request recommendation| API
-    API -->|Full or selective recommendation| CI
-    XML -->|Authenticated report upload| API
-
-    subgraph Storage[Persistent data]
-        DB[(PostgreSQL)]
-    end
-    REPO --> DB
-    COL --> DB
-    ING --> DB
-    DB --> STATS
-    DB --> READY
-    OPT --> DB
-
-    subgraph Research[Optional offline research]
-        DATA[Historical research datasets]
-        ML[ML and classical baselines]
-        Q[QUBO and QAOA experiments]
-        EVAL[Held-out evaluation]
-        DATA --> ML --> EVAL
-        DATA --> Q --> EVAL
+    subgraph STORAGE["Persistence Layer"]
+        PG[("PostgreSQL")]
+        ART["GitHub Workflow Artifacts"]
     end
 
-    classDef frontend fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef database fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-    classDef external fill:#fef3c7,stroke:#d97706,color:#78350f
-    class UI frontend
-    class API,AUTH,REPO,COL,ING,STATS,READY,OPT,REVIEW service
-    class DB database
-    class GH,CI,PY,XML external
+    subgraph EXTERNAL["External Services"]
+        GH["GitHub REST API"]
+    end
+
+    subgraph RESEARCH["Optional Offline Research"]
+        DATA["Historical Research Datasets"]
+        ML["Statistical and ML Baselines"]
+        CLASSICAL["Classical Solvers"]
+        QUANTUM["QUBO and QAOA Simulator"]
+        EVAL["Benchmark Evaluation"]
+
+        DATA --> ML
+        ML --> CLASSICAL
+        ML --> QUANTUM
+        CLASSICAL --> EVAL
+        QUANTUM --> EVAL
+    end
+
+    USER --> WEB
+    WEB --> API
+
+    COLLECT <--> GH
+    COLLECT --> INGEST
+
+    REPO --> PG
+    INGEST --> PG
+    PG --> STATS
+    PG --> READY
+    OPT --> PG
+
+    DISCOVER -->|"Recommendation Request"| API
+    API -->|"Execution Recommendation"| EXEC
+    XML -->|"Authorized Report Upload"| API
+    XML --> ART
+    JSON --> ART
+
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef security fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef storage fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef research fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    class WEB,DASH,REVIEW,ANALYTICS frontend
+    class API,AUTH,REPO,COLLECT,INGEST,STATS,READY,OPT,SOURCE backend
+    class SCAN,POLICY security
+    class PG,ART storage
+    class DATA,ML,CLASSICAL,QUANTUM,EVAL research
 ```
 
-### Responsibility boundaries
+### Architecture Responsibilities
 
 | Layer | Responsibility |
-| --- | --- |
-| Frontend | Visualization, configuration, source review, recommendation workflows |
-| API | Input validation, authentication, repository authorization and orchestration |
-| Collector | Retrieve available artifacts without executing repository source code |
-| Ingestion | Parse reports, validate run identity, deduplicate and persist observations |
-| Statistics | Calculate repository-local, temporally eligible risk and duration estimates |
-| Optimization | Preserve mandatory tests and select optional tests under a budget |
-| Trusted runner | Discover and execute tests, report genuine outcomes |
-| PostgreSQL | Persistent ownership, credentials, history, jobs, policies and recommendations |
-| Research | Offline experimentation; not a dependency of production predictions |
+|---|---|
+| Presentation | Repository management, analytics, configuration and recommendations |
+| API | Validation, authorization and service orchestration |
+| Code Intelligence | Local static analysis and security findings |
+| Historical Intelligence | Collection and statistical analysis of test outcomes |
+| Optimization | Budget-aware selection and mandatory test protection |
+| Safety Engine | Readiness validation and conservative execution decisions |
+| Persistence | Repository policies, test history and recommendations |
+| CI Runner | Source scanning, test discovery, execution and reporting |
+| Research | Offline classical and quantum experimentation |
 
-## End-to-end workflow
+The backend does not execute third-party repository tests. Test execution occurs within the configured CI environment.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Dev as Developer
-    participant UI as QuantCI workspace
-    participant API as FastAPI
-    participant GH as GitHub API
-    participant DB as PostgreSQL
-    participant CI as Trusted pytest runner
+---
 
-    Dev->>UI: Connect repository with owner credential
-    UI->>API: Register accessible repository
-    API->>GH: Verify metadata and discover workflows
-    GH-->>API: Repository metadata
-    API->>DB: Save repository registration
-    Dev->>UI: Request historical collection
-    UI->>API: Start bounded collection
-    API-->>UI: Collection job identifier
-    API->>GH: Discover runs and available artifacts
-    GH-->>API: Available JUnit artifacts or empty result
-    API->>DB: Store valid observations and checkpoints
+## Code Intelligence Engine
 
-    CI->>CI: Collect pytest candidates
-    CI->>API: Request selection for commit and budget
-    API->>DB: Read temporally eligible history and policy
-    API-->>CI: Recommendation and execution mode
-    alt Explicit opt-in and readiness checks pass
-        CI->>CI: Execute validated selected tests
-    else Full or shadow mode
-        CI->>CI: Execute configured full suite
-    end
-    CI->>API: Upload sanitized JUnit report
-    API->>DB: Persist validated observations and receipt
-    UI->>API: Request history and readiness analytics
-    API-->>UI: Actual observed outcomes and explanations
-```
+QuantCI includes a lightweight Python source-code scanner implemented using the built-in `ast` module.
 
-1. Connect a GitHub repository in the workspace using a QuantCI owner credential.
-2. Collect available historical artifacts or install the CI integration to collect future reports.
-3. Review observed tests, data quality, execution history and readiness reasons.
-4. Request a recommendation using discovered candidates and an estimated time budget.
-5. Evaluate selections in shadow mode while executing the configured full suite.
-6. Explicitly enable selective execution only after reviewing the evidence and risk policy.
+The scanner analyzes source code without importing or executing the analyzed Python files.
 
-## Historical data collection
-
-The collector supports pytest-compatible JUnit XML and generic JUnit test identities. Exact executable pytest IDs require the `quantci.nodeid` property; generic JUnit identities are reconstructed and may not be suitable for selective execution.
-
-```mermaid
-flowchart LR
-    A[GitHub repository] --> B[Completed workflow runs]
-    B --> C[Artifact discovery]
-    C --> D{Accessible valid JUnit?}
-    D -->|Yes| E[Validate ZIP and XML limits]
-    E --> F[Parse outcomes and durations]
-    F --> G[Check identity and ingestion receipts]
-    G --> H[(PostgreSQL observations)]
-    D -->|No| I[Record missing or unavailable evidence]
-    H --> J[Data quality and risk statistics]
-    I --> J
-```
-
-| Collection setting | Default | Maximum |
-| --- | ---: | ---: |
-| History window | 30 days | 365 days |
-| Workflow runs | 100 | 500 |
-| Examined artifacts | 100 | 500 |
-| Downloaded archive | — | 20 MB |
-| Expanded archive | — | 50 MB |
-| Individual XML report | — | 5 MB |
-| Archive entries | — | 500 |
-| Observations per report | — | 20,000 |
-
-- Historical artifacts may be missing, expired, inaccessible, or unrelated to testing. Workflow conclusions are not treated as test outcomes.
-- Authorized GitHub artifact access may require a fine-grained token with repository metadata and Actions read permissions. Public access is not proof of repository ownership.
-- Collection jobs use PostgreSQL checkpoints and a global advisory lock. Interrupted jobs can be resumed with transient authorization; automatic restart recovery is not implemented.
-- Historical artifact completeness is unverified, so those records cannot by themselves establish matched full-suite or shadow evidence. Ambiguous rerun artifacts are skipped.
-- Collection is idempotent through source identity and ingestion receipts. No valid reports means no invented observations.
-
-CLI examples, with required credentials supplied through environment variables:
-
-```powershell
-python -m integrations.python_collector.cli --days 30 --max-runs 100
-python -m integrations.python_collector.cli --dry-run
-python -m integrations.python_collector.cli --resume COLLECTION_UUID
-python -m integrations.python_collector.cli --discover-url https://github.com/pytest-dev/pytest --max-runs 3
-```
-
-The optional [scheduled collection workflow](.github/workflows/collect-history.yml) runs daily at 03:37 UTC when explicitly enabled with `QUANTCI_COLLECTION_ENABLED=true` and configured secrets. A reachable backend is still required.
-
-## Risk estimation and optimization
-
-### Statistical failure estimate
-
-The current live estimator uses a beta-binomial posterior mean based on historical passed and failed observations:
-
-$$
-\widehat{p}_i = \frac{f_i + \alpha}{f_i + s_i + \alpha + \beta}
-$$
-
-Here $f_i$ is the number of failed observations, $s_i$ is the number of passed observations, and $\alpha, \beta$ are prior parameters (both default to 1). Skipped, error and unknown outcomes are tracked separately rather than silently converted into passes.
-
-Both observation time and ingestion availability must precede the recommendation. The estimator is a statistical baseline, not a calibrated change-aware ML model. The current duration estimate uses the larger of the eligible mean and median positive duration when available.
-
-### Budget-constrained selection
-
-Given risk $r_i$, estimated duration $d_i$, a binary selection variable $x_i$, a time budget $B$, and mandatory-test set $M$:
-
-$$
-\text{maximize } \sum_{i=1}^{n} r_i x_i
-$$
-
-$$
-\text{subject to } \sum_{i=1}^{n} d_i x_i \le B,
-\qquad x_i \in \{0,1\},
-\qquad x_i=1 \;\forall i\in M
-$$
-
-The live implementation reserves mandatory tests first and then ranks optional tests by risk per estimated second. It reports infeasibility rather than removing mandatory tests that exceed the budget. The greedy algorithm is fast, but does not guarantee a globally optimal knapsack solution.
-
-Estimated duration is sequential test time, not measured end-to-end CI wall-clock time. Setup, fixtures, parallelism, collection and runner overhead can change actual runtime.
-
-## Execution modes and safety
-
-| Mode | Behavior |
-| --- | --- |
-| Full | Execute the configured full suite and collect observations |
-| Shadow | Produce a recommendation but execute the configured full suite for comparison |
-| Selective | Execute the recommended subset only when explicitly enabled and validated |
+### Code Scanner Architecture
 
 ```mermaid
 flowchart TD
-    A[Discover candidate tests] --> B[Load policy and eligible history]
-    B --> C{Verified discovery and usable evidence?}
-    C -->|No| FULL[Run configured full suite]
-    C -->|Yes| D[Reserve mandatory tests and optimize optional tests]
-    D --> E{Feasible and mandatory tests resolved?}
-    E -->|No| FULL
-    E -->|Yes| F{Repository ready and selective opt-in?}
-    F -->|No| SHADOW[Full execution with shadow recommendation]
-    F -->|Yes| G{Periodic full suite due?}
-    G -->|Yes| FULL
-    G -->|No| H{CI client allows selection and validates candidate set?}
-    H -->|No| FULL
-    H -->|Yes| SELECT[Execute selected tests]
-    FULL --> R[Ingest observed JUnit outcomes]
-    SHADOW --> R
-    SELECT --> R
+
+    A["Git Repository"] --> B["Git File Discovery"]
+    B --> C["Python Source Files"]
+    C --> D["File and Size Validation"]
+    D --> E["Abstract Syntax Tree Parser"]
+
+    E --> F["Security Pattern Analyzer"]
+    E --> G["Import and Alias Analyzer"]
+    E --> H["Business Criticality Classifier"]
+
+    F --> I["Finding Classification"]
+    G --> I
+    H --> J["Potentially Critical Files"]
+
+    I --> K["Severity and Confidence"]
+    K --> L["File and Line Information"]
+    L --> M["Remediation Recommendations"]
+
+    M --> N["Code Findings JSON"]
+    J --> N
+
+    N --> O{"High-Severity Findings or Incomplete Scan?"}
+
+    O -->|Yes| P["Disable Selective Execution"]
+    O -->|No| Q["Preserve Existing CI Policies"]
+
+    P --> R["Full-Suite Testing"]
+    Q --> S["Existing QuantCI Optimizer"]
+
+    classDef danger fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef engine fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef report fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+
+    class F,G,H engine
+    class P,R danger
+    class N report
 ```
 
-### Default readiness policy
+### Implemented Security Rules
+
+| Rule ID | Detection | Assigned Severity |
+|---|---|---|
+| QC001 | Dynamic Python code execution | High |
+| QC002 | Operating-system shell execution | High |
+| QC003 | Subprocess with shell execution enabled | High |
+| QC004 | Potentially unsafe pickle deserialization | High |
+| QC005 | Dynamically constructed execution arguments | High |
+| QC006 | Possible hardcoded credentials | High |
+| QC007 | Potential dynamic SQL construction | High |
+| QC008 | Bare exception handling | Medium |
+
+Findings represent potentially unsafe patterns requiring contextual review. Detection of a pattern does not establish that the application contains an exploitable vulnerability.
+
+### Business Criticality Classification
+
+The scanner uses file-path tokens and imported modules to identify potential business-critical categories.
+
+| Category | Example Signals |
+|---|---|
+| Payment | Stripe, Razorpay, payment, billing, checkout |
+| Authentication | JWT, OAuth, auth, login |
+| Authorization | Permissions, RBAC, authorization |
+| Database | SQLAlchemy, database, migrations |
+| Privacy | Encryption, personal data, privacy |
+
+Business criticality and vulnerability severity are separate concepts.
+
+A payment-related file may be business-critical without containing a detected security issue.
+
+The current classifier is heuristic and does not understand complete business logic, indirect dependencies or every naming convention.
+
+### Severity Classification
+
+| Severity | Current Interpretation |
+|---|---|
+| Critical | Reserved for future context-aware critical findings |
+| High | Potentially dangerous code pattern requiring review |
+| Medium | Code pattern requiring contextual investigation |
+| Low | Reserved for additional lower-severity rules |
+
+The current eight rules emit high or medium severity. Critical and low categories are supported in reports but are not currently assigned by these rules.
+
+### Example Finding
+
+```json
+{
+  "rule_id": "QC007",
+  "file": "services/database.py",
+  "line": 24,
+  "severity": "HIGH",
+  "confidence": "MEDIUM",
+  "category": "sql_injection",
+  "message": "Potential dynamic SQL construction.",
+  "recommendation": "Use parameterized SQL instead of string interpolation."
+}
+```
+
+The example above illustrates the report format and is not an actual repository finding.
+
+### Run the Scanner
+
+```powershell
+python -m integrations.quantci_ci.code_scan
+```
+
+The generated report is stored at:
+
+```text
+.quantci/code_findings.json
+```
+
+To inspect findings in PowerShell:
+
+```powershell
+$report = Get-Content ".quantci/code_findings.json" -Raw | ConvertFrom-Json
+
+$report.findings | Format-Table rule_id, file, line, severity, confidence, message -Wrap
+```
+
+### Scanner Safety Limits
+
+| Parameter | Limit |
+|---|---:|
+| Maximum discovered files processed | 5,000 |
+| Maximum individual file size | 500 KB |
+| Maximum aggregate source bytes | 30 MB |
+| Git command timeout | 30 seconds |
+| Supported source language | Python |
+
+The scanner checks discovered Python files. A complete scan does not imply that JavaScript, TypeScript, configuration files or the entire multi-language repository have been analyzed.
+
+### CI Security Integration
+
+When the scanner detects a high-severity finding or reports incomplete analysis, the CI client disables selective execution.
+
+The scanner currently reports findings and influences execution policy. It does not automatically block merges, repair source code, map findings to individual tests or persist security findings through dedicated backend database tables.
+
+---
+
+## End-to-End Workflow
+
+```mermaid
+sequenceDiagram
+
+    autonumber
+
+    actor DEV as Developer
+    participant GH as GitHub
+    participant CI as GitHub Actions
+    participant SCAN as Code Intelligence
+    participant API as QuantCI FastAPI
+    participant DB as PostgreSQL
+    participant PY as pytest
+    participant UI as React Workspace
+
+    DEV->>GH: Push source-code changes
+    GH->>CI: Trigger CI workflow
+
+    CI->>SCAN: Analyze discovered Python files
+    SCAN-->>CI: Findings and safety decision
+
+    CI->>PY: Discover available tests
+    PY-->>CI: Candidate test manifest
+
+    opt Authorized trusted CI integration
+        CI->>API: Submit candidates and execution budget
+        API->>DB: Retrieve eligible historical observations
+        DB-->>API: Failure and duration statistics
+        API->>API: Apply readiness and mandatory policies
+        API-->>CI: Return execution recommendation
+    end
+
+    alt High-risk finding or incomplete analysis
+        CI->>PY: Execute configured full suite
+    else Selective mode explicitly permitted and validated
+        CI->>PY: Execute approved subset
+    else Full or shadow mode
+        CI->>PY: Execute configured full suite
+    end
+
+    PY-->>CI: Return test execution outcomes
+
+    CI->>CI: Sanitize JUnit report
+
+    opt Authorized report ingestion
+        CI->>API: Submit sanitized JUnit report
+        API->>DB: Validate and persist observations
+        DB-->>API: Ingestion receipt
+    end
+
+    CI->>GH: Retain configured report artifacts
+
+    UI->>API: Request repository analytics
+    API->>DB: Retrieve observed history
+    DB-->>API: Repository-specific statistics
+    API-->>UI: Return analytics and recommendations
+```
+
+---
+
+## Historical Data Intelligence
+
+QuantCI does not require users to manually prepare a research dataset for every repository.
+
+The platform supports historical artifact collection and continuous ingestion of test execution reports.
+
+### Data Collection Pipeline
+
+```mermaid
+flowchart LR
+
+    A["GitHub Repository"] --> B["Workflow Runs"]
+    B --> C["Artifact Discovery"]
+
+    C --> D{"Valid Accessible JUnit?"}
+
+    D -->|Yes| E["Bounded Download"]
+    E --> F["ZIP and XML Validation"]
+    F --> G["Test Identity Extraction"]
+    G --> H["Outcome and Duration Parsing"]
+    H --> I["Duplicate Detection"]
+    I --> J[("PostgreSQL")]
+
+    D -->|No| K["Record Missing Evidence"]
+
+    J --> L["Historical Statistics"]
+    L --> M["Risk Estimation"]
+    M --> N["Future Test Recommendations"]
+
+    classDef database fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    class J database
+```
+
+### Collected Data
+
+| Attribute | Description |
+|---|---|
+| Repository ID | Internal repository identity |
+| Commit SHA | Associated source revision |
+| Workflow run ID | CI execution identifier |
+| Test identity | Canonical test identifier |
+| Execution status | Passed, failed, error, skipped or unknown |
+| Duration | Observed test execution time |
+| Observed timestamp | Time associated with execution |
+| Availability timestamp | Time the observation became available |
+| Execution mode | Full, shadow or selective |
+| Recommendation ID | Associated optimization snapshot |
+
+### Historical Collection Capabilities
+
+- GitHub workflow artifact discovery.
+- Bounded artifact downloads.
+- JUnit XML parsing.
+- Collection checkpoints.
+- Cancellation and resume.
+- Duplicate ingestion prevention.
+- Repository-specific history.
+- Scheduled collection when explicitly configured.
+
+Historical artifacts may be expired, unavailable or incomplete. Missing reports are not replaced with synthetic execution outcomes.
+
+Exact pytest test identities require appropriate node ID metadata.
+
+---
+
+## Statistical Risk Estimation
+
+The current production estimator uses a beta-binomial statistical approach.
+
+It estimates a test's probability of failure using its historical passed and failed observations.
+
+### Failure Probability
+
+$$
+P_i = \frac{F_i + \alpha}{F_i + S_i + \alpha + \beta}
+$$
+
+Where:
+
+| Symbol | Description |
+|---|---|
+| $P_i$ | Estimated failure probability |
+| $F_i$ | Historical failed executions |
+| $S_i$ | Historical successful executions |
+| $\alpha$ | Prior failure parameter |
+| $\beta$ | Prior success parameter |
+
+The default prior uses:
+
+$$
+\alpha = 1,\qquad \beta = 1
+$$
+
+For example, a test with five historical failures and ninety-five successful executions receives:
+
+$$
+P_i = \frac{5+1}{5+95+1+1}
+$$
+
+$$
+P_i \approx 0.0588
+$$
+
+The estimated failure probability is approximately 5.88%.
+
+This is a historical statistical estimate rather than a guarantee of future failure.
+
+### Duration Estimation
+
+The current duration estimator uses the larger of the historical mean and median positive execution duration.
+
+$$
+\widehat{t_i} = \max(\operatorname{mean}(t_i),\operatorname{median}(t_i))
+$$
+
+Unknown or unusable timing information triggers conservative execution policies.
+
+### Temporal Integrity
+
+Only observations available before the recommendation cutoff are eligible for risk estimation.
+
+This reduces the risk of future-data leakage.
+
+---
+
+## Optimization Engine
+
+QuantCI formulates test selection as a budget-constrained combinatorial optimization problem.
+
+### Mathematical Formulation
+
+Let:
+
+- $n$ represent the number of candidate tests.
+- $p_i$ represent estimated failure probability.
+- $t_i$ represent estimated execution duration.
+- $x_i$ represent binary test selection.
+- $B$ represent the available execution budget.
+- $M$ represent the mandatory test set.
+
+The objective is:
+
+$$
+\max \sum_{i=1}^{n}p_i x_i
+$$
+
+Subject to:
+
+$$
+\sum_{i=1}^{n}t_i x_i \leq B
+$$
+
+$$
+x_i \in \{0,1\}
+$$
+
+$$
+x_i = 1 \quad \forall i \in M
+$$
+
+The objective maximizes the expected number of failing tests selected within the available estimated execution budget.
+
+### Greedy Risk-per-Second Selection
+
+The production optimizer prioritizes optional tests using:
+
+$$
+Priority_i = \frac{p_i}{t_i}
+$$
+
+Mandatory tests are reserved before optional tests are selected.
+
+```mermaid
+flowchart TD
+
+    A["Candidate Tests"] --> B["Retrieve Risk and Duration"]
+    B --> C["Identify Mandatory Tests"]
+    C --> D{"Mandatory Tests Available?"}
+
+    D -->|No| FAIL["Full-Suite Fallback"]
+
+    D -->|Yes| E{"All Durations Known?"}
+
+    E -->|No| FAIL
+
+    E -->|Yes| F["Reserve Mandatory Test Budget"]
+
+    F --> G{"Budget Feasible?"}
+
+    G -->|No| FAIL
+
+    G -->|Yes| H["Calculate Optional Risk per Second"]
+
+    H --> I["Sort Optional Tests"]
+    I --> J["Select Tests Within Remaining Budget"]
+    J --> K["Validate Recommendation"]
+    K --> L["Return Selection and Explanation"]
+
+    classDef danger fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef success fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class FAIL danger
+    class L success
+```
+
+Greedy selection is computationally efficient but does not guarantee the globally optimal solution for every knapsack instance.
+
+The current production budget represents estimated sequential test execution time rather than end-to-end CI wall-clock time.
+
+---
+
+## Execution Modes
+
+QuantCI supports three execution modes.
+
+| Mode | Behavior |
+|---|---|
+| Full | Execute the configured complete test suite |
+| Shadow | Generate a recommendation while executing the configured full suite |
+| Selective | Execute an approved subset after readiness and safety validation |
+
+### Full Mode
+
+Full mode collects execution observations without intentionally excluding tests through QuantCI.
+
+### Shadow Mode
+
+Shadow mode evaluates recommendations without relying on them to exclude tests.
+
+The recommended subset is compared against observed full-suite outcomes.
+
+This allows teams to estimate potential failure recall before enabling selective execution.
+
+### Selective Mode
+
+Selective execution requires:
+
+- Explicit repository configuration.
+- Sufficient historical evidence.
+- Validated candidate discovery.
+- Feasible mandatory-test selection.
+- Explicit CI client opt-in.
+- No applicable full-suite fallback condition.
+
+```mermaid
+stateDiagram-v2
+
+    [*] --> CollectingHistory
+
+    CollectingHistory --> FullExecution
+    FullExecution --> CollectingHistory
+    FullExecution --> ShadowEvaluation : Sufficient history
+
+    ShadowEvaluation --> ShadowEvaluation : Collect matched evidence
+
+    ShadowEvaluation --> SelectiveReady : Readiness thresholds satisfied
+
+    SelectiveReady --> SelectiveExecution : Explicit operator opt-in
+
+    SelectiveExecution --> FullExecution : High-risk scanner finding
+    SelectiveExecution --> FullExecution : Incomplete scan
+    SelectiveExecution --> FullExecution : Periodic full run due
+    SelectiveExecution --> FullExecution : Invalid selection
+    SelectiveExecution --> FullExecution : Stale history
+
+    FullExecution --> ShadowEvaluation : Re-evaluate readiness
+
+    SelectiveExecution --> SelectiveExecution : Safety conditions satisfied
+```
+
+This diagram represents the logical execution lifecycle rather than literal database state names.
+
+---
+
+## Safety and Decision Engine
+
+QuantCI adopts a conservative approach to automated test selection.
+
+### Default Readiness Policies
 
 | Policy | Default |
-| --- | ---: |
+|---|---:|
 | Minimum complete full-suite runs | 5 |
 | Minimum eligible observations | 20 |
 | Minimum matched shadow runs | 5 |
 | Minimum observed shadow failures | 20 |
-| Minimum observed shadow failure recall | 95% |
-| Stale history threshold | 14 days |
-| Periodic full-suite interval | 10 recommendations or 7 days |
+| Minimum shadow failure recall | 95% |
 | Minimum observations per test | 3 |
+| Stale history threshold | 14 days |
+| Periodic full-suite interval | 10 recommendations |
+| Maximum full-suite interval | 7 days |
 
-These thresholds are configurable operator policies, not statistical safety guarantees. The browser does not certify complete discovery. CI selection also requires `--allow-selective`; the supplied workflow defaults to non-selective execution. Current discovery checks cannot prove every repository-specific pytest invocation covers its entire intended suite. Changed-test protection relies on change information supplied to the API; automated source-to-test impact mapping is not yet integrated into this live workflow.
+These thresholds are configurable operator policies, not statistically guaranteed safety levels.
 
-## Database design
+### Execution Decision Flow
 
-PostgreSQL persists repository-specific operational evidence. Alembic handles schema evolution. This is a conceptual entity relationship diagram; inspect the SQLAlchemy table definitions and migrations for exact columns and constraints.
+```mermaid
+flowchart TD
+
+    A["CI Pipeline Started"] --> B["Source-Code Scan"]
+
+    B --> C{"High-Risk Finding or Incomplete Scan?"}
+
+    C -->|Yes| FULL["Execute Configured Full Suite"]
+    C -->|No| D["Discover Test Candidates"]
+
+    D --> E{"Valid Candidate Discovery?"}
+
+    E -->|No| FULL
+    E -->|Yes| F["Request Test Recommendation"]
+
+    F --> G{"API and Repository Ready?"}
+
+    G -->|No| FULL
+    G -->|Yes| H{"Mandatory Tests and Budget Feasible?"}
+
+    H -->|No| FULL
+    H -->|Yes| I{"Selective Execution Explicitly Enabled?"}
+
+    I -->|No| SHADOW["Full or Shadow Execution"]
+    I -->|Yes| J{"Periodic Full Suite Required?"}
+
+    J -->|Yes| FULL
+    J -->|No| K{"Client Selection Validation Passed?"}
+
+    K -->|No| FULL
+    K -->|Yes| SELECT["Execute Approved Test Subset"]
+
+    FULL --> R["Generate JUnit Report"]
+    SHADOW --> R
+    SELECT --> R
+
+    R --> S["Authorized Historical Ingestion"]
+
+    classDef danger fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef warning fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef success fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class FULL danger
+    class SHADOW warning
+    class SELECT success
+```
+
+### Mandatory Test Protection
+
+Tests may become mandatory through:
+
+- Explicit test identifiers.
+- Developer-configured critical flags.
+- Mandatory markers.
+- Mandatory categories.
+- New-test protection.
+- Supplied changed-test metadata.
+- Under-observed or stale-test exploration.
+
+Automatic source-to-test dependency mapping from code scanner findings remains planned.
+
+---
+
+## Quantum Computing Research
+
+QuantCI originated from investigating quantum optimization techniques for continuous integration test selection.
+
+The project retains an optional research environment for evaluating classical and quantum optimization approaches.
+
+### Research Architecture
+
+```mermaid
+flowchart TB
+
+    DATA["Historical Research Data"]
+
+    DATA --> PRE["Data Preprocessing"]
+    PRE --> SPLIT["Chronological Data Split"]
+    SPLIT --> RISK["Training-Only Risk Estimation"]
+
+    RISK --> PROBLEM["Budget-Constrained Optimization Problem"]
+
+    subgraph CLASSICAL["Classical Optimization"]
+        GREEDY["Greedy Algorithm"]
+        CP["OR-Tools CP-SAT"]
+        EXACT["Exact Enumeration"]
+        RANDOM["Random Baseline"]
+    end
+
+    subgraph QUANTUM["Quantum Optimization"]
+        QUBO["QUBO Formulation"]
+        ISING["Ising Hamiltonian"]
+        CIRCUIT["Parameterized Quantum Circuit"]
+        QAOA["QAOA Simulation"]
+        MEASURE["Measurement and Feasibility Evaluation"]
+
+        QUBO --> ISING
+        ISING --> CIRCUIT
+        CIRCUIT --> QAOA
+        QAOA --> MEASURE
+    end
+
+    PROBLEM --> GREEDY
+    PROBLEM --> CP
+    PROBLEM --> EXACT
+    PROBLEM --> RANDOM
+    PROBLEM --> QUBO
+
+    GREEDY --> EVAL["Benchmark Evaluation"]
+    CP --> EVAL
+    EXACT --> EVAL
+    RANDOM --> EVAL
+    MEASURE --> EVAL
+
+    EVAL --> METRICS["Objective / Feasibility / Runtime / Approximation"]
+
+    classDef quantum fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef classical fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+
+    class QUBO,ISING,CIRCUIT,QAOA,MEASURE quantum
+    class GREEDY,CP,EXACT,RANDOM classical
+```
+
+### QUBO Formulation
+
+Quadratic Unconstrained Binary Optimization represents optimization using binary decision variables.
+
+A conceptual penalty formulation for budget-constrained selection is:
+
+$$
+\min_{x,y}
+\left[
+-\sum_{i=1}^{n}p_i x_i
++
+\lambda
+\left(
+\sum_{i=1}^{n}t_i x_i+s(y)-B
+\right)^2
+\right]
+$$
+
+Here, $s(y)$ represents a non-negative binary-encoded slack variable and $\lambda$ is a penalty coefficient.
+
+A complete implementation must appropriately scale durations, encode constraints and validate solution feasibility.
+
+### QAOA
+
+Quantum Approximate Optimization Algorithm is a hybrid quantum-classical approach for investigating combinatorial optimization.
+
+QuantCI evaluates QAOA through simulation using Qiskit and Qiskit Aer.
+
+### Recorded Optimization Benchmark
+
+The repository contains the following benchmark results across 12 runs per algorithm.
+
+| Algorithm | Optimal Runs | Mean Approximation Ratio | Mean Runtime |
+|---|---:|---:|---:|
+| Exact Enumeration | 12/12 | 100% | 0.282 ms |
+| Greedy | 12/12 | 100% | 0.523 ms |
+| OR-Tools CP-SAT | 12/12 | 100% | 7.982 ms |
+| Random Sampling | 3/12 | 89.56% | 0.405 s |
+| Hybrid Random | 12/12 | 100% | 0.914 s |
+| Raw QAOA | 6/12 | 93.90% | 3.353 s |
+| Hybrid QAOA | 12/12 | 100% | 3.963 s |
+
+Source: [Unified Benchmark Results](results/benchmark/unified_benchmark_summary.csv)
+
+### Research Conclusion
+
+Classical algorithms outperform the evaluated QAOA approaches in runtime on the recorded benchmark instances.
+
+QuantCI does not claim quantum speedup.
+
+Quantum experimentation is preserved for research, comparative evaluation and future investigation rather than being required for production execution.
+
+---
+
+## Dataset and Evaluation
+
+QuantCI separates historical research datasets from operational repository history.
+
+### Research Dataset
+
+The historical research environment contains 706,691 recorded CI execution observations from Apache ActiveMQ and Apache HBase.
+
+| Project | Historical Observations | Held-Out Observations | Held-Out Failures |
+|---|---:|---:|---:|
+| Apache ActiveMQ | 159,402 | 49,557 | 48 |
+| Apache HBase | 547,289 | 88,765 | 25 |
+| Combined | 706,691 | 138,322 | 73 |
+
+These records are used for offline research and are not automatically transferred into newly connected repositories.
+
+### Held-Out Failure Detection
+
+| Estimated Duration Budget | Detected Failures | Failure Recall |
+|---|---:|---:|
+| 5% | 35 / 73 | 47.95% |
+| 10% | 46 / 73 | 63.01% |
+| 25% | 58 / 73 | 79.45% |
+| 50% | 67 / 73 | 91.78% |
+| 100% | 73 / 73 | 100.00% |
+
+Source: [Held-Out Evaluation](results/evaluation/heldout_summary_v2.json)
+
+### Failure Recall
+
+$$
+Recall = \frac{TP}{TP+FN}
+$$
+
+### Selection Precision
+
+$$
+Precision = \frac{TP}{TP+FP}
+$$
+
+### Estimated Runtime Reduction
+
+$$
+Reduction =
+1-\frac{\text{Selected Estimated Duration}}
+{\text{Total Candidate Estimated Duration}}
+$$
+
+### Budget Utilization
+
+$$
+Utilization =
+\frac{\text{Selected Estimated Duration}}
+{\text{Available Budget}}
+$$
+
+Research results are dataset-specific. They do not establish equivalent performance on newly connected Python repositories or measured production infrastructure savings.
+
+---
+
+## Database Architecture
+
+QuantCI uses PostgreSQL to maintain repository ownership, execution evidence, historical statistics and optimization recommendations.
 
 ```mermaid
 erDiagram
+
     OWNER ||--o{ REPOSITORY : owns
     OWNER ||--o{ CREDENTIAL : issues
+
     REPOSITORY o|--o{ CREDENTIAL : scopes
-    REPOSITORY ||--o{ COLLECTION : tracks
+    REPOSITORY ||--o{ COLLECTION : collects
     REPOSITORY ||--o{ RUN : records
     REPOSITORY ||--o{ TEST_CASE : contains
     REPOSITORY ||--o{ OPTIMIZATION : requests
+
     RUN ||--o{ RECEIPT : receives
     RUN ||--o{ EXECUTION : contains
+
     TEST_CASE ||--o{ EXECUTION : observed_as
+
     OPTIMIZATION ||--o{ SELECTION : contains
     TEST_CASE o|--o{ SELECTION : references
+
     OPTIMIZATION o|--o{ RUN : evaluated_by
 
     REPOSITORY {
@@ -367,29 +1101,41 @@ erDiagram
         string mode
         json policy
     }
+
     RUN {
         uuid id PK
         string commit_sha
         string mode
         boolean complete
     }
+
     TEST_CASE {
         uuid id PK
         string canonical_id
         boolean critical
     }
+
     EXECUTION {
         string status
         float duration_seconds
         datetime observed_at
         datetime available_at
     }
+
     OPTIMIZATION {
         uuid id PK
         string commit_sha
         float budget_seconds
         string execution_mode
     }
+
+    SELECTION {
+        string canonical_id
+        float risk
+        boolean selected
+        boolean mandatory
+    }
+
     COLLECTION {
         uuid id PK
         string status
@@ -397,41 +1143,85 @@ erDiagram
     }
 ```
 
-Operational history is distinct from the optional offline research dataset. A clean production database does not require a research database import.
+This is a conceptual entity-relationship diagram. The SQLAlchemy table definitions and Alembic migrations are the authoritative database schema.
 
-## Technology stack
+### Database Responsibilities
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React 19, Vite, React Router, CSS, Lucide |
-| Visual experience | Three.js, GSAP, locally served fonts |
-| Backend | Python 3.14.10, FastAPI, Uvicorn, Pydantic |
-| Persistence | PostgreSQL, SQLAlchemy, Psycopg, Alembic |
-| Integration | GitHub REST API, GitHub Actions, pytest, JUnit XML, defusedxml |
-| Optimization | Bayesian-smoothed statistics, greedy risk-per-second selection |
-| Optional research | pandas, scikit-learn, OR-Tools, Qiskit, Qiskit Aer |
-| Testing | pytest, Ruff, Vitest, Testing Library, Playwright, axe, ESLint, Prettier |
-| Infrastructure | Docker, Vercel, Render, GitHub Actions |
+- Repository ownership isolation.
+- Scoped integration credentials.
+- Historical execution persistence.
+- Test identity management.
+- Transactional report ingestion.
+- Collection checkpoint persistence.
+- Recommendation snapshots.
+- Shadow-mode evaluation evidence.
+- Critical test configuration.
 
-## Repository structure
+Code scanner findings currently reside in generated JSON reports rather than dedicated PostgreSQL findings tables.
 
-Selected directories and entry points (not an exhaustive tree):
+---
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming Language | Python 3.14.10 |
+| Frontend | React, Vite, JavaScript |
+| UI and Visualization | CSS, Three.js, GSAP, Lucide |
+| Backend | FastAPI, Uvicorn |
+| Validation | Pydantic |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Migration | Alembic |
+| Source-Code Analysis | Python AST |
+| Statistical Estimation | Beta-binomial model |
+| Machine Learning Research | Scikit-learn |
+| Classical Optimization | Greedy, OR-Tools CP-SAT |
+| Quantum Computing | Qiskit, Qiskit Aer |
+| Data Processing | Pandas, NumPy |
+| Testing | pytest, Vitest, Playwright |
+| Code Quality | Ruff, ESLint, Prettier |
+| CI/CD | GitHub Actions |
+| Containerization | Docker, Docker Compose |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
+
+---
+
+## Repository Structure
 
 ```text
 Quant-CI/
-├── .github/workflows/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       ├── collect-history.yml
+│       └── verify-deployment.yml
+│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── continuous/
+│   │   │   ├── analytics.py
+│   │   │   ├── auth.py
+│   │   │   ├── ingestion.py
+│   │   │   ├── junit.py
+│   │   │   ├── quality.py
+│   │   │   ├── schemas.py
+│   │   │   ├── selection.py
+│   │   │   ├── statistics.py
+│   │   │   └── tables.py
 │   │   ├── core/
 │   │   ├── history/
+│   │   ├── intelligence/
 │   │   ├── uploads/
 │   │   ├── database.py
 │   │   ├── deployment.py
 │   │   ├── main.py
 │   │   └── start.py
 │   └── tests/
+│
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -440,21 +1230,36 @@ Quant-CI/
 │   │   └── App.jsx
 │   ├── e2e/
 │   ├── validation/
-│   └── package.json
+│   ├── package.json
+│   └── vercel.json
+│
 ├── integrations/
-│   ├── github-actions/quantci.yml
+│   ├── github-actions/
+│   │   └── quantci.yml
 │   ├── python_collector/
+│   │   ├── artifact_reader.py
+│   │   ├── cli.py
+│   │   ├── collector.py
+│   │   └── github_client.py
 │   └── quantci_ci/
-├── scripts/validation/
-├── docs/
-├── research/
-├── data/
-├── results/
-├── experiments/
-├── models/
+│       ├── client.py
+│       ├── code_scan.py
+│       └── pytest_plugin.py
+│
 ├── src/
+├── data/
+├── models/
+├── experiments/
+├── research/
+├── results/
+├── scripts/
 ├── tests/
+│   └── test_code_scan.py
+├── docs/
+│
 ├── .env.example
+├── .gitignore
+├── compose.yaml
 ├── Dockerfile
 ├── render.yaml
 ├── requirements-runtime.txt
@@ -462,401 +1267,946 @@ Quant-CI/
 └── README.md
 ```
 
-Raw datasets and large generated assets may be excluded from version control.
+The structure shows selected modules and is not an exhaustive repository tree.
 
-## Getting started
+---
+
+## Installation
 
 ### Prerequisites
 
-- Git
-- Python 3.14.10 (the repository's documented version)
-- Node.js 22 and npm
-- PostgreSQL, or Docker with Docker Compose
+- Git.
+- Python 3.14.10.
+- Node.js 22.
+- npm.
+- PostgreSQL or Docker Desktop.
+- PowerShell for the Windows commands below.
 
-### 1. Clone and install backend dependencies
-
-Windows PowerShell, from a development directory:
+### 1. Clone the Repository
 
 ```powershell
 git clone https://github.com/karthikkb0580-cmd/Quant-CI.git
+
 cd Quant-CI
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+For the lightweight production environment:
+
+```powershell
+python -m pip install --upgrade pip
+
 python -m pip install -r requirements-runtime.txt
 ```
 
-Use `requirements.txt` instead for the complete research and test environment.
+For complete testing and quantum research:
 
-### 2. Configure PostgreSQL
+```powershell
+python -m pip install -r requirements.txt
+```
 
-For a fresh Docker-backed local database, run:
+### 4. Configure PostgreSQL
+
+For a fresh local database setup:
 
 ```powershell
 .\scripts\setup_postgres.ps1
+```
+
+Skip credential initialization if an existing local database is already configured.
+
+Start PostgreSQL:
+
+```powershell
 docker compose up -d --wait postgres
 ```
 
-The setup script creates local credentials; skip it if `.env` already exists. Alternatively, copy `.env.example` to `.env` and configure an existing PostgreSQL instance. Example connection URL (replace placeholders):
+Alternatively, configure an existing PostgreSQL instance using `.env`.
 
 ```dotenv
 QUANTCI_ENV=development
 DATABASE_URL=postgresql+psycopg://quantci:YOUR_PASSWORD@127.0.0.1:55432/quantci
 ```
 
-URL-encode special characters in the password. Never commit `.env` or credentials. For more details, see [PostgreSQL setup](docs/POSTGRESQL.md).
+Replace the placeholder credentials with your actual local configuration.
 
-### 3. Migrate and provision an owner
+Never commit `.env` or real credentials.
+
+### 5. Apply Database Migrations
 
 ```powershell
 python -m alembic upgrade head
-python -m backend.app.continuous.provision --name "My workspace"
 ```
 
-Save the displayed owner credential securely. It is used for the repository workspace, not for CI workflows.
+### 6. Provision a Workspace Owner
 
-### 4. Start the backend
+```powershell
+python -m backend.app.continuous.provision --name "My Workspace"
+```
+
+Store the generated owner credential securely.
+
+### 7. Start the Backend
 
 ```powershell
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Development API: `http://127.0.0.1:8000` · OpenAPI: `http://127.0.0.1:8000/docs`
+Backend:
 
-### 5. Start the frontend
+```text
+http://127.0.0.1:8000
+```
 
-In a separate terminal, from the repository root:
+Development API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 8. Start the Frontend
+
+Open another terminal from the repository root.
 
 ```powershell
 cd frontend
+
 npm ci
+
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. The development proxy forwards API calls to port 8000. Enter the owner credential in the repository workspace to start using the live platform.
+Frontend:
 
-## GitHub Actions integration
-
-1. Register the target repository and generate a repository-scoped integration credential in QuantCI.
-2. Copy the [CI client](integrations/quantci_ci/) into the target repository and adapt its [workflow template](integrations/github-actions/quantci.yml) for your dependency installation, test paths and default branch.
-3. Install pytest and `defusedxml` in the target project's CI environment.
-4. Configure these GitHub Actions secrets:
-
-| Secret | Purpose |
-| --- | --- |
-| `QUANTCI_API_URL` | HTTPS backend origin, without API path |
-| `QUANTCI_API_TOKEN` | Scoped QuantCI integration credential (appropriate read, optimize and report permissions) |
-| `QUANTCI_REPOSITORY_ID` | Registered QuantCI repository UUID |
-| `QUANTCI_GITHUB_TOKEN` | Optional authorized GitHub token for historical collection |
-
-Trusted CI invocation with required ingestion:
-
-```powershell
-python -m integrations.quantci_ci.client --require-ingestion -- tests -q
+```text
+http://127.0.0.1:5173
 ```
 
-Only after readiness checks, risk review and explicit repository opt-in:
+Repository workspace:
 
-```powershell
-python -m integrations.quantci_ci.client --require-ingestion --allow-selective -- tests -q
+```text
+http://127.0.0.1:5173/app/repositories
 ```
 
-Replace `tests` with the intended complete suite configuration. The supplied workflow uses full-suite execution for untrusted pull requests without integration credentials. `--require-ingestion` can fail an otherwise successful CI job if report ingestion fails; choose this behavior deliberately. Never use an owner credential as a CI integration secret.
+### 9. Run Code Intelligence
 
-## API reference
+From the repository root:
 
-The live repository API is rooted at `/api/v1/repositories`. Repository routes require the appropriate bearer credential; complete development schemas are available through `/docs`. Production disables interactive API documentation and offline research endpoints.
+```powershell
+python -m integrations.quantci_ci.code_scan
+```
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/health` | Service health, capabilities and revision |
-| GET | `/api/v1/readiness` | Production database/migration readiness |
-| GET / POST | `/api/v1/repositories` | List or register repositories |
-| POST | `/api/v1/repositories/connect` | Connect accessible GitHub metadata |
-| GET / PATCH | `/api/v1/repositories/{id}` | Repository details and settings |
-| POST | `/api/v1/repositories/{id}/collections` | Start collection |
-| GET | `/api/v1/repositories/{id}/collections` | Collection history |
-| GET | `/api/v1/repositories/{id}/collections/{job}` | Collection job details |
-| POST | `/api/v1/repositories/{id}/collections/{job}/cancel` | Request cancellation |
-| POST | `/api/v1/repositories/{id}/collections/{job}/resume` | Resume from checkpoint |
-| GET | `/api/v1/repositories/{id}/collection-status` | Latest collection |
-| GET | `/api/v1/repositories/{id}/data-quality` | Data quality and observed outcomes |
-| POST | `/api/v1/repositories/{id}/reports` | Authenticated JUnit ingestion |
-| GET | `/api/v1/repositories/{id}/tests` | Observed test inventory |
-| GET | `/api/v1/repositories/{id}/runs` | Execution runs |
+The scanner generates:
+
+```text
+.quantci/code_findings.json
+```
+
+---
+
+## GitHub Actions Integration
+
+QuantCI provides a reusable GitHub Actions workflow template for Python repositories.
+
+Workflow template:
+
+```text
+integrations/github-actions/quantci.yml
+```
+
+Copy the template into the target repository:
+
+```text
+.github/workflows/quantci.yml
+```
+
+Copy the `integrations/quantci_ci` package while preserving its import structure.
+
+Adapt dependency installation, Python version, test paths and default branch configuration for the target repository.
+
+### CI Architecture
+
+```mermaid
+flowchart LR
+
+    A["Git Push or Pull Request"] --> B["GitHub Actions"]
+
+    B --> C["Repository Checkout"]
+    C --> D["Python Environment"]
+    D --> E["Install Dependencies"]
+
+    E --> F["Validate Scanner Tests"]
+    F --> G["Source-Code Scan"]
+    G --> H["QuantCI Safety Policy"]
+
+    H --> I["pytest Discovery"]
+    I --> J["Execution Decision"]
+    J --> K["Test Execution"]
+
+    K --> L["Sanitized JUnit XML"]
+    G --> M["Code Findings JSON"]
+
+    L --> N["Authorized Historical Ingestion"]
+    L --> O["Workflow Artifacts"]
+    M --> O
+
+    O --> P["GitHub Actions Summary"]
+```
+
+### GitHub Secrets
+
+Navigate to:
+
+```text
+Repository Settings
+  -> Secrets and variables
+  -> Actions
+```
+
+Configure:
+
+| Secret | Description |
+|---|---|
+| QUANTCI_API_URL | Reachable QuantCI backend HTTPS origin |
+| QUANTCI_API_TOKEN | Repository-scoped integration credential |
+| QUANTCI_REPOSITORY_ID | Registered repository UUID |
+| QUANTCI_GITHUB_TOKEN | Optional authorized historical collection token |
+
+Owner credentials must not be used as CI integration secrets.
+
+### Standard CI Execution
+
+```powershell
+python -m integrations.quantci_ci.client --require-ingestion -- tests backend/tests -q
+```
+
+### Local CI Execution
+
+```powershell
+$commit = git rev-parse HEAD
+
+python -m integrations.quantci_ci.client --commit $commit -- tests backend/tests -q
+```
+
+### Selective Execution
+
+After sufficient shadow-mode evidence and explicit repository configuration:
+
+```powershell
+python -m integrations.quantci_ci.client --require-ingestion --allow-selective -- tests backend/tests -q
+```
+
+The code scanner and existing readiness policies can still disable selective execution.
+
+### Generated Reports
+
+```text
+.quantci/
+├── report.xml
+└── code_findings.json
+```
+
+Configure the workflow to retain only the intended report files.
+
+Artifact upload must explicitly allow these files because `.quantci` is a hidden directory.
+
+### Pull Request Security
+
+Untrusted pull requests execute without QuantCI integration credentials.
+
+The provided integration design avoids using `pull_request_target` to execute untrusted repository code with privileged credentials.
+
+---
+
+## API Reference
+
+The primary authenticated repository API is rooted at:
+
+```text
+/api/v1/repositories
+```
+
+### Health and Readiness
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Application health |
+| GET | `/api/v1/readiness` | Database and migration readiness |
+
+### Repository Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/repositories` | List repositories |
+| POST | `/api/v1/repositories` | Register repository |
+| POST | `/api/v1/repositories/connect` | Connect repository metadata |
+| GET | `/api/v1/repositories/{id}` | Repository details |
+| PATCH | `/api/v1/repositories/{id}` | Update repository configuration |
+
+### Historical Intelligence
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/repositories/{id}/reports` | Ingest JUnit report |
+| GET | `/api/v1/repositories/{id}/tests` | Test inventory |
+| GET | `/api/v1/repositories/{id}/runs` | Execution history |
 | GET | `/api/v1/repositories/{id}/statistics` | Historical statistics |
-| GET | `/api/v1/repositories/{id}/readiness` | Selective execution readiness |
+| GET | `/api/v1/repositories/{id}/data-quality` | Data-quality analysis |
 | GET | `/api/v1/repositories/{id}/analytics` | Shadow analytics |
+| GET | `/api/v1/repositories/{id}/readiness` | Selection readiness |
+
+### Historical Collection
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/repositories/{id}/collections` | Start historical collection |
+| GET | `/api/v1/repositories/{id}/collections` | List collection jobs |
+| GET | `/api/v1/repositories/{id}/collections/{job}` | Collection details |
+| POST | `/api/v1/repositories/{id}/collections/{job}/cancel` | Cancel collection |
+| POST | `/api/v1/repositories/{id}/collections/{job}/resume` | Resume collection |
+
+### Optimization and Integration
+
+| Method | Endpoint | Description |
+|---|---|---|
 | POST | `/api/v1/repositories/{id}/optimize` | Generate recommendation |
 | GET | `/api/v1/repositories/{id}/optimizations` | Recommendation history |
-| PATCH | `/api/v1/repositories/{id}/tests/critical` | Update critical test policy |
-| GET / POST | `/api/v1/repositories/{id}/integrations` | List or issue integration credentials |
+| PATCH | `/api/v1/repositories/{id}/tests/critical` | Configure critical tests |
+| GET | `/api/v1/repositories/{id}/integrations` | List integration credentials |
+| POST | `/api/v1/repositories/{id}/integrations` | Create integration credential |
 | DELETE | `/api/v1/repositories/{id}/integrations/{credential_id}` | Revoke credential |
-| GET | `/api/v1/repositories/{id}/workflow` | Download CI template |
-| POST | `/api/v1/intelligence/github` | Inspect GitHub source |
-| POST | `/api/v1/intelligence/source-file` | Submit source input |
-| POST | `/api/v1/intelligence/uploads/{upload_id}/review` | Review an uploaded project |
-| POST | `/api/optimization/select` | Stateless manual risk-based optimization |
+| GET | `/api/v1/repositories/{id}/workflow` | Download workflow template |
 
-### Manual optimization example
+### Source Review
 
-The following data is illustrative input, not a historical test result:
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/intelligence/github` | Review GitHub source |
+| POST | `/api/v1/intelligence/source-file` | Review source input |
+| POST | `/api/v1/intelligence/uploads/{upload_id}/review` | Review uploaded project |
 
-```powershell
-$body = @{
-    candidates = @(
-        @{ test_id = "test_login"; risk_score = 0.95; estimated_duration = 10 },
-        @{ test_id = "test_payment"; risk_score = 0.85; estimated_duration = 20 },
-        @{ test_id = "test_dashboard"; risk_score = 0.30; estimated_duration = 15 }
-    )
-    budget_seconds = 30
-} | ConvertTo-Json -Depth 5
+### Manual Optimization
 
-Invoke-RestMethod `
-    -Uri "http://127.0.0.1:8000/api/optimization/select" `
-    -Method Post `
-    -ContentType "application/json" `
-    -Body $body
+```text
+POST /api/optimization/select
 ```
 
-This endpoint uses supplied scores and durations; it is separate from authenticated repository-specific recommendations.
+Example request:
 
-## Configuration
+```json
+{
+  "candidates": [
+    {
+      "test_id": "test_authentication",
+      "risk_score": 0.95,
+      "estimated_duration": 10
+    },
+    {
+      "test_id": "test_payment",
+      "risk_score": 0.85,
+      "estimated_duration": 20
+    },
+    {
+      "test_id": "test_dashboard",
+      "risk_score": 0.30,
+      "estimated_duration": 15
+    }
+  ],
+  "budget_seconds": 30
+}
+```
 
-| Environment variable | Purpose |
-| --- | --- |
-| `QUANTCI_ENV` | `development`, `test` or `production` |
-| `DATABASE_URL` | PostgreSQL connection URL |
-| `PORT` | Production startup port (default 10000) |
-| `QUANTCI_CORS_ORIGINS` | Explicit allowed frontend origins |
-| `QUANTCI_MAX_UPLOAD_BYTES` | General upload size limit |
-| `QUANTCI_MAX_CONCURRENT_JOBS` | Supported analysis concurrency (1) |
-| `QUANTCI_DB_POOL_SIZE` | Database pool size (default 5) |
-| `QUANTCI_DB_MAX_OVERFLOW` | Additional pooled connections (default 5) |
-| `QUANTCI_DB_POOL_TIMEOUT` | Pool checkout timeout (default 10 seconds) |
-| `QUANTCI_DB_CONNECT_TIMEOUT` | Connection timeout (default 5 seconds) |
-| `QUANTCI_DB_STATEMENT_TIMEOUT_MS` | Statement timeout (default 30000 ms) |
-| `QUANTCI_BUILD_REVISION` | Revision metadata for manual builds |
+This is illustrative input using manually supplied risk scores and durations.
 
-Use `.env.example` and hosting secrets. JUnit and collector limits are separate from general upload limits.
+The manual optimizer is separate from authenticated repository-specific selection.
 
-## Testing and verification
+---
 
-### Recorded validation
+## Testing and Validation
 
-| Check | Recorded result |
-| --- | --- |
-| GitHub Actions, main commit `30b9c87` | Successful CI run |
-| Backend regression with PostgreSQL, 3 Dec 2026 | 811 passed, no skips |
-| Prior full frontend unit regression | 28 passed |
-| Prior full browser regression | 23 passed |
-| Final minimal landing revision | 11 targeted browser scenarios verified |
-| Frontend lint, formatting and build | Passed in recorded validation |
-| Production Docker smoke tests | Passed in earlier backend validation |
-| Public collection smoke test | 3 runs, 9 artifacts, 0 matching JUnit artifacts, 0 observations |
-| Authenticated real GitHub artifact backfill | Not yet verified |
+QuantCI includes automated tests for:
 
-Sources: [CI run](https://github.com/karthikkb0580-cmd/Quant-CI/actions/runs/47249624415), [backend report](docs/LIVE_VALIDATION.md), [frontend report](frontend/validation/results.md). Counts refer to their recorded verification phases; the final landing revision did not repeat the entire earlier browser regression. These are not new test runs performed for this README.
+- Source-code scanning.
+- Statistical estimation.
+- Historical data ingestion.
+- Repository ownership.
+- Authentication and authorization.
+- Database operations.
+- Mandatory test protection.
+- Execution budget feasibility.
+- Shadow-mode evaluation.
+- Real HTTP CI integration.
+- API input validation.
+- Quantum research.
+- Frontend components.
+- Browser workflows.
+- Production startup.
 
-### Backend checks
+### Recorded Scanner Validation
+
+A local scanner validation session reported:
+
+| Metric | Recorded Result |
+|---|---:|
+| Python files scanned | 254 |
+| Scanner unit tests | 15 passed |
+| High-severity pattern findings | 11 |
+| Critical-severity findings | 0 |
+| Scan completed | Yes |
+| Full-suite fallback | Required |
+
+These findings are heuristic detections, not confirmed vulnerabilities.
+
+### Recorded Local Regression
+
+| Metric | Recorded Result |
+|---|---:|
+| Passed tests | 786 |
+| Skipped tests | 44 |
+| Python version | 3.14.10 |
+
+The recorded local run excluded some integration tests. Passing these tests does not independently establish that the latest PostgreSQL and GitHub-hosted workflows pass.
+
+The dynamic CI badge at the top of this README reflects the workflow status reported by GitHub.
+
+### Historical Verification Reports
+
+- [Continuous Intelligence Verification](results/validation/continuous_verification.json)
+- [Live Validation](docs/LIVE_VALIDATION.md)
+- [Application Validation](docs/APP_VALIDATION.md)
+- [Frontend Validation](frontend/validation/results.md)
+
+### Run Scanner Tests
 
 ```powershell
-python -m pip install -r requirements.txt
-$env:OMP_NUM_THREADS = "2"
-$env:MKL_NUM_THREADS = "2"
-$env:OPENBLAS_NUM_THREADS = "2"
+python -m pytest tests/test_code_scan.py -v
+```
+
+### Run Python Regression Tests
+
+```powershell
 python -m pytest backend/tests tests -q
-python -m pytest backend/tests tests --postgres -q
-python -m ruff check backend src tests scripts/validation integrations
-python -m ruff format --check backend src tests scripts/validation integrations
-python -m scripts.validation.check_frontend_data
 ```
 
-Use a dedicated local test database with schema-creation permissions for PostgreSQL integration tests. Never point test tooling at a production database.
+### Run PostgreSQL Integration Tests
 
-### Frontend checks
+```powershell
+docker compose up -d --wait postgres
+
+python -m pytest backend/tests tests --postgres -q
+```
+
+Use a dedicated development or test database. Never execute integration tests against a production database.
+
+### Lint and Formatting
+
+```powershell
+python -m ruff check backend src tests scripts/validation integrations
+
+python -m ruff format --check backend src tests scripts/validation integrations
+```
+
+### Frontend Validation
 
 ```powershell
 cd frontend
+
 npm ci
+
 npm run lint
+
 npm test
+
 npm run format:check
+
 npm run build
 ```
 
-For browser integration tests, start the isolated preview helper from the repository root:
+### Research and Test Metrics
 
-```powershell
-python -m scripts.validation.serve_continuous_preview
-```
+Committed research results and verification reports describe their respective experimental runs rather than guaranteed behavior of every later revision.
 
-In a second terminal from the repository root:
+---
 
-```powershell
-$env:QUANTCI_TEST_URL = "http://127.0.0.1:8010"
-$env:QUANTCI_BROWSER_SESSION = Join-Path (Get-Location) ".validation/browser-session.json"
-cd frontend
-npm run test:e2e
-```
+## Security and Privacy
 
-See the [frontend delivery notes](frontend/FRONTEND_DELIVERY.md) for preview requirements and recorded motion/accessibility checks.
+QuantCI incorporates several defensive engineering practices.
 
-## Offline research
+| Security Area | Implementation |
+|---|---|
+| Authentication | Bearer credentials |
+| Credential storage | Hashed credential storage |
+| Authorization | Repository-scoped access |
+| Credential lifecycle | Expiration and revocation |
+| Repository isolation | Ownership validation |
+| Database operations | Parameterized ORM operations |
+| Input validation | Pydantic schemas |
+| XML parsing | Bounded and defensive parsing |
+| Artifact processing | File-size and archive limits |
+| Test reporting | Sanitized JUnit XML |
+| Code scanning | AST-based source inspection |
+| CI protection | Trusted-branch credential restrictions |
+| Execution safety | Conservative full-suite fallback |
 
-The original research dataset contains **706,691 historical CI execution records** associated with Apache ActiveMQ and Apache HBase. These are research observations, not preloaded operational data for connected Python repositories.
+### Security Principles
 
-| Research project | Historical observations | Held-out groups | Held-out observations | Held-out failures |
-| --- | ---: | ---: | ---: | ---: |
-| Apache ActiveMQ | 159,402 | 59 | 49,557 | 48 |
-| Apache HBase | 547,289 | 82 | 88,765 | 25 |
-| Combined | 706,691 | 141 | 138,322 | 73 |
+- Never execute untrusted repository tests on the API server.
+- Never commit owner credentials, API tokens or database passwords.
+- Use HTTPS for remote integration requests.
+- Restrict credentials to the minimum necessary permissions.
+- Do not expose privileged integration credentials to untrusted pull requests.
+- Review security findings before treating them as confirmed vulnerabilities.
+- Do not place secrets in test identifiers or generated report metadata.
+- Do not interpret a clean static scan as proof that source code is secure.
 
-### Recorded held-out failure recall
+QuantCI currently requires further independent security testing, operational monitoring, rate limiting, backup automation and deployment hardening before enterprise-scale use.
 
-| Estimated duration budget | QuantCI detected failures | QuantCI recall |
-| --- | ---: | ---: |
-| 5% | 35 / 73 | 47.95% |
-| 10% | 46 / 73 | 63.01% |
-| 25% | 58 / 73 | 79.45% |
-| 50% | 67 / 73 | 91.78% |
-| 100% | 73 / 73 | 100.00% |
+---
 
-The historical evaluation uses chronological held-out execution groups, training-only risk and duration estimates, and comparisons with random and shortest-first baselines. Candidate observations are not necessarily unique tests. These results are dataset-specific and do not demonstrate measured production CI savings or equivalent Python-repository performance.
+## Deployment Architecture
 
-[Held-out summary](results/evaluation/heldout_summary_v2.json) · [Chronological split](results/history/chronological_split_v2.json) · [Research notes](research/README.md)
-
-### Classical, ML and quantum experiments
-
-The optional research code investigates statistical baselines, logistic regression, greedy selection, OR-Tools, QUBO formulation, Ising conversion and QAOA using Qiskit Aer.
-
-```mermaid
-flowchart LR
-    D[Historical datasets] --> S[Chronological split]
-    S --> R[Training-only risk and duration estimates]
-    R --> C[Classical solvers]
-    R --> Q[QUBO and QAOA simulator]
-    C --> E[Held-out comparison]
-    Q --> E
-    E --> M[Recall, objective, feasibility and runtime]
-```
-
-QAOA is an offline research path. The production optimizer is classical and does not require quantum hardware, Qiskit, or research model files. No quantum speedup or advantage is claimed.
-
-## Security and privacy
-
-- Cryptographically generated bearer credentials, hashed storage, constant-time comparison, expiration and revocation.
-- Repository-scoped authorization and cross-owner resource isolation.
-- Transient GitHub credentials excluded from stored collection options and checkpoints.
-- Bounded artifact processing, safe XML parsing, DTD/entity/external-reference rejection and transactional ingestion receipts.
-- Sanitized JUnit reports; raw XML, stack traces and console logs are not persisted in PostgreSQL. Test names and node IDs remain data and should never contain secrets.
-- The API does not execute third-party repository tests. pytest runs in a trusted CI process; its child environment excludes the QuantCI API token.
-- Production API documentation is disabled; the production container runs as a non-root user.
-
-Internet-facing operation additionally requires rate limiting, TLS, monitoring, backup/restore procedures, capacity planning, and independent security review. Automated checks are not a security certification.
-
-## Deployment
-
-The repository includes Vercel frontend configuration, a Render Docker service definition and GitHub Actions CI. The frontend and backend deploy independently; verify their revisions before relying on the public deployment.
+QuantCI supports a Vercel frontend, Render backend and persistent PostgreSQL database.
 
 ```mermaid
-flowchart LR
-    DEV[Git push to main] --> CI[GitHub Actions checks]
-    DEV --> V[Vercel frontend build]
-    CI -->|Checks pass| R[Render Docker API]
-    U[User browser] --> V
-    V -->|HTTPS API proxy| R
-    R -->|Persistent connection| DB[(PostgreSQL)]
-    R --> GH[GitHub API]
+flowchart TB
+
+    DEV["Developer"]
+
+    DEV -->|"Git Push"| GH["GitHub Repository"]
+
+    GH --> ACTIONS["GitHub Actions CI"]
+    GH --> VERCEL["Vercel Frontend Build"]
+
+    ACTIONS --> CHECK{"Required Checks Passed?"}
+
+    CHECK -->|No| STOP["Deployment Requires Correction"]
+    CHECK -->|Yes| RENDER["Render Docker Deployment"]
+
+    VERCEL --> WEB["React Web Application"]
+
+    RENDER --> MIGRATION["Database Migration Validation"]
+    MIGRATION --> API["FastAPI Application"]
+
+    USER["User Browser"] --> WEB
+    WEB -->|"HTTPS API Proxy"| API
+
+    API --> DB[("Persistent PostgreSQL")]
+    API <--> GITHUBAPI["GitHub REST API"]
+
+    RUNNER["Authorized Repository CI Runner"] -->|"Recommendations and Reports"| API
+
+    classDef cloud fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef storage fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef failure fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+
+    class VERCEL,RENDER,WEB,API cloud
+    class DB storage
+    class STOP failure
 ```
 
-| Component | Configuration |
-| --- | --- |
-| Vercel | Root `frontend`, Node 22, `npm ci`, `npm run build`, output `dist` |
-| Render | Docker, repository root, `Dockerfile`, main branch, health check `/api/v1/readiness` |
-| PostgreSQL | Persistent database, TLS as required, migration permissions and tested backups |
-| Production startup | `python -m backend.app.start` validates configuration, applies migrations and starts the API |
+The Render deployment gate depends on the hosting service being configured to deploy after successful CI checks.
 
-Build and verify locally with Docker:
+### Configured Deployment Targets
+
+| Component | URL |
+|---|---|
+| Frontend | https://quant-ci-tawny.vercel.app |
+| Repository Workspace | https://quant-ci-tawny.vercel.app/app/repositories |
+| Backend Health | https://quantci-api.onrender.com/api/v1/health |
+| Backend Readiness | https://quantci-api.onrender.com/api/v1/readiness |
+
+Deployment availability and revision freshness must be independently verified.
+
+### Environment Configuration
+
+| Variable | Purpose |
+|---|---|
+| QUANTCI_ENV | Application environment |
+| DATABASE_URL | PostgreSQL connection |
+| PORT | Backend server port |
+| QUANTCI_CORS_ORIGINS | Allowed frontend origins |
+| QUANTCI_MAX_UPLOAD_BYTES | General upload size limit |
+| QUANTCI_MAX_CONCURRENT_JOBS | Analysis concurrency |
+| QUANTCI_DB_POOL_SIZE | Database connection pool size |
+| QUANTCI_DB_MAX_OVERFLOW | Additional database connections |
+| QUANTCI_BUILD_REVISION | Deployment revision metadata |
+
+### Production Verification
 
 ```powershell
 $revision = git rev-parse HEAD
-docker build --build-arg "QUANTCI_BUILD_REVISION=$revision" -t quantci:local .
-python -m scripts.validation.docker_smoke --image quantci:local --expected-revision $revision
+
+python -m scripts.validation.smoke_deployment --frontend-url https://quant-ci-tawny.vercel.app --api-url https://quantci-api.onrender.com --expected-revision $revision
 ```
 
-Verify a deployed revision:
+For detailed deployment instructions:
 
-```powershell
-$revision = git rev-parse HEAD
-python -m scripts.validation.smoke_deployment `
-    --frontend-url https://quant-ci-tawny.vercel.app `
-    --api-url https://quantci-api.onrender.com `
-    --expected-revision $revision
+[Deployment Documentation](docs/DEPLOYMENT.md)
+
+---
+
+## Real-World Applications
+
+QuantCI is designed for organizations that operate automated software testing pipelines.
+
+### Software Development
+
+- Regression test selection.
+- Faster developer feedback.
+- Historical test monitoring.
+- Explainable testing recommendations.
+
+### DevOps and DevSecOps
+
+- Intelligent CI/CD execution.
+- Source-code security pattern detection.
+- Conservative execution policies.
+- Continuous testing analytics.
+
+### Cloud Infrastructure
+
+- Potential reduction in unnecessary runner consumption.
+- Budget-aware test execution.
+- Infrastructure efficiency evaluation.
+
+### Banking and Fintech
+
+- Developer-defined payment test protection.
+- Authentication and transaction test prioritization.
+- Security-sensitive source-code review.
+
+### E-Commerce
+
+- Checkout regression testing.
+- Inventory and order workflow validation.
+- Frequent software release optimization.
+
+### AI and Machine Learning
+
+- Data pipeline regression testing.
+- Model-serving API validation.
+- Expensive automated integration testing.
+
+### Quantum Computing Research
+
+- Combinatorial optimization.
+- QUBO formulation.
+- Quantum-classical hybrid algorithms.
+- Classical and quantum benchmark evaluation.
+
+Applications involving safety-critical or regulated software require independent validation and appropriate organizational controls.
+
+---
+
+## Limitations
+
+QuantCI currently has the following limitations:
+
+| Area | Limitation |
+|---|---|
+| Security scanning | Limited heuristic AST rules |
+| Critical severity | Current scanner rules emit high or medium severity |
+| Business logic | Cannot reliably determine business correctness |
+| Data-flow analysis | No comprehensive interprocedural taint analysis |
+| Language support | CI execution and new scanner primarily target Python |
+| Test impact analysis | Automatic source-to-test mapping not fully integrated |
+| Critical findings | Do not automatically identify affected mandatory tests |
+| Cold start | Requires sufficient repository-specific history |
+| Prediction | Historical estimator is not commit-conditioned ML |
+| False positives | Some safe operations may be flagged |
+| False negatives | Vulnerabilities may remain undetected |
+| Scanner scope | Non-Python source files are not analyzed by the new scanner |
+| CI integration | Untrusted pull requests lack privileged ingestion credentials |
+| Runtime | Estimated sequential test time differs from actual CI wall-clock time |
+| Quantum research | No demonstrated quantum advantage |
+| Enterprise deployment | Requires further security and scalability validation |
+
+High-severity findings currently trigger conservative full-suite execution, which may reduce the optimization benefit until findings are reviewed and the scanner is improved.
+
+---
+
+## Development Roadmap
+
+```mermaid
+flowchart LR
+
+    A["Phase 1: Historical Intelligence"]
+    B["Phase 2: Classical Optimization"]
+    C["Phase 3: Continuous CI Integration"]
+    D["Phase 4: Code Intelligence"]
+    E["Phase 5: Dependency and Coverage Mapping"]
+    F["Phase 6: Commit-Aware Prediction"]
+    G["Phase 7: Enterprise Validation"]
+
+    A --> B --> C --> D --> E --> F --> G
+
+    classDef implemented fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef ongoing fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef future fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+
+    class A,B,C implemented
+    class D ongoing
+    class E,F,G future
 ```
 
-See [deployment guide](docs/DEPLOYMENT.md). Back up and restore-test PostgreSQL before applying migrations to existing production data.
+### Phase 1 — Core Intelligence
 
-## Limitations and roadmap
+- [x] Historical test execution data.
+- [x] Repository management.
+- [x] Statistical failure estimation.
+- [x] Duration estimation.
+- [x] PostgreSQL persistence.
 
-| Priority | Limitation | Planned improvement |
-| --- | --- | --- |
-| P0 | Changed-file metadata is not automatically sent by the current CI client | Git diff integration with conservative fallback |
-| P0 | Source-to-test impact mapping is incomplete for live selection | Dependency and coverage-aware change analysis |
-| P0 | Discovery completeness can be affected by suite filtering | Authoritative suite inventory and configuration validation |
-| P0 | Successful authenticated real-artifact collection remains unverified | Real authorized Python repository backfill and onboarding tests |
-| P1 | Greedy selection may be suboptimal | CP-SAT / exact solver benchmarking and bounded fallback |
-| P1 | Readiness thresholds are not confidence guarantees | Confidence-aware, time-separated and clustered shadow evaluation |
-| P1 | Runtime estimates are not wall-clock savings | Matched CI benchmarks with fixture and parallelism overhead |
-| P1 | Collection restart recovery requires manual resume | Durable worker leases and credential-aware recovery |
-| P2 | Historical risk is not a change-aware calibrated ML model | Train and evaluate richer features against the baseline |
-| P2 | Quantum advantage is not established | Controlled classical versus QAOA comparison |
-| P2 | Enterprise security and scale remain unverified | Load testing, independent security assessment and access-control expansion |
+### Phase 2 — Optimization
 
-These items are proposed future improvements, not currently implemented capabilities.
+- [x] Greedy test selection.
+- [x] Budget constraints.
+- [x] Mandatory test protection.
+- [x] Classical optimization benchmarking.
+- [x] Quantum optimization experiments.
+
+### Phase 3 — Continuous Integration
+
+- [x] GitHub Actions integration template.
+- [x] pytest execution client.
+- [x] JUnit report ingestion.
+- [x] Shadow-mode evaluation.
+- [x] Selective execution policies.
+- [x] Historical collection.
+- [x] Full-suite fallback.
+
+### Phase 4 — Code Intelligence
+
+- [x] Python AST scanner.
+- [x] Security rule detection.
+- [x] File and line-level findings.
+- [x] Basic business criticality signals.
+- [x] JSON security reports.
+- [x] Client security-based full-suite fallback.
+- [x] Scanner unit tests.
+- [ ] Expanded vulnerability detection rules.
+- [ ] False-positive reduction.
+- [ ] Context-aware critical severity classification.
+- [ ] Incremental Git diff scanning.
+- [ ] Integrated code findings dashboard.
+
+### Phase 5 — Source-to-Test Intelligence
+
+- [ ] Source dependency graph.
+- [ ] Function-level dependency tracking.
+- [ ] Dynamic per-test code coverage.
+- [ ] Automatic source-to-test mapping.
+- [ ] Critical finding-to-test mapping.
+- [ ] Business policy configuration.
+- [ ] Automatic mandatory test recommendations.
+
+### Phase 6 — Advanced AI
+
+- [ ] Commit-aware failure prediction.
+- [ ] Recency-weighted learning.
+- [ ] Flaky test detection.
+- [ ] Prediction calibration.
+- [ ] Concept drift monitoring.
+- [ ] Confidence-aware optimization.
+- [ ] Active exploration policies.
+
+### Phase 7 — Enterprise and Research
+
+- [ ] Multi-language scanning.
+- [ ] Java and JavaScript test adapters.
+- [ ] Dependency vulnerability scanning.
+- [ ] Secure pull request intelligence.
+- [ ] GitHub App integration.
+- [ ] Parallel test scheduling.
+- [ ] Real CI infrastructure cost measurements.
+- [ ] Independent external repository benchmarks.
+- [ ] Enterprise security audits.
+- [ ] Advanced quantum optimization experiments.
+
+---
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System architecture |
+| [Dataset](docs/DATASET.md) | Historical data information |
+| [Methodology](docs/METHODOLOGY.md) | Research methodology |
+| [Experiments](docs/EXPERIMENTS.md) | Experimental evaluation |
+| [Continuous Intelligence](docs/CONTINUOUS_INTELLIGENCE_DELIVERY.md) | Live intelligence implementation |
+| [Live Repository Intelligence](docs/LIVE_REPOSITORY_INTELLIGENCE.md) | Repository analysis |
+| [Deployment](docs/DEPLOYMENT.md) | Production deployment |
+| [PostgreSQL](docs/POSTGRESQL.md) | Database configuration |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Research reproduction |
+| [Limitations](docs/LIMITATIONS.md) | Known limitations |
+| [User Guide](docs/USER_GUIDE.md) | Application usage |
+| [Research](research/README.md) | Classical and quantum research |
+
+---
 
 ## Troubleshooting
 
-| Symptom | Suggested checks |
-| --- | --- |
-| Database unavailable | Check `DATABASE_URL`, PostgreSQL availability, credentials and `python -m alembic current` |
-| Empty repository dashboard | Connect a repository and ingest genuine JUnit reports; no research data is automatically loaded |
-| No matching historical artifacts | Verify artifact retention, names, report format and authorized Actions access; install the CI integration if needed |
-| Full-suite fallback | Review readiness reasons, mandatory policies, discovery completeness, duration coverage and budget |
-| API unavailable from frontend | Confirm backend health, proxy configuration and matching deployed revisions |
-| CI report ingestion failure | Check scoped token, repository ID, API URL, XML limits and backend availability |
-| Browser motion unavailable | Reduced-motion preference and unsupported WebGL use conservative visual fallbacks |
+### Python Dependency Errors
 
-## Documentation and contributing
+```powershell
+python --version
 
-- [Deployment](docs/DEPLOYMENT.md)
-- [PostgreSQL](docs/POSTGRESQL.md)
-- [Live repository intelligence](docs/LIVE_REPOSITORY_INTELLIGENCE.md)
-- [Live validation](docs/LIVE_VALIDATION.md)
-- [Frontend delivery](frontend/FRONTEND_DELIVERY.md)
-- [Frontend verification](frontend/validation/results.md)
-- [Research](research/README.md)
-- [CI workflow template](integrations/github-actions/quantci.yml)
+python -m pip install -r requirements.txt
 
-Contributions should preserve repository isolation, temporal evaluation boundaries, mandatory tests and conservative execution fallbacks. Add regression tests for behavior changes, run the relevant backend/frontend checks, and document any new assumptions or limitations. Never include credentials, raw private reports or generated secrets in commits.
+python -m pip check
+```
+
+### PostgreSQL Connection Errors
+
+```powershell
+docker compose ps
+
+docker compose up -d --wait postgres
+
+python -m alembic upgrade head
+```
+
+Verify that `DATABASE_URL` matches the configured local database.
+
+### Ruff Validation Errors
+
+```powershell
+python -m ruff check backend src tests scripts/validation integrations
+
+python -m ruff format --check backend src tests scripts/validation integrations
+```
+
+Apply formatting and review any remaining linting errors before committing.
+
+### Scanner Report Unavailable
+
+Verify that Git is installed and the command is executed from inside the intended Git repository.
+
+```powershell
+git rev-parse --show-toplevel
+
+python -m integrations.quantci_ci.code_scan
+```
+
+### Selective Execution Not Enabled
+
+Review:
+
+- Repository execution mode.
+- Historical readiness.
+- Mandatory test configuration.
+- Execution budget feasibility.
+- High-severity code findings.
+- Scanner completeness.
+- Periodic full-suite requirements.
+- Explicit CI client selective opt-in.
+
+Full-suite fallback is expected behavior when safety requirements are not met.
+
+---
+
+## Contributing
+
+Contributions, improvements, bug reports and research discussions are welcome.
+
+### Contribution Workflow
+
+```powershell
+git clone https://github.com/karthikkb0580-cmd/Quant-CI.git
+
+cd Quant-CI
+
+git checkout -b feature/your-feature
+```
+
+Implement the changes, add relevant tests and run validation.
+
+```powershell
+python -m ruff check backend src tests scripts/validation integrations
+
+python -m pytest -q
+```
+
+Commit and push:
+
+```powershell
+git add .
+
+git commit -m "feat: describe your improvement"
+
+git push origin feature/your-feature
+```
+
+Open a pull request with a clear description, relevant tests and known limitations.
+
+### Contribution Guidelines
+
+- Preserve existing security and authorization policies.
+- Do not weaken regression assertions to hide failures.
+- Avoid introducing unnecessary paid dependencies.
+- Keep production and research dependencies separated.
+- Add automated tests for new functionality.
+- Clearly distinguish verified results from experimental claims.
+- Preserve conservative full-suite fallback.
+- Do not commit sensitive data or credentials.
+
+For licensing and redistribution permissions, consult the repository owner's published licensing terms.
+
+---
 
 ## Author
 
-**Karthik K B**  
-B.Tech — Artificial Intelligence and Machine Learning  
-[GitHub profile](https://github.com/karthikkb0580-cmd)
+<div align="center">
 
-QuantCI builds on the open-source Python, React, FastAPI, PostgreSQL, pytest, OR-Tools and Qiskit ecosystems. The offline research includes historical execution records associated with Apache ActiveMQ and Apache HBase.
+<img src="https://github.com/karthikkb0580-cmd.png" width="120" alt="Karthik K B GitHub profile">
 
-## License
+### Karthik K B
 
-No root `LICENSE` file was found in the reviewed revision. Do not assume an open-source distribution license until the repository owner specifies one.
+**Artificial Intelligence and Machine Learning | Software Engineering | DevOps | Applied Quantum Computing**
+
+[![GitHub](https://img.shields.io/badge/GitHub-karthikkb0580--cmd-181717?style=for-the-badge&logo=github)](https://github.com/karthikkb0580-cmd)
+
+</div>
+
+---
+
+## Project Vision
+
+QuantCI aims to evolve into a self-learning, risk-aware and explainable CI/CD intelligence platform that combines:
+
+- Source-code intelligence.
+- Security awareness.
+- Historical test intelligence.
+- Context-aware failure prediction.
+- Dependency-based test selection.
+- Computational resource optimization.
+- Classical and quantum computing research.
+
+The objective is not simply to execute fewer tests.
+
+The objective is to improve the reliability and value obtained from every unit of testing time and computational resources.
 
 ---
 
 <div align="center">
 
-**QuantCI — Evidence-driven test selection, with conservative execution safeguards.**
+## QuantCI
 
-[Explore QuantCI](https://quant-ci-tawny.vercel.app) · [View source](https://github.com/karthikkb0580-cmd/Quant-CI)
+### Analyze Intelligently. Optimize Responsibly. Release Confidently.
+
+**Built for the future of intelligent software engineering.**
+
+If you find this project useful, consider giving the repository a star.
+
+[![Star Repository](https://img.shields.io/github/stars/karthikkb0580-cmd/Quant-CI?style=social)](https://github.com/karthikkb0580-cmd/Quant-CI/stargazers)
 
 </div>
