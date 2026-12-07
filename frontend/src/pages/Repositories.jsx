@@ -367,6 +367,55 @@ function Overview({ detail }) {
 
 function Readiness({ detail, setTab }) {
   const { readiness, analytics } = detail;
+
+  const requiredFailures = Math.max(
+    20,
+    readiness.policy.minimum_failure_observations,
+  );
+
+  const requirements = [
+    {
+      name: "Verified full-suite runs",
+      value: readiness.history.full_runs,
+      target: readiness.policy.minimum_full_runs,
+    },
+    {
+      name: "Eligible test observations",
+      value: readiness.history.eligible_executions,
+      target: readiness.policy.minimum_observations,
+    },
+    {
+      name: "Duration coverage (%)",
+      value:
+        readiness.history.duration_coverage == null
+          ? null
+          : readiness.history.duration_coverage * 100,
+      target: 100,
+    },
+    {
+      name: "Evaluated shadow runs",
+      value: analytics.evaluated_runs,
+      target: readiness.policy.minimum_shadow_runs,
+    },
+    {
+      name: "Matched failure observations",
+      value: analytics.observed_failures,
+      target: requiredFailures,
+    },
+    {
+      name: "Failure recall (%)",
+      value:
+        analytics.failure_recall == null
+          ? null
+          : analytics.failure_recall * 100,
+      target: readiness.policy.minimum_shadow_recall * 100,
+    },
+  ];
+
+  const completed = requirements.filter(
+    (item) => item.value != null && item.value >= item.target,
+  ).length;
+
   return (
     <section className="panel readiness-focus">
       <span
@@ -382,35 +431,54 @@ function Readiness({ detail, setTab }) {
         full suite until the backend confirms the evidence and you explicitly
         opt in.
       </p>
+      <h3>Evidence requirements</h3>
+
+      <p>
+        {completed} of {requirements.length} numerical evidence requirements
+        satisfied. The backend remains authoritative.
+      </p>
+
       <div className="readiness-evidence">
-        <div>
-          <span>Complete full-suite runs</span>
-          <strong>
-            {readiness.history.full_runs} / {readiness.policy.minimum_full_runs}
-          </strong>
-        </div>
-        <div>
-          <span>Eligible test observations</span>
-          <strong>
-            {readiness.history.eligible_executions} /{" "}
-            {readiness.policy.minimum_observations}
-          </strong>
-        </div>
-        <div>
-          <span>Tests with usable durations</span>
-          <strong>{percent(readiness.history.duration_coverage)}</strong>
-        </div>
-        <div>
-          <span>Evaluated shadow runs</span>
-          <strong>
-            {analytics.evaluated_runs} / {readiness.policy.minimum_shadow_runs}
-          </strong>
-        </div>
-        <div>
-          <span>Observed failure recall</span>
-          <strong>{percent(analytics.failure_recall)}</strong>
-        </div>
+        {requirements.map((item) => {
+          const value = item.value;
+          const percentage =
+            value == null ? 0 : Math.min(100, (value / item.target) * 100);
+
+          return (
+            <div key={item.name}>
+              <span>{item.name}</span>
+              <strong>
+                {value == null
+                  ? "Awaiting evidence"
+                  : Number(value.toFixed(2)).toLocaleString()}
+                {" / "}
+                {Number(item.target.toFixed(2)).toLocaleString()}
+              </strong>
+
+              <progress
+                aria-label={item.name}
+                value={percentage}
+                max={100}
+                style={{ width: "100%" }}
+              />
+
+              <small>
+                {value == null
+                  ? "Not measured"
+                  : value >= item.target
+                    ? "Requirement met"
+                    : "More evidence required"}
+              </small>
+            </div>
+          );
+        })}
       </div>
+
+      <p className="repository-note">
+        Historical GitHub artifacts can establish past test outcomes, but do not
+        prove complete full-suite execution.
+      </p>
+
       {readiness.reasons.length > 0 && (
         <div className="readiness-reasons">
           <h3>Missing prerequisites</h3>
@@ -437,8 +505,18 @@ function Readiness({ detail, setTab }) {
   );
 }
 
-function Shadow({ detail }) {
+function Shadow({ detail, setTab }) {
   const { analytics } = detail;
+
+  const evaluated = analytics.items.filter((item) => item.evaluable);
+
+  const reductions = evaluated
+    .map((item) => item.estimated_runtime_reduction)
+    .filter((value) => Number.isFinite(value));
+
+  const estimatedReduction = reductions.length
+    ? reductions.reduce((sum, value) => sum + value, 0) / reductions.length
+    : null;
   return (
     <section className="panel">
       <p className="eyebrow">MEASURE BEFORE YOU SELECT</p>
@@ -451,6 +529,31 @@ function Shadow({ detail }) {
         <div>
           <strong>{analytics.evaluated_runs}</strong>
           <span>Evaluated runs</span>
+        </div>
+
+        <div>
+          <strong>{analytics.linked_runs}</strong>
+          <span>Linked CI runs</span>
+        </div>
+
+        <div>
+          <strong>{analytics.linked_runs - analytics.evaluated_runs}</strong>
+          <span>Runs awaiting valid evidence</span>
+        </div>
+
+        <div>
+          <strong>{analytics.observed_failures ?? "Not measured"}</strong>
+          <span>Matched failures</span>
+        </div>
+
+        <div>
+          <strong>{analytics.caught_failures ?? "Not measured"}</strong>
+          <span>Failures covered by recommendations</span>
+        </div>
+
+        <div>
+          <strong>{percent(estimatedReduction)}</strong>
+          <span>Mean estimated runtime reduction</span>
         </div>
         <div>
           <strong>{percent(analytics.failure_recall)}</strong>
@@ -469,6 +572,27 @@ function Shadow({ detail }) {
           <span>Actual CI time savings</span>
         </div>
       </div>
+      <p className="repository-note">
+        Estimated runtime reduction is based on test-duration estimates. Actual
+        CI wall-clock savings are not measured by shadow execution.
+      </p>
+
+      <div className="repository-toolbar">
+        <button
+          className="button primary"
+          onClick={() => setTab("Integration")}
+        >
+          Connect CI workflow
+        </button>
+
+        <button
+          className="button secondary"
+          onClick={() => setTab("Recommendations")}
+        >
+          Review recommendations
+        </button>
+      </div>
+
       {analytics.items.length ? (
         <div
           className="repository-table"
@@ -503,8 +627,9 @@ function Shadow({ detail }) {
         <div className="repository-empty">
           <h3>Waiting for matched outcomes.</h3>
           <p>
-            Run the trusted CI workflow in shadow mode to begin evaluating
-            recommendations.
+            Run the trusted CI workflow in shadow mode. Imported historical
+            reports and static source analysis cannot substitute for matched
+            execution evidence.
           </p>
         </div>
       )}
@@ -1160,7 +1285,7 @@ export default function Repositories({ model }) {
             {tab === "Readiness" && (
               <Readiness detail={detail} setTab={setTab} />
             )}
-            {tab === "Shadow" && <Shadow detail={detail} />}
+            {tab === "Shadow" && <Shadow detail={detail} setTab={setTab} />}
             {tab === "Collection" && <CollectionPanel model={model} />}
             {tab === "History" && <History detail={detail} />}
             {tab === "Recommendations" && (

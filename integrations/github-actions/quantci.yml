@@ -75,8 +75,9 @@ jobs:
           QUANTCI_API_URL: ${{ secrets.QUANTCI_API_URL }}
           QUANTCI_API_TOKEN: ${{ secrets.QUANTCI_API_TOKEN }}
           QUANTCI_REPOSITORY_ID: ${{ secrets.QUANTCI_REPOSITORY_ID }}
+          QUANTCI_BUDGET_SECONDS: ${{ vars.QUANTCI_BUDGET_SECONDS || '60' }}
         run: |
-          python -m integrations.quantci_ci.client --require-ingestion -- tests backend/tests -q
+          python -m integrations.quantci_ci.client --budget "$env:QUANTCI_BUDGET_SECONDS" --require-ingestion -- tests backend/tests -q
 
       - name: Test other manual branches without integration credentials
         if: github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch
