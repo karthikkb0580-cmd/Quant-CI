@@ -3,39 +3,102 @@ import { requestJson } from "../lib/api";
 
 export default function useRepositories() {
   const [token, setToken] = useState("");
+  const [session, setSession] = useState(false);
   const [repositories, setRepositories] = useState([]);
   const [detail, setDetail] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const pending = useRef(null);
-  useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    pending.current = controller;
+
+    async function restoreSession() {
+      try {
+        const response = await fetch("/api/v1/repositories?limit=100", {
+          credentials: "same-origin",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(45000),
+          ]),
+        });
+
+        if (response.status === 401) return;
+
+        if (!response.ok) {
+          throw new Error("Unable to restore your workspace session.");
+        }
+
+        const page = await response.json();
+
+        if (!controller.signal.aborted && Array.isArray(page.items)) {
+          setSession(true);
+          setRepositories(page.items);
+        }
+      } catch (failure) {
+        if (!controller.signal.aborted) {
+          setError(failure.message);
+        }
+      } finally {
+        if (pending.current === controller) {
+          setBusy(false);
+        }
+      }
+    }
+
+    restoreSession();
+
+    return () => {
+      controller.abort();
+      pending.current?.abort();
+    };
+  }, []);
 
   async function run(task, message = "") {
     pending.current?.abort();
+
     const controller = new AbortController();
+
     pending.current = controller;
+
     setBusy(true);
     setError("");
     setNotice("");
+
     try {
       const result = await task(controller.signal);
-      if (!controller.signal.aborted) setNotice(message);
+
+      if (!controller.signal.aborted) {
+        setNotice(message);
+      }
+
       return result;
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure.message);
+      if (!controller.signal.aborted) {
+        setError(failure.message);
+      }
+
       return null;
     } finally {
-      if (pending.current === controller) setBusy(false);
+      if (pending.current === controller) {
+        setBusy(false);
+      }
     }
+  }
+
+  function authHeaders(credential = token) {
+    return credential ? { Authorization: `Bearer ${credential}` } : {};
   }
 
   function api(path, signal, method = "GET", body, credential = token) {
     return requestJson(`/api/v1/repositories${path}`, {
       signal,
       method,
+      credentials: "same-origin",
       headers: {
-        Authorization: `Bearer ${credential}`,
+        ...authHeaders(credential),
         "Content-Type": "application/json",
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -54,6 +117,7 @@ export default function useRepositories() {
       "/collections",
       "/data-quality",
     ];
+
     const [
       repository,
       readiness,
@@ -65,7 +129,8 @@ export default function useRepositories() {
       collections,
       quality,
     ] = await Promise.all(names.map((name) => api(`/${id}${name}`, signal)));
-    if (!signal.aborted)
+
+    if (!signal.aborted) {
       setDetail({
         repository,
         readiness,
@@ -77,62 +142,101 @@ export default function useRepositories() {
         collections,
         quality,
       });
+    }
   }
 
   return {
-    connected: Boolean(token),
+    connected: Boolean(token) || session,
+
+    authenticatedWithGitHub: session,
+
     repositories,
     detail,
     busy,
     error,
     notice,
+
     connect: (credential) =>
       run(async (signal) => {
+        const cleanCredential = credential.trim();
+
+        if (!cleanCredential) {
+          throw new Error("Enter your owner credential.");
+        }
+
         const page = await api(
           "?limit=100",
           signal,
           "GET",
           undefined,
-          credential,
+          cleanCredential,
         );
+
         if (!signal.aborted) {
-          setToken(credential);
+          setToken(cleanCredential);
+          setSession(false);
           setRepositories(page.items);
           setDetail(null);
         }
       }),
-    disconnect: () => {
-      pending.current?.abort();
-      setToken("");
-      setRepositories([]);
-      setDetail(null);
-      setError("");
-      setNotice("");
-      setBusy(false);
-    },
+
+    disconnect: () =>
+      run(async (signal) => {
+        if (session) {
+          const response = await fetch("/api/v1/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+            signal,
+          });
+
+          if (!response.ok) {
+            throw new Error("Logout failed. Please try again.");
+          }
+        }
+
+        if (!signal.aborted) {
+          setToken("");
+          setSession(false);
+          setRepositories([]);
+          setDetail(null);
+          setError("");
+          setNotice("");
+        }
+      }),
+
     open: (id) => run((signal) => load(id, signal)),
+
     back: () => {
       pending.current?.abort();
+
       setDetail(null);
       setError("");
       setNotice("");
       setBusy(false);
     },
+
     register: (body) =>
       run(async (signal) => {
         const repository = await api("/connect", signal, "POST", body);
-        if (!signal.aborted)
+
+        if (!signal.aborted) {
           setRepositories((current) => [repository, ...current]);
+        }
+
         await api(`/${repository.id}/collections`, signal, "POST", {
           github_token: body.github_token,
         });
+
         await load(repository.id, signal);
       }, "Repository connected. Historical collection requested."),
+
     collect: (body) =>
       run(async (signal) => {
         await api(`/${detail.repository.id}/collections`, signal, "POST", body);
+
         await load(detail.repository.id, signal);
       }, "Collection requested. Progress reflects reports received from GitHub."),
+
     cancelCollection: (id) =>
       run(async (signal) => {
         await api(
@@ -140,8 +244,10 @@ export default function useRepositories() {
           signal,
           "POST",
         );
+
         await load(detail.repository.id, signal);
       }),
+
     resumeCollection: (id, credential) =>
       run(async (signal) => {
         await api(
@@ -150,13 +256,17 @@ export default function useRepositories() {
           "POST",
           credential ? { github_token: credential } : {},
         );
+
         await load(detail.repository.id, signal);
       }),
+
     optimize: (body) =>
       run(async (signal) => {
         await api(`/${detail.repository.id}/optimize`, signal, "POST", body);
+
         await load(detail.repository.id, signal);
       }),
+
     change: (body) =>
       run(async (signal) => {
         const repository = await api(
@@ -165,14 +275,18 @@ export default function useRepositories() {
           "PATCH",
           body,
         );
-        if (!signal.aborted)
+
+        if (!signal.aborted) {
           setRepositories((current) =>
             current.map((item) =>
               item.id === repository.id ? repository : item,
             ),
           );
+        }
+
         await load(repository.id, signal);
       }, "Repository settings saved."),
+
     issue: (body) =>
       run(async (signal) => {
         const issued = await api(
@@ -181,9 +295,12 @@ export default function useRepositories() {
           "POST",
           body,
         );
+
         await load(detail.repository.id, signal);
+
         return signal.aborted ? null : issued;
       }),
+
     revoke: (id) =>
       run(async (signal) => {
         const response = await fetch(
@@ -191,27 +308,43 @@ export default function useRepositories() {
           {
             method: "DELETE",
             signal,
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "same-origin",
+            headers: authHeaders(),
           },
         );
-        if (!response.ok)
+
+        if (!response.ok) {
           throw new Error(
             "Could not revoke this credential. Refresh and try again.",
           );
+        }
+
         await load(detail.repository.id, signal);
       }),
+
     workflow: () =>
       run(async (signal) => {
         const response = await fetch(
           `/api/v1/repositories/${detail.repository.id}/workflow`,
-          { signal, headers: { Authorization: `Bearer ${token}` } },
+          {
+            signal,
+            credentials: "same-origin",
+            headers: authHeaders(),
+          },
         );
-        if (!response.ok) throw new Error("Workflow download failed.");
+
+        if (!response.ok) {
+          throw new Error("Workflow download failed.");
+        }
+
         const url = URL.createObjectURL(await response.blob());
+
         const anchor = document.createElement("a");
+
         anchor.href = url;
         anchor.download = "quantci.yml";
         anchor.click();
+
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }),
   };

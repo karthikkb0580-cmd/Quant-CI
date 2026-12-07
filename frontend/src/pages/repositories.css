@@ -261,3 +261,62 @@
     padding: 1.25rem;
   }
 }
+
+.github-login-button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 600;
+  border-radius: 12px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.github-login-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.github-login-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.github-login-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github-login-button {
+    transition: none;
+  }
+
+  .github-login-button:hover:not(:disabled) {
+    transform: none;
+  }
+}
