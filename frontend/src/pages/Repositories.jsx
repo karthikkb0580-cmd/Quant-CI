@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import EmptyRepository from "../components/EmptyRepository";
 import ConfirmAction from "../components/ConfirmAction";
 import CollectionPanel from "../components/CollectionPanel";
 import RepositoryOptimize from "../components/RepositoryOptimize";
+import RepositoryAnalysis from "../components/RepositoryAnalysis";
 import "./repositories.css";
 
 const percent = (value) =>
@@ -229,6 +230,14 @@ function Overview({ detail }) {
     <>
       <section className="panel">
         <h2>Repository evidence</h2>
+
+        {readiness.history.executions === 0 && (
+          <p className="repository-note">
+            No historical execution reports have been imported. Run source
+            analysis above for immediate static results, or collect CI reports
+            using the Collection tab.
+          </p>
+        )}
         <p>{detail.repository.url}</p>
         <p>
           Branch: {detail.repository.default_branch} ·{" "}
@@ -1024,6 +1033,19 @@ export default function Repositories({ model }) {
     : "Overview";
   const setTab = (value) => setParams({ tab: value });
   const detail = model.detail;
+  const latest = detail?.collections.items[0];
+  const active = latest && ["queued", "collecting"].includes(latest.status);
+
+  useEffect(() => {
+    if (!active || latest.interrupted || model.busy) return;
+
+    const timer = setTimeout(() => {
+      model.open(detail.repository.id);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [active, detail, latest, model]);
+
   return (
     <div className="workspace-content repository-workspace">
       <div className="page-heading">
@@ -1108,7 +1130,15 @@ export default function Repositories({ model }) {
             ))}
           </nav>
           <div className="repository-sections" key={detail.repository.id}>
-            {tab === "Overview" && <Overview detail={detail} />}
+            {tab === "Overview" && (
+              <>
+                <RepositoryAnalysis
+                  key={detail.repository.id}
+                  repository={detail.repository}
+                />
+                <Overview detail={detail} />
+              </>
+            )}
             {tab === "Readiness" && (
               <Readiness detail={detail} setTab={setTab} />
             )}
