@@ -178,39 +178,78 @@ def readiness(
     if evidence is None:
         evidence = shadow_analytics(connection, repository["id"], before)
     reasons = []
-    state = "shadow_evaluation"
+
+    required_failures = max(
+        20,
+        policy.minimum_failure_observations,
+    )
+
+    evaluated_runs = evidence["evaluated_runs"] if evidence else 0
+
+    observed_failures = evidence["observed_failures"] or 0 if evidence else 0
+
+    recall = evidence["failure_recall"] if evidence else None
+
+    stale = summary["last_execution_at"] is not None and summary[
+        "last_execution_at"
+    ] < before - timedelta(days=policy.stale_days)
+
+    if not summary["executions"]:
+        reasons.append("No execution reports have been ingested")
+
+    if stale:
+        reasons.append("Execution history is stale")
+
+    history_reasons = []
+
+    if summary["full_runs"] < policy.minimum_full_runs:
+        history_reasons.append(
+            f"Verified full-suite runs: "
+            f"{summary['full_runs']}/{policy.minimum_full_runs}"
+        )
+
+    if summary["eligible_executions"] < policy.minimum_observations:
+        history_reasons.append(
+            f"Eligible test observations: "
+            f"{summary['eligible_executions']}/{policy.minimum_observations}"
+        )
+
+    if summary["duration_coverage"] is None or summary["duration_coverage"] < 1:
+        history_reasons.append("Some tests have no usable positive duration")
+
+    reasons.extend(history_reasons)
+
+    if evaluated_runs < policy.minimum_shadow_runs:
+        reasons.append(
+            f"Evaluated shadow runs: {evaluated_runs}/{policy.minimum_shadow_runs}"
+        )
+
+    if observed_failures < required_failures:
+        reasons.append(
+            f"Matched failure observations: {observed_failures}/{required_failures}"
+        )
+
+    if recall is None:
+        reasons.append(
+            "Failure recall is unavailable until matched failures are observed"
+        )
+    elif recall < policy.minimum_shadow_recall:
+        reasons.append(
+            f"Failure recall {recall:.1%} is below the required "
+            f"{policy.minimum_shadow_recall:.1%}"
+        )
+
     if not summary["executions"]:
         state = "collecting_data"
-        reasons.append("No execution reports have been ingested")
-    elif summary["last_execution_at"] < before - timedelta(days=policy.stale_days):
+    elif stale:
         state = "degraded_or_stale"
-        reasons.append("Execution history is stale")
+    elif history_reasons:
+        state = "insufficient_history"
+    elif reasons:
+        state = "shadow_evaluation"
     else:
-        if summary["full_runs"] < policy.minimum_full_runs:
-            reasons.append("More completed full-suite runs are required")
-        if summary["eligible_executions"] < policy.minimum_observations:
-            reasons.append("More completed test observations are required")
-        if summary["duration_coverage"] is None or summary["duration_coverage"] < 1:
-            reasons.append("Some tests have no usable positive duration")
-        if reasons:
-            state = "insufficient_history"
-        elif (
-            evidence
-            and evidence["evaluated_runs"] >= policy.minimum_shadow_runs
-            and (evidence["observed_failures"] or 0)
-            >= max(20, policy.minimum_failure_observations)
-            and evidence["failure_recall"] is not None
-            and evidence["failure_recall"] >= policy.minimum_shadow_recall
-        ):
-            state = "ready_for_selective_testing"
-        else:
-            reasons.append("More complete shadow evaluation evidence is required")
-            if evidence and (evidence["observed_failures"] or 0) < max(
-                20, policy.minimum_failure_observations
-            ):
-                reasons.append(
-                    "At least 20 observed failures in matched shadow evaluations are required; a single detected failure is insufficient"
-                )
+        state = "ready_for_selective_testing"
+
     return {
         "state": state,
         "selective_ready": state == "ready_for_selective_testing",

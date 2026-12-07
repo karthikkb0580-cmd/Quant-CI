@@ -109,15 +109,43 @@ def shadow_analytics(
             .mappings()
             .one()
         )
-        valid = bool(
-            run["complete"]
-            and run["run_mode"] in ("full", "shadow")
-            and run["status"] == "feasible"
-            and run["selected_at"] <= run["started_at"]
-            and latest_receipt < before
-            and counts["observed"] == counts["matched"] == run["candidate_count"]
-            and not counts["ineligible"]
-        )
+        limitations = []
+
+        if not run["complete"]:
+            limitations.append("Incomplete execution report")
+
+        if run["run_mode"] not in ("full", "shadow"):
+            limitations.append("Full-suite outcomes required")
+
+        if run["status"] != "feasible":
+            limitations.append(f"Recommendation is {run['status']}")
+
+        if run["selected_at"] > run["started_at"]:
+            limitations.append("Recommendation was generated after execution started")
+
+        if latest_receipt is None or latest_receipt >= before:
+            limitations.append(
+                "Report receipt is unavailable or outside the evaluation window"
+            )
+
+        if counts["observed"] != run["candidate_count"]:
+            limitations.append(
+                f"Observed {counts['observed']} of "
+                f"{run['candidate_count']} candidate tests"
+            )
+
+        if counts["observed"] != counts["matched"]:
+            limitations.append(
+                "Execution test identities do not match recommendation candidates"
+            )
+
+        if counts["ineligible"]:
+            limitations.append(
+                f"{counts['ineligible']} tests have unresolved, skipped, "
+                "or error outcomes"
+            )
+
+        valid = not limitations
         item = {
             "run_id": run["run_id"],
             "optimization_id": run["optimization_id"],
@@ -144,9 +172,7 @@ def shadow_analytics(
             else None,
             "budget_compliant": run["estimated_duration"] is not None
             and run["estimated_duration"] <= run["budget_seconds"],
-            "limitation": None
-            if valid
-            else "Requires a complete, temporally matched full-suite report with resolved passed/failed outcomes",
+            "limitation": "; ".join(limitations) if limitations else None,
         }
         if valid:
             evaluated += 1
