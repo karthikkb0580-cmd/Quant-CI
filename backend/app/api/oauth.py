@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -28,6 +29,11 @@ from backend.app.continuous.auth import (
     require_browser_origin,
     utcnow,
 )
+from backend.app.continuous.github_sessions import (
+    github_app_enabled,
+    remove_github_session,
+    store_github_session,
+)
 from backend.app.continuous.tables import (
     credentials,
     github_identities,
@@ -35,6 +41,7 @@ from backend.app.continuous.tables import (
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+logger = logging.getLogger(__name__)
 
 STATE_LIFETIME = 600
 SESSION_LIFETIME = 86400
@@ -47,8 +54,12 @@ class NoRedirect(HTTPRedirectHandler):
 
 def oauth_config():
     origin = browser_origin()
-    client_id = os.getenv("GITHUB_OAUTH_CLIENT_ID", "").strip()
-    client_secret = os.getenv("GITHUB_OAUTH_CLIENT_SECRET", "").strip()
+    if github_app_enabled():
+        client_id = os.getenv("GITHUB_APP_CLIENT_ID", "").strip()
+        client_secret = os.getenv("GITHUB_APP_CLIENT_SECRET", "").strip()
+    else:
+        client_id = os.getenv("GITHUB_OAUTH_CLIENT_ID", "").strip()
+        client_secret = os.getenv("GITHUB_OAUTH_CLIENT_SECRET", "").strip()
 
     if not client_id or not client_secret:
         raise HTTPException(503, "GitHub login is not configured")
@@ -145,7 +156,11 @@ def get_github_identity(code, verifier):
     access_token = token_response.get("access_token")
 
     if not isinstance(access_token, str) or not access_token:
+        logger.warning("GitHub token exchange rejected")
         raise ValueError("GitHub authorization failed")
+
+    if len(access_token) > 500:
+        raise ValueError("Invalid GitHub access token")
 
     profile = github_json(
         "https://api.github.com/user",
@@ -166,6 +181,19 @@ def get_github_identity(code, verifier):
         or not 1 <= len(github_login) <= 100
     ):
         raise ValueError("Invalid GitHub identity")
+
+    if github_app_enabled():
+        expires_in = token_response.get("expires_in")
+
+        if (
+            not access_token.startswith("ghu_")
+            or type(expires_in) is not int
+            or expires_in <= 0
+        ):
+            logger.warning("Invalid or non-expiring GitHub App authorization")
+            raise ValueError("Invalid GitHub App user token")
+
+        return github_id, github_login, access_token, expires_in
 
     return github_id, github_login
 
@@ -254,7 +282,7 @@ def github_login():
         {
             "client_id": client_id,
             "redirect_uri": redirect_uri,
-            "scope": "",
+            **({} if github_app_enabled() else {"scope": ""}),
             "state": state,
             "code_challenge": pkce_challenge(verifier),
             "code_challenge_method": "S256",
@@ -300,11 +328,13 @@ def github_callback(
         return failed_login()
 
     try:
-        github_id, github_login = get_github_identity(
-            code,
-            verifier,
+        identity = get_github_identity(code, verifier)
+        github_id, github_login = identity[:2]
+    except (OSError, ValueError, TypeError) as failure:
+        logger.warning(
+            "GitHub authentication failed: %s",
+            type(failure).__name__,
         )
-    except OSError, ValueError, TypeError:
         return failed_login()
 
     token = create_browser_session(
@@ -312,6 +342,13 @@ def github_callback(
         github_id,
         github_login,
     )
+
+    if github_app_enabled():
+        store_github_session(
+            token,
+            identity[2],
+            identity[3],
+        )
 
     response = RedirectResponse(
         url=f"{browser_origin()}/app/repositories",
@@ -343,6 +380,8 @@ def logout(request: Request):
         else:
             if "browser_session" not in principal.scopes:
                 raise HTTPException(403, "Invalid browser session")
+
+            remove_github_session(principal.credential_id)
 
             with live_engine(request).begin() as connection:
                 connection.execute(

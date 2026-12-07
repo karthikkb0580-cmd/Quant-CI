@@ -14,6 +14,7 @@ from backend.app.continuous.auth import (
     utcnow,
 )
 from backend.app.continuous.collection_tables import collections
+from backend.app.continuous.github_sessions import github_access_token
 from backend.app.continuous.quality import data_quality
 from backend.app.continuous.schemas import DataQuality, Input
 from integrations.python_collector.collector import collect
@@ -107,6 +108,9 @@ def start_collection(
         )
         if repository["status"] != "active":
             raise HTTPException(409, "Repository is archived")
+
+        access_token = github_access_token(user, payload.github_token)
+
         if active_job(connection, repository_id):
             raise HTTPException(409, "A collection is already in progress")
         job = {
@@ -128,7 +132,7 @@ def start_collection(
         user,
         repository_id,
         job["id"],
-        payload.github_token.get_secret_value() if payload.github_token else None,
+        access_token,
     )
     return job
 
@@ -224,6 +228,9 @@ def resume_collection(
     with engine.begin() as connection:
         repository_access(connection, user, repository_id, "reports", lock=True)
         find_job(connection, repository_id, collection_id)
+
+        access_token = github_access_token(user, payload.github_token)
+
         if active_job(connection, repository_id):
             raise HTTPException(
                 409,
@@ -246,6 +253,6 @@ def resume_collection(
         user,
         repository_id,
         collection_id,
-        payload.github_token.get_secret_value() if payload.github_token else None,
+        access_token,
     )
     return job
