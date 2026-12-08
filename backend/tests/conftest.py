@@ -85,3 +85,62 @@ def live(postgres):
     application.state.live_engine = postgres
     with TestClient(application) as client:
         yield client, postgres, tokens
+
+
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+
+from backend.app.continuous.auth import Principal, issue_credential, utcnow
+from backend.app.continuous.tables import credentials, owners, repositories
+
+
+@pytest.fixture
+def identity(postgres):
+    now = utcnow()
+    owner_id = uuid4()
+    repository_id = uuid4()
+
+    with postgres.begin() as connection:
+        connection.execute(
+            owners.insert().values(
+                id=owner_id,
+                name="Submission Test Owner",
+                created_at=now,
+            )
+        )
+
+        record, _ = issue_credential(
+            connection,
+            owner_id,
+            "Owner Credential",
+            ["owner"],
+        )
+
+        connection.execute(
+            repositories.insert().values(
+                id=repository_id,
+                owner_id=owner_id,
+                provider="github",
+                repository_owner="example",
+                name="example",
+                url="https://github.com/example/example",
+                default_branch="main",
+                status="active",
+                mode="shadow",
+                policy={},
+                github_metadata={"visibility": "public"},
+                created_at=now,
+                updated_at=now,
+            )
+        )
+
+    principal = Principal(
+        owner_id,
+        record["id"],
+        None,
+        frozenset(["owner"]),
+    )
+
+    return principal, repository_id
