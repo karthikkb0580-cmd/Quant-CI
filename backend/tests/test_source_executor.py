@@ -33,3 +33,34 @@ def test_completed_process_cleanup():
         assert process.returncode == 0
 
     asyncio.run(run())
+
+def test_source_analysis_timeout(monkeypatch):
+    import pytest
+    from backend.app.intelligence import source_executor
+
+    original = asyncio.create_subprocess_exec
+
+    async def spawn(*args, **kwargs):
+        if args[0] == sys.executable:
+            return await original(
+                sys.executable,
+                "-c",
+                "import time; time.sleep(60)",
+                **kwargs,
+            )
+
+        return await original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        source_executor.asyncio,
+        "create_subprocess_exec",
+        spawn,
+    )
+
+    with pytest.raises(source_executor.SourceAnalysisTimeout):
+        asyncio.run(
+            source_executor.execute_source_analysis(
+                "https://github.com/psf/requests",
+                timeout=0.2,
+            )
+        )

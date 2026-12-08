@@ -57,7 +57,12 @@ def reports(content):
             for entry in selected:
                 with archive.open(entry) as stream:
                     xml = stream.read(MAX_REPORT_BYTES + 1)
-                parse_junit(xml)
+                try:
+                    parse_junit(xml)
+                except ValueError as error:
+                    if str(error) == "Expected a testsuite or testsuites root":
+                        continue
+                    raise
                 yield entry.filename, xml.decode("utf-8-sig")
     except (
         BadZipFile,

@@ -20,7 +20,7 @@ export default function RepositoryOptimize({ model }) {
           <button
             type="button"
             className="button secondary"
-            disabled={model.busy}
+            disabled={model.busy || source?.candidates_truncated}
             onClick={() => {
               setCommit(source.commit_sha);
               setIdentifiers(source.candidates.join("\\n"));
@@ -37,7 +37,7 @@ export default function RepositoryOptimize({ model }) {
             {source.candidates.length} static test candidates available. Confirm
             their runtime identities before generating a recommendation.
             {source.candidates_truncated &&
-              " Only the first 500 candidates are included."}
+              " This analysis contains incomplete candidate data. Refresh source analysis before using the discovered tests."}
           </p>
         </>
       )}

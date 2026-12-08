@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import json
 import os
 import signal
@@ -50,7 +50,13 @@ async def execute_source_analysis(url, timeout=210):
     with TemporaryDirectory(prefix="quantci-worker-") as folder:
         output = Path(folder) / "report.json"
 
-        options = {}
+        environment = os.environ.copy()
+        environment.update({
+            "TMP": folder,
+            "TEMP": folder,
+            "TMPDIR": folder,
+        })
+        options = {"env": environment}
 
         if os.name == "nt":
             options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP

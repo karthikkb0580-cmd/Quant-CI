@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CollectionDiagnostics from "./CollectionDiagnostics";
 
 const label = (value) => value.replaceAll("_", " ");
 const metric = (value) => (value == null ? "Unavailable" : value);
@@ -7,6 +8,7 @@ export default function CollectionPanel({ model }) {
   const [token, setToken] = useState("");
   const [days, setDays] = useState(30);
   const [dryRun, setDryRun] = useState(false);
+  const [allArtifacts, setAllArtifacts] = useState(false);
   const jobs = model.detail.collections.items;
   const latest = jobs[0];
   const active = latest && ["queued", "collecting"].includes(latest.status);
@@ -34,6 +36,7 @@ export default function CollectionPanel({ model }) {
           await model.collect({
             history_days: Number(days),
             dry_run: dryRun,
+            ...(allArtifacts && dryRun ? { artifact_patterns: ["*"] } : {}),
             ...(credential ? { github_token: credential } : {}),
           });
         }}
@@ -72,6 +75,16 @@ export default function CollectionPanel({ model }) {
             <option value="true">Discover available artifacts only</option>
           </select>
         </label>
+        {dryRun && (
+          <label>
+            <input
+              type="checkbox"
+              checked={allArtifacts}
+              onChange={(event) => setAllArtifacts(event.target.checked)}
+            />
+            Discover artifacts regardless of their names
+          </label>
+        )}
         <button
           className="button primary"
           disabled={model.busy || (active && !stale)}
@@ -99,6 +112,7 @@ export default function CollectionPanel({ model }) {
               <span>Observations in processed reports</span>
             </div>
           </div>
+          <CollectionDiagnostics summary={latest.summary} />
           {latest.error_code && (
             <p role="alert">
               Collection needs attention: {label(latest.error_code)}. Check

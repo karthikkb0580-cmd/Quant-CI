@@ -135,8 +135,8 @@ def build_source_analysis(url):
             "python_test_case_count": discovery["python_test_case_count"],
             "ci_configuration_count": discovery["ci_configuration_count"],
             "candidate_count": len(candidates),
-            "candidates": candidates[:500],
-            "candidates_truncated": len(candidates) > 500,
+            "candidates": candidates,
+            "candidates_truncated": False,
             "findings": report["findings"][:100],
             "finding_count": len(report["findings"]),
             "test_plan": report["test_plan"][:100],
@@ -229,6 +229,33 @@ async def analyze_repository_source(
             )
 
         return report
+
+
+@router.get("/{repository_id}/source-analysis/candidates")
+def get_source_candidates(
+    repository_id: UUID,
+    request: Request,
+    user: User,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    search: str = Query("", max_length=200),
+    commit_sha: str | None = Query(None, max_length=64),
+) -> dict:
+    from backend.app.intelligence.candidate_pagination import paginate_candidates
+
+    user.require_owner()
+
+    with live_engine(request).connect() as connection:
+        repository = repository_access(connection, user, repository_id)
+        report = repository.get("source_analysis")
+
+    if not report:
+        raise HTTPException(404, "Run source analysis first")
+
+    if commit_sha and report.get("commit_sha") != commit_sha:
+        raise HTTPException(409, "Source analysis commit changed")
+
+    return paginate_candidates(report, offset, limit, search)
 
 
 @router.get("/{repository_id}/workflow")
