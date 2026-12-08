@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.api.collections import router as collections_router
+from backend.app.api.source_jobs import router as source_jobs_router
 from backend.app.api.evaluation import router as evaluation_router
 from backend.app.api.health import router as health_router
 from backend.app.api.history_preview import router as history_preview_router
@@ -28,6 +29,8 @@ from backend.app.api.test_impact import router as test_impact_router
 from backend.app.api.uploads import router as uploads_router
 from backend.app.api.worker_status import router as worker_status_router
 from backend.app.continuous.limits import RepositoryBodyLimit
+from backend.app.continuous.source_job_worker import source_job_worker
+from backend.app.database import database_url, postgres_engine
 from backend.app.core.config import Settings, get_settings
 from backend.app.uploads.storage import UploadStore
 
@@ -45,17 +48,50 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        task = asyncio.create_task(cleanup_worker(app.state.upload_store))
+        tasks = []
+
+        if configuration.source_worker_enabled:
+            engine = getattr(app.state, "live_engine", None)
+
+            if engine is None:
+                url = database_url()
+
+                if not url:
+                    raise RuntimeError(
+                        "Source worker requires PostgreSQL"
+                    )
+
+                engine = postgres_engine(url)
+
+            tasks.append(
+                asyncio.create_task(
+                    source_job_worker(
+                        engine,
+                        app.state.upload_lock,
+                        configuration.source_worker_poll_seconds,
+                    )
+                )
+            )
+
+        tasks.append(
+            asyncio.create_task(
+                cleanup_worker(app.state.upload_store)
+            )
+        )
+
+        app.state.background_tasks = tasks
 
         try:
             yield
-        finally:
-            task.cancel()
 
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+        finally:
+            for task in tasks:
+                task.cancel()
+
+            await asyncio.gather(
+                *tasks,
+                return_exceptions=True,
+            )
 
     app = FastAPI(
         lifespan=lifespan,
@@ -173,6 +209,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ]
             },
         )
+
+    app.include_router(source_jobs_router, prefix="/api/v1")
 
     app.include_router(
         health_router,

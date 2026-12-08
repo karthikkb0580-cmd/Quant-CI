@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import logging
 
 from fastapi import HTTPException
@@ -121,18 +121,35 @@ async def process_source_job(engine, job):
     return False
 
 
+
+async def run_worker_iteration(engine, upload_lock):
+    from backend.app.continuous.worker_guard import source_worker_guard
+
+    if upload_lock.locked():
+        return False
+
+    async with upload_lock:
+        with source_worker_guard(engine) as acquired:
+            if not acquired:
+                return False
+
+            job = await asyncio.to_thread(claim, engine)
+
+            if job is None:
+                return False
+
+            await process_source_job(engine, job)
+
+            return True
+
+
 async def source_job_worker(engine, upload_lock, poll_seconds=3):
+    if poll_seconds <= 0:
+        raise ValueError("Invalid polling interval")
+
     while True:
         try:
-            if not upload_lock.locked():
-                async with upload_lock:
-                    job = await asyncio.to_thread(
-                        claim,
-                        engine,
-                    )
-
-                    if job is not None:
-                        await process_source_job(engine, job)
+            await run_worker_iteration(engine, upload_lock)
 
         except asyncio.CancelledError:
             raise

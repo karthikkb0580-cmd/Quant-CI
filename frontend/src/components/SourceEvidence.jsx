@@ -1,3 +1,6 @@
+import SourceJobStatus from "./SourceJobStatus";
+import { isActiveSourceJob } from "../lib/sourceJobs";
+
 const metric = (value) =>
   typeof value === "number" ? value.toLocaleString() : "Not available";
 
@@ -5,6 +8,7 @@ export default function SourceEvidence({ model, tab }) {
   const { repository, sourceAnalysis, sourceAnalysisError } = model.detail;
 
   const report = sourceAnalysis;
+  const activeJob = isActiveSourceJob(model.sourceJob);
 
   const supported =
     repository.github_metadata?.visibility === "public" &&
@@ -19,14 +23,16 @@ export default function SourceEvidence({ model, tab }) {
         <button
           type="button"
           className="button primary"
-          disabled={model.busy}
+          disabled={model.busy || activeJob || model.sourceJobLoading}
           onClick={() => model.analyzeSource()}
         >
-          {model.busy
-            ? "Processing..."
-            : report
-              ? "Refresh source analysis"
-              : "Analyze repository"}
+          {activeJob
+            ? "Analysis in progress..."
+            : model.busy
+              ? "Processing..."
+              : report
+                ? "Refresh source analysis"
+                : "Analyze repository"}
         </button>
       )}
 
@@ -37,11 +43,7 @@ export default function SourceEvidence({ model, tab }) {
         </p>
       )}
 
-      {model.busy && model.notice?.startsWith("Analysis worker busy.") && (
-        <p className="repository-note" role="status" aria-live="polite">
-          {model.notice}
-        </p>
-      )}
+      {supported && <SourceJobStatus model={model} />}
 
       {sourceAnalysisError && <p role="alert">{sourceAnalysisError}</p>}
 
