@@ -271,6 +271,26 @@ def failed_login():
     return response
 
 
+@router.get("/status")
+def authentication_status():
+    try:
+        oauth_config()
+    except HTTPException:
+        return {"github_enabled": False}
+    return {"github_enabled": True}
+
+
+@router.get("/session")
+def session_status(request: Request):
+    try:
+        authenticate(request, None)
+    except HTTPException as failure:
+        if failure.status_code != 401:
+            raise
+        return {"authenticated": False}
+    return {"authenticated": True}
+
+
 @router.get("/github")
 def github_login():
     client_id, _, redirect_uri = oauth_config()

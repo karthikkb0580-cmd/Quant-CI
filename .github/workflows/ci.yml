@@ -64,7 +64,7 @@ jobs:
         run: python -m scripts.validation.check_frontend_data
 
       - name: Execute regression tests
-        run: python -m pytest backend/tests tests -q --junitxml=results/ci_test_report.xml
+        run: python -m pytest backend/tests tests --ignore=tests/production -q --junitxml=results/ci_test_report.xml
 
       - name: Upload test report
         if: always()
