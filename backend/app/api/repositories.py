@@ -55,7 +55,6 @@ from backend.app.continuous.tables import (
     test_cases,
 )
 from backend.app.intelligence.github import (
-    GitHubImportError,
     clone_public_repository,
 )
 from backend.app.intelligence.project_review import review_project

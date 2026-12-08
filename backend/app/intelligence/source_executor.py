@@ -51,11 +51,13 @@ async def execute_source_analysis(url, timeout=210):
         output = Path(folder) / "report.json"
 
         environment = os.environ.copy()
-        environment.update({
-            "TMP": folder,
-            "TEMP": folder,
-            "TMPDIR": folder,
-        })
+        environment.update(
+            {
+                "TMP": folder,
+                "TEMP": folder,
+                "TMPDIR": folder,
+            }
+        )
         options = {"env": environment}
 
         if os.name == "nt":
@@ -94,17 +96,11 @@ async def execute_source_analysis(url, timeout=210):
             )
 
         try:
-            report = json.loads(
-                output.read_text(encoding="utf-8")
-            )
-        except (OSError, ValueError):
-            raise SourceAnalysisFailure(
-                "Invalid source analysis output."
-            ) from None
+            report = json.loads(output.read_text(encoding="utf-8"))
+        except OSError, ValueError:
+            raise SourceAnalysisFailure("Invalid source analysis output.") from None
 
         if not isinstance(report, dict) or not report.get("commit_sha"):
-            raise SourceAnalysisFailure(
-                "Incomplete source analysis output."
-            )
+            raise SourceAnalysisFailure("Incomplete source analysis output.")
 
         return report

@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import time
 from unittest.mock import AsyncMock
 
@@ -65,10 +65,7 @@ def test_worker_disabled_lifecycle():
     with TestClient(application):
         assert len(application.state.background_tasks) == 1
 
-    assert all(
-        task.done()
-        for task in application.state.background_tasks
-    )
+    assert all(task.done() for task in application.state.background_tasks)
 
 
 def test_worker_enabled_lifecycle(postgres):
@@ -85,10 +82,7 @@ def test_worker_enabled_lifecycle(postgres):
     with TestClient(application):
         assert len(application.state.background_tasks) == 2
 
-    assert all(
-        task.done()
-        for task in application.state.background_tasks
-    )
+    assert all(task.done() for task in application.state.background_tasks)
 
 
 def test_worker_processes_submitted_job(

@@ -1,4 +1,4 @@
-﻿from sqlalchemy import inspect
+from sqlalchemy import inspect
 
 from backend.app.continuous.job_tables import background_jobs
 
@@ -11,8 +11,7 @@ def test_background_job_table_exists(postgres):
 def test_background_job_columns(postgres):
     inspector = inspect(postgres)
     actual = {
-        column["name"]
-        for column in inspector.get_columns("live_background_jobs")
+        column["name"] for column in inspector.get_columns("live_background_jobs")
     }
     assert actual == set(background_jobs.columns.keys())
 
@@ -51,9 +50,7 @@ def test_background_job_check_constraints(postgres):
     inspector = inspect(postgres)
     constraints = {
         constraint["name"]
-        for constraint in inspector.get_check_constraints(
-            "live_background_jobs"
-        )
+        for constraint in inspector.get_check_constraints("live_background_jobs")
     }
 
     assert {

@@ -90,10 +90,9 @@ def live(postgres):
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
 
 from backend.app.continuous.auth import Principal, issue_credential, utcnow
-from backend.app.continuous.tables import credentials, owners, repositories
+from backend.app.continuous.tables import owners, repositories
 
 
 @pytest.fixture

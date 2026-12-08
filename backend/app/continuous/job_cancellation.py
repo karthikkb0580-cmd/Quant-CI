@@ -1,10 +1,9 @@
-﻿from sqlalchemy import case, update
+from sqlalchemy import case, update
 
 from backend.app.continuous.job_auth import validate_job_credential
 from backend.app.continuous.job_queue import database_now
 from backend.app.continuous.job_submission import get_source_job
 from backend.app.continuous.job_tables import background_jobs
-
 
 jobs = background_jobs
 
@@ -51,9 +50,7 @@ def cancel_source_job(connection, principal, repository_id, job_id):
         .returning(*jobs.c)
     )
 
-    result = connection.execute(
-        statement
-    ).mappings().one_or_none()
+    result = connection.execute(statement).mappings().one_or_none()
 
     if result is not None:
         return dict(result)

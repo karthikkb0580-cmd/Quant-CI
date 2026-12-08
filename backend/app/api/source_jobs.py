@@ -1,4 +1,4 @@
-﻿from typing import Annotated
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -17,7 +17,6 @@ from backend.app.continuous.job_submission import (
     submit_source_job,
 )
 from backend.app.continuous.job_tables import background_jobs
-
 
 router = APIRouter(
     prefix="/repositories",
@@ -61,26 +60,27 @@ def list_jobs(
             repository_id,
         )
 
-        records = connection.execute(
-            select(jobs)
-            .where(
-                jobs.c.owner_id == user.owner_id,
-                jobs.c.repository_id == repository_id,
-                jobs.c.job_type == "source_analysis",
+        records = (
+            connection.execute(
+                select(jobs)
+                .where(
+                    jobs.c.owner_id == user.owner_id,
+                    jobs.c.repository_id == repository_id,
+                    jobs.c.job_type == "source_analysis",
+                )
+                .order_by(
+                    jobs.c.created_at.desc(),
+                    jobs.c.id.desc(),
+                )
+                .offset(offset)
+                .limit(limit + 1)
             )
-            .order_by(
-                jobs.c.created_at.desc(),
-                jobs.c.id.desc(),
-            )
-            .offset(offset)
-            .limit(limit + 1)
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
 
         return {
-            "items": [
-                public_job_view(record)
-                for record in records[:limit]
-            ],
+            "items": [public_job_view(record) for record in records[:limit]],
             "offset": offset,
             "limit": limit,
             "has_more": len(records) > limit,

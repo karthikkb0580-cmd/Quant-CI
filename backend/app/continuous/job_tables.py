@@ -1,4 +1,4 @@
-﻿from sqlalchemy import (
+from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
@@ -15,7 +15,6 @@
 from sqlalchemy.dialects.postgresql import JSONB
 
 from backend.app.continuous.tables import metadata
-
 
 background_jobs = Table(
     "live_background_jobs",
