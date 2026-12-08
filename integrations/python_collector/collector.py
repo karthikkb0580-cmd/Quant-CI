@@ -161,7 +161,10 @@ def collect(engine, principal, repository_id, collection_id, token=None, client=
                 summary["discovered_runs"] = len(discovered)
                 summary["run_limit_reached"] = len(discovered) == options["max_runs"]
                 save(checkpoint=checkpoint, summary=summary)
+            from integrations.python_collector.diagnostics import collection_diagnostics
+
             completed = checkpoint["completed"]
+            summary.update(collection_diagnostics(completed))
             examined = 0
             for run in checkpoint["runs"]:
                 if cancelled():
@@ -176,16 +179,16 @@ def collect(engine, principal, repository_id, collection_id, token=None, client=
                     if examined >= options["max_artifacts"]:
                         summary["artifact_limit_reached"] = True
                         break
-                    examined += 1
                     artifact_id = str(int(artifact["id"]))
                     if artifact_id in completed:
                         continue
+                    examined += 1
                     if cancelled():
                         save(status="cancelled")
                         return
                     status, count = "not_a_report", 0
                     if any(
-                        fnmatch(str(artifact.get("name", "")).lower(), pattern)
+                        fnmatch(str(artifact.get("name", "")).casefold(), pattern.casefold())
                         for pattern in options["artifact_patterns"]
                     ):
                         if artifact.get("expired"):
@@ -270,6 +273,7 @@ def collect(engine, principal, repository_id, collection_id, token=None, client=
                             item["status"] != "processed" for item in completed.values()
                         ),
                     )
+                    summary.update(collection_diagnostics(completed))
                     save(checkpoint=checkpoint, summary=summary)
                 if examined >= options["max_artifacts"]:
                     summary["artifact_limit_reached"] = True
@@ -291,6 +295,7 @@ def collect(engine, principal, repository_id, collection_id, token=None, client=
                     else "no_downloadable_reports"
                 )
             )
+            summary.update(collection_diagnostics(completed))
             save(status=state, summary=summary)
         except CollectionError as error:
             save(

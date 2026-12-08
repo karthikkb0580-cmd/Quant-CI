@@ -13,11 +13,16 @@ class Settings:
     max_upload_bytes: int = 500_000_000
     hard_upload_ceiling_bytes: int = 1_000_000_000
     max_concurrent_jobs: int = 1
+    source_worker_enabled: bool = False
+    source_worker_poll_seconds: int = 3
     cors_origins: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not 0 < self.max_upload_bytes <= self.hard_upload_ceiling_bytes:
             raise ValueError("Invalid upload limits")
+
+        if not 1 <= self.source_worker_poll_seconds <= 60:
+            raise ValueError("Invalid source worker polling interval")
 
         if self.max_concurrent_jobs != 1:
             raise ValueError("Only one concurrent job is supported")
@@ -42,6 +47,8 @@ def get_settings() -> Settings:
     database_url()
     return Settings(
         environment=os.getenv("QUANTCI_ENV", "development"),
+        source_worker_enabled=os.getenv("QUANTCI_SOURCE_WORKER_ENABLED", "false").lower() == "true",
+        source_worker_poll_seconds=int(os.getenv("QUANTCI_SOURCE_WORKER_POLL_SECONDS", "3")),
         max_upload_bytes=int(os.getenv("QUANTCI_MAX_UPLOAD_BYTES", "500000000")),
         max_concurrent_jobs=int(os.getenv("QUANTCI_MAX_CONCURRENT_JOBS", "1")),
         cors_origins=tuple(

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../lib/api";
+import useSourceJob from "./useSourceJob";
 
 export default function useRepositories() {
   const [token, setToken] = useState("");
@@ -10,6 +11,14 @@ export default function useRepositories() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const pending = useRef(null);
+  const sourceAnalysisPending = useRef(false);
+  const [sourceRefreshKey, setSourceRefreshKey] = useState(0);
+
+  const sourceJobState = useSourceJob(
+    detail?.repository?.id,
+    token,
+    sourceRefreshKey,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -160,7 +169,15 @@ export default function useRepositories() {
     authenticatedWithGitHub: session,
 
     repositories,
-    detail,
+    detail: detail
+      ? {
+          ...detail,
+          sourceAnalysis: sourceJobState.report || detail.sourceAnalysis,
+        }
+      : null,
+    sourceJob: sourceJobState.job,
+    sourceJobError: sourceJobState.error,
+    sourceJobLoading: sourceJobState.loading,
     busy,
     error,
     notice,
@@ -282,38 +299,51 @@ export default function useRepositories() {
         await load(detail.repository.id, signal);
       }),
 
-    analyzeSource: () =>
-      run(async (signal) => {
-        const id = detail.repository.id;
+    analyzeSource: async () => {
+      if (sourceAnalysisPending.current || !detail?.repository?.id) {
+        return null;
+      }
 
-        const report = await requestJson(
-          `/api/v1/repositories/${id}/source-analysis`,
-          {
-            method: "POST",
-            signal,
-            timeout: 240000,
-            credentials: "same-origin",
-            headers: {
-              ...authHeaders(),
-              "Content-Type": "application/json",
-            },
-          },
+      sourceAnalysisPending.current = true;
+
+      try {
+        return await run(async (signal) => {
+          const id = detail.repository.id;
+
+          const job = await api(`/${id}/source-jobs`, signal, "POST");
+
+          if (!signal.aborted) {
+            setSourceRefreshKey((current) => current + 1);
+          }
+
+          return job;
+        }, "Repository analysis requested.");
+      } finally {
+        sourceAnalysisPending.current = false;
+      }
+    },
+
+    cancelSourceAnalysis: () =>
+      run(async (signal) => {
+        const id = detail?.repository?.id;
+        const jobId = sourceJobState.job?.id;
+
+        if (!id || !jobId) return null;
+
+        const job = await api(
+          `/${id}/source-jobs/${jobId}/cancel`,
+          signal,
+          "POST",
         );
 
         if (!signal.aborted) {
-          setDetail((current) =>
-            current?.repository.id === id
-              ? {
-                  ...current,
-                  sourceAnalysis: report,
-                  sourceAnalysisError: "",
-                }
-              : current,
-          );
+          setSourceRefreshKey((current) => current + 1);
         }
 
-        return report;
-      }, "Repository source analysis completed."),
+        return job;
+      }, "Cancellation requested."),
+
+    refreshSourceJob: () => setSourceRefreshKey((current) => current + 1),
 
     optimize: (body) =>
       run(async (signal) => {
