@@ -82,7 +82,9 @@ test("register, inspect, configure and revoke with mocked GitHub discovery", asy
   ).toBeVisible();
   await page.getByRole("button", { name: "Readiness", exact: true }).click();
   await expect(
-    page.getByText("More evidence required", { exact: true }),
+    page
+      .locator(".readiness-label")
+      .getByText("More evidence required", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Missing prerequisites" }),

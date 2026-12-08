@@ -26,6 +26,11 @@ export default function useRepositories() {
 
     async function restoreSession() {
       try {
+        const status = await requestJson("/api/v1/auth/session", {
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        if (!status.authenticated || controller.signal.aborted) return;
         const response = await fetch("/api/v1/repositories?limit=100", {
           credentials: "same-origin",
           signal: AbortSignal.any([
