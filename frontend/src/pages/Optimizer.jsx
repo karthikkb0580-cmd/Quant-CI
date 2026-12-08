@@ -5,7 +5,8 @@ export default function Optimizer({ optimizer: state }) {
   const { candidates, result, busy, mode, totalDuration, budgetSeconds } =
     state;
   const imported = mode === "csv";
-  const readOnlySource = imported;
+  const example = mode === "example";
+  const readOnlySource = imported || example;
   const selected = new Set(result?.selected_tests || []);
   const savings =
     result && totalDuration
@@ -32,8 +33,16 @@ export default function Optimizer({ optimizer: state }) {
           >
             Manual tests
           </button>
+          <button aria-pressed={example} onClick={state.loadExample}>
+            Example inputs
+          </button>
         </div>
-        {imported ? (
+        {example ? (
+          <p role="status">
+            Demo inputs: synthetic risk scores and durations. Selection is
+            calculated by the API, not measured from a real CI run.
+          </p>
+        ) : imported ? (
           <p>
             CSV project: <strong>{state.csvName}</strong>. Session data; risk
             scores come from your uploaded history.
@@ -228,9 +237,11 @@ export default function Optimizer({ optimizer: state }) {
             <p className="eyebrow">TEST INVENTORY</p>
             <h2 id="inventory-heading">Your candidates</h2>
             <p>
-              {imported
-                ? "Candidates from your selected CSV project. Risk scores and test IDs are read-only."
-                : "Test identifiers must be unique. No tests are executed here."}
+              {example
+                ? "Demo candidates with synthetic risk scores and duration estimates."
+                : imported
+                  ? "Candidates from your selected CSV project. Risk scores and test IDs are read-only."
+                  : "Test identifiers must be unique. No tests are executed here."}
             </p>
           </div>
           {!readOnlySource && (

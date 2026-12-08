@@ -23,7 +23,7 @@ export default function RepositoryOptimize({ model }) {
             disabled={model.busy || source?.candidates_truncated}
             onClick={() => {
               setCommit(source.commit_sha);
-              setIdentifiers(source.candidates.join("\\n"));
+              setIdentifiers(source.candidates.join("\n"));
 
               if (!budget) {
                 setBudget("60");

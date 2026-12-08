@@ -3,6 +3,47 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
 for (const width of [320, 1440]) {
+  test(`History and Shadow navigation works without a repository at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/app/projects");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Bring your own test context.",
+    );
+    const menu = page.getByRole("button", {
+      name: "Open workspace navigation",
+      exact: true,
+    });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("link", { name: "History", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "History", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "History setup" }),
+    ).toContainText("CI runs and test outcomes");
+    await page.getByRole("button", { name: "Shadow", exact: true }).click();
+    await expect(page).toHaveURL(/tab=Shadow/);
+    await page.reload();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Shadow evaluation",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Owner credential")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
+for (const width of [320, 1440]) {
   test(`repository onboarding is accessible at ${width}px`, async ({
     page,
   }) => {
@@ -77,6 +118,17 @@ test("register, inspect, configure and revoke with mocked GitHub discovery", asy
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(
+    page.getByText("No CI reports yet. Connect the workflow in Integration."),
+  ).toBeVisible();
+  const selector = page.getByLabel("Selected repository");
+  const repositoryId = await selector.inputValue();
+  await selector.selectOption("");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "History", exact: true }),
+  ).toBeVisible();
+  await selector.selectOption(repositoryId);
+  await expect(page).toHaveURL(/tab=History/);
   await expect(
     page.getByText("No CI reports yet. Connect the workflow in Integration."),
   ).toBeVisible();

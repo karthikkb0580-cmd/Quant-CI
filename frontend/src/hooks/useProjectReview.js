@@ -27,5 +27,10 @@ export default function useProjectReview() {
     setReport(data);
   }
 
-  return { session, report, reviewUpload, accept };
+  function clear() {
+    setSession(null);
+    setReport(null);
+  }
+
+  return { session, report, reviewUpload, accept, clear };
 }

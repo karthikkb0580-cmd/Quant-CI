@@ -33,4 +33,8 @@ Hosted checks in `tests/production` are deliberately separate. The existing Veri
 
 ## Maintenance
 
+Presentation follow-up: [Jury walkthrough](JURY_DEMO.md) documents opt-in labeled example inputs and their limitations. Fixed discovered-test newline handling, stale source reports after failed replacement, and old repository details remaining after a different repository fails to load. 79 frontend tests passed; source and optimizer API behavior was manually verified in the browser. The latest full backend run was blocked by automatic approval review's account usage limit. These examples do not seed repository history or shadow evaluations.
+
+History and Shadow navigation follow-up (8 December): History now has a desktop/mobile sidebar entry. Both sections remain visible before workspace connection or repository selection, with setup guidance instead of placeholder results. Selecting a repository preserves the current section. Source review does not create CI history or shadow evidence. Frontend validation: 75 unit tests, lint, formatting, and build passed. Browser coverage: 25 scenarios passed on the full run; the remaining mobile navigation scenario passed after correcting the test's page-load wait. Real authenticated repository navigation was checked on the isolated PostgreSQL API; no reports were added to the persistent workspace.
+
 Keep fixes tied to reproducible failures. Preserve test isolation, update this runbook with changed commands, and retain explicit distinction between local verification and deployment. Architecture rules are recorded in AGENTS.md; broad automated architecture enforcement is not yet implemented.
