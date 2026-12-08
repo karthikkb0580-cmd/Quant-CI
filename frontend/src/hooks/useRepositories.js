@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../lib/api";
+import { requestSourceAnalysis } from "../lib/sourceAnalysis";
 
 export default function useRepositories() {
   const [token, setToken] = useState("");
@@ -10,6 +11,7 @@ export default function useRepositories() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const pending = useRef(null);
+  const sourceAnalysisPending = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -282,38 +284,55 @@ export default function useRepositories() {
         await load(detail.repository.id, signal);
       }),
 
-    analyzeSource: () =>
-      run(async (signal) => {
-        const id = detail.repository.id;
+    analyzeSource: async () => {
+      if (sourceAnalysisPending.current || !detail?.repository?.id) {
+        return null;
+      }
 
-        const report = await requestJson(
-          `/api/v1/repositories/${id}/source-analysis`,
-          {
-            method: "POST",
-            signal,
-            timeout: 240000,
-            credentials: "same-origin",
-            headers: {
-              ...authHeaders(),
-              "Content-Type": "application/json",
+      sourceAnalysisPending.current = true;
+
+      try {
+        return await run(async (signal) => {
+          const id = detail.repository.id;
+
+          const report = await requestSourceAnalysis(
+            `/api/v1/repositories/${id}/source-analysis`,
+            {
+              method: "POST",
+              signal,
+              credentials: "same-origin",
+              headers: {
+                ...authHeaders(),
+                "Content-Type": "application/json",
+              },
             },
-          },
-        );
-
-        if (!signal.aborted) {
-          setDetail((current) =>
-            current?.repository.id === id
-              ? {
-                  ...current,
-                  sourceAnalysis: report,
-                  sourceAnalysisError: "",
-                }
-              : current,
+            ({ attempt, maxRetries, delay }) => {
+              if (!signal.aborted) {
+                setNotice(
+                  `Analysis worker busy. Retry ${attempt}/${maxRetries} in ${delay} seconds.`,
+                );
+              }
+            },
           );
-        }
 
-        return report;
-      }, "Repository source analysis completed."),
+          if (!signal.aborted) {
+            setDetail((current) =>
+              current?.repository.id === id
+                ? {
+                    ...current,
+                    sourceAnalysis: report,
+                    sourceAnalysisError: "",
+                  }
+                : current,
+            );
+          }
+
+          return report;
+        }, "Repository source analysis completed.");
+      } finally {
+        sourceAnalysisPending.current = false;
+      }
+    },
 
     optimize: (body) =>
       run(async (signal) => {

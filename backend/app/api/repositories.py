@@ -1,4 +1,3 @@
-import asyncio
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -60,6 +59,11 @@ from backend.app.intelligence.github import (
     clone_public_repository,
 )
 from backend.app.intelligence.project_review import review_project
+from backend.app.intelligence.source_executor import (
+    SourceAnalysisFailure,
+    SourceAnalysisTimeout,
+    execute_source_analysis,
+)
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 User = Annotated[Principal, Depends(authenticate)]
@@ -181,17 +185,20 @@ async def analyze_repository_source(
 
     if lock.locked():
         raise HTTPException(
-            429,
-            "Another source analysis is running. Please retry.",
+            status_code=429,
+            detail="The analysis worker is busy. Please retry in 30 seconds.",
+            headers={"Retry-After": "30"},
         )
 
     async with lock:
         try:
-            report = await asyncio.to_thread(
-                build_source_analysis,
+            report = await execute_source_analysis(
                 repository["url"],
+                timeout=210,
             )
-        except (GitHubImportError, ValueError) as failure:
+        except SourceAnalysisTimeout as failure:
+            raise HTTPException(504, str(failure)) from failure
+        except SourceAnalysisFailure as failure:
             raise HTTPException(422, str(failure)) from failure
 
         with engine.begin() as connection:

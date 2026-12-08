@@ -1,4 +1,4 @@
-﻿const metric = (value) =>
+const metric = (value) =>
   typeof value === "number" ? value.toLocaleString() : "Not available";
 
 export default function SourceEvidence({ model, tab }) {
@@ -34,6 +34,12 @@ export default function SourceEvidence({ model, tab }) {
         <p>
           Automatic source analysis currently supports verified public
           repositories.
+        </p>
+      )}
+
+      {model.busy && model.notice?.startsWith("Analysis worker busy.") && (
+        <p className="repository-note" role="status" aria-live="polite">
+          {model.notice}
         </p>
       )}
 

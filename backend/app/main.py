@@ -26,6 +26,7 @@ from backend.app.api.static_analysis import router as static_analysis_router
 from backend.app.api.test_discovery import router as test_discovery_router
 from backend.app.api.test_impact import router as test_impact_router
 from backend.app.api.uploads import router as uploads_router
+from backend.app.api.worker_status import router as worker_status_router
 from backend.app.continuous.limits import RepositoryBodyLimit
 from backend.app.core.config import Settings, get_settings
 from backend.app.uploads.storage import UploadStore
@@ -175,6 +176,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(
         health_router,
+        prefix="/api/v1",
+    )
+
+    app.include_router(
+        worker_status_router,
         prefix="/api/v1",
     )
 
