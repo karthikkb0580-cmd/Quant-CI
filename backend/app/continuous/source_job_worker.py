@@ -100,6 +100,8 @@ async def process_source_job(engine, job):
     except asyncio.CancelledError:
         raise
 
+fix/readiness-shadow-evaluation
+ main
     except Exception as error:  # noqa: BLE001
         logger.error(
             "Source job failed: %s",
@@ -152,6 +154,9 @@ async def source_job_worker(engine, upload_lock, poll_seconds=3):
         except asyncio.CancelledError:
             raise
 
+fix/readiness-shadow-evaluation
+
+main
         except Exception as error:  # noqa: BLE001
             logger.error(
                 "Background worker error: %s",
