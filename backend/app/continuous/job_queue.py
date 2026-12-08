@@ -1,10 +1,9 @@
-﻿from datetime import timedelta
+from datetime import timedelta
 from uuid import uuid4
 
 from sqlalchemy import case, func, select, update
 
 from backend.app.continuous.job_tables import background_jobs
-
 
 jobs = background_jobs
 
@@ -79,22 +78,26 @@ def claim_next_job(connection, lease_seconds=300):
 
     now = database_now(connection)
 
-    result = connection.execute(
-        update(jobs)
-        .where(
-            jobs.c.id == candidate,
-            jobs.c.status == "queued",
+    result = (
+        connection.execute(
+            update(jobs)
+            .where(
+                jobs.c.id == candidate,
+                jobs.c.status == "queued",
+            )
+            .values(
+                status="running",
+                attempts=jobs.c.attempts + 1,
+                lease_token=uuid4(),
+                lease_expires_at=now + timedelta(seconds=lease_seconds),
+                updated_at=now,
+                error_code=None,
+            )
+            .returning(*jobs.c)
         )
-        .values(
-            status="running",
-            attempts=jobs.c.attempts + 1,
-            lease_token=uuid4(),
-            lease_expires_at=now + timedelta(seconds=lease_seconds),
-            updated_at=now,
-            error_code=None,
-        )
-        .returning(*jobs.c)
-    ).mappings().one_or_none()
+        .mappings()
+        .one_or_none()
+    )
 
     return dict(result) if result else None
 
@@ -147,11 +150,7 @@ def fail_job(
 
     cancelled = jobs.c.cancel_requested.is_(True)
 
-    retry = (
-        jobs.c.attempts < jobs.c.max_attempts
-        if retryable
-        else False
-    )
+    retry = jobs.c.attempts < jobs.c.max_attempts if retryable else False
 
     result = connection.execute(
         update(jobs)

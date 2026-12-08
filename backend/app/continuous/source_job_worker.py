@@ -18,7 +18,6 @@ from backend.app.intelligence.source_executor import (
     execute_source_analysis,
 )
 
-
 logger = logging.getLogger("quantci")
 
 
@@ -101,8 +100,8 @@ async def process_source_job(engine, job):
     except asyncio.CancelledError:
         raise
 
-    # Keep the job boundary resilient to unexpected failures, record them, and
-    # allow the worker loop to continue processing subsequent jobs.
+fix/readiness-shadow-evaluation
+ main
     except Exception as error:  # noqa: BLE001
         logger.error(
             "Source job failed: %s",
@@ -155,8 +154,9 @@ async def source_job_worker(engine, upload_lock, poll_seconds=3):
         except asyncio.CancelledError:
             raise
 
-        # This is the worker's top-level recovery boundary: log unexpected
-        # failures and keep polling rather than silently terminating the task.
+fix/readiness-shadow-evaluation
+
+main
         except Exception as error:  # noqa: BLE001
             logger.error(
                 "Background worker error: %s",

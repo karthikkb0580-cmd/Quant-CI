@@ -1,7 +1,6 @@
-﻿from contextlib import contextmanager
+from contextlib import contextmanager
 
 from sqlalchemy import text
-
 
 SOURCE_WORKER_LOCK = 817430503
 

@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import sys
 
 from backend.app.intelligence.source_executor import terminate_process
@@ -34,8 +34,10 @@ def test_completed_process_cleanup():
 
     asyncio.run(run())
 
+
 def test_source_analysis_timeout(monkeypatch):
     import pytest
+
     from backend.app.intelligence import source_executor
 
     original = asyncio.create_subprocess_exec

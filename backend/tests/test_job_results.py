@@ -14,8 +14,6 @@ from backend.app.continuous.job_submission import submit_source_job
 from backend.app.continuous.job_tables import background_jobs
 from backend.app.continuous.tables import credentials, repositories
 
-
-
 REPORT = {
     "commit_sha": "a" * 40,
     "candidate_count": 2,
@@ -45,14 +43,10 @@ def test_publish_result(postgres, running_job):
     job, url = running_job
 
     with postgres.begin() as connection:
-        assert publish_source_result(
-            connection, job, url, REPORT
-        )
+        assert publish_source_result(connection, job, url, REPORT)
 
         status = connection.scalar(
-            select(background_jobs.c.status).where(
-                background_jobs.c.id == job["id"]
-            )
+            select(background_jobs.c.status).where(background_jobs.c.id == job["id"])
         )
 
         report = connection.scalar(
@@ -69,13 +63,9 @@ def test_reject_duplicate_publication(postgres, running_job):
     job, url = running_job
 
     with postgres.begin() as connection:
-        assert publish_source_result(
-            connection, job, url, REPORT
-        )
+        assert publish_source_result(connection, job, url, REPORT)
 
-        assert not publish_source_result(
-            connection, job, url, REPORT
-        )
+        assert not publish_source_result(connection, job, url, REPORT)
 
 
 def test_expired_worker_cannot_publish(postgres, running_job):
@@ -85,14 +75,10 @@ def test_expired_worker_cannot_publish(postgres, running_job):
         connection.execute(
             update(background_jobs)
             .where(background_jobs.c.id == job["id"])
-            .values(
-                lease_expires_at=utcnow() - timedelta(seconds=1)
-            )
+            .values(lease_expires_at=utcnow() - timedelta(seconds=1))
         )
 
-        assert not publish_source_result(
-            connection, job, url, REPORT
-        )
+        assert not publish_source_result(connection, job, url, REPORT)
 
 
 def test_cancelled_worker_cannot_publish(postgres, running_job):
@@ -105,9 +91,7 @@ def test_cancelled_worker_cannot_publish(postgres, running_job):
             .values(cancel_requested=True)
         )
 
-        assert not publish_source_result(
-            connection, job, url, REPORT
-        )
+        assert not publish_source_result(connection, job, url, REPORT)
 
 
 def test_revoked_worker_cannot_publish(postgres, running_job):
@@ -121,9 +105,7 @@ def test_revoked_worker_cannot_publish(postgres, running_job):
         )
 
         with pytest.raises(HTTPException):
-            publish_source_result(
-                connection, job, url, REPORT
-            )
+            publish_source_result(connection, job, url, REPORT)
 
 
 def test_changed_repository_cannot_publish(postgres, running_job):
@@ -137,9 +119,7 @@ def test_changed_repository_cannot_publish(postgres, running_job):
         )
 
         with pytest.raises(HTTPException):
-            publish_source_result(
-                connection, job, url, REPORT
-            )
+            publish_source_result(connection, job, url, REPORT)
 
 
 def test_private_repository_cannot_submit(postgres, identity):
@@ -165,11 +145,8 @@ def test_private_repository_cannot_submit(postgres, identity):
 def test_invalid_report(postgres, running_job):
     job, url = running_job
 
-    with postgres.begin() as connection:
-        with pytest.raises(ValueError):
-            publish_source_result(
-                connection, job, url, {}
-            )
+    with postgres.begin() as connection, pytest.raises(ValueError):
+        publish_source_result(connection, job, url, {})
 
 
 def test_visibility_change_blocks_publication(postgres, running_job):
@@ -183,6 +160,4 @@ def test_visibility_change_blocks_publication(postgres, running_job):
         )
 
         with pytest.raises(HTTPException):
-            publish_source_result(
-                connection, job, url, REPORT
-            )
+            publish_source_result(connection, job, url, REPORT)

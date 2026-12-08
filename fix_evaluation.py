@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 changes = {}
 
@@ -31,7 +31,7 @@ end = content.index("        item = {", start)
 
 changes[analytics] = (
     content[:start]
-    + '''        limitations = []
+    + """        limitations = []
 
         if not run["complete"]:
             limitations.append("Incomplete execution report")
@@ -72,28 +72,28 @@ changes[analytics] = (
             )
 
         valid = not limitations
-'''
+"""
     + content[end:]
 )
 
 replace(
     analytics,
-    '''            "limitation": None
+    """            "limitation": None
             if valid
-            else "Requires a complete, temporally matched full-suite report with resolved passed/failed outcomes",''',
-    '''            "limitation": "; ".join(limitations) if limitations else None,''',
+            else "Requires a complete, temporally matched full-suite report with resolved passed/failed outcomes",""",
+    """            "limitation": "; ".join(limitations) if limitations else None,""",
 )
 
 statistics = "backend/app/continuous/statistics.py"
 
 content = read(statistics)
 
-start = content.index('    reasons = []', content.index("def readiness("))
-end = content.index('    return {', start)
+start = content.index("    reasons = []", content.index("def readiness("))
+end = content.index("    return {", start)
 
 changes[statistics] = (
     content[:start]
-    + '''    reasons = []
+    + """    reasons = []
 
     required_failures = max(
         20,
@@ -179,7 +179,7 @@ changes[statistics] = (
     else:
         state = "ready_for_selective_testing"
 
-'''
+"""
     + content[end:]
 )
 
@@ -187,10 +187,10 @@ page = "frontend/src/pages/Repositories.jsx"
 
 replace(
     page,
-    '''function Readiness({ detail, setTab }) {
+    """function Readiness({ detail, setTab }) {
   const { readiness, analytics } = detail;
-  return (''',
-    '''function Readiness({ detail, setTab }) {
+  return (""",
+    """function Readiness({ detail, setTab }) {
   const { readiness, analytics } = detail;
 
   const requiredFailures = Math.max(
@@ -241,7 +241,7 @@ replace(
     (item) => item.value != null && item.value >= item.target,
   ).length;
 
-  return (''',
+  return (""",
 )
 
 content = read(page)
@@ -258,7 +258,7 @@ end = content.index(
 
 changes[page] = (
     content[:start]
-    + '''      <h3>Evidence requirements</h3>
+    + """      <h3>Evidence requirements</h3>
 
       <p>
         {completed} of {requirements.length} numerical evidence
@@ -308,15 +308,15 @@ changes[page] = (
         but do not prove complete full-suite execution.
       </p>
 
-'''
+"""
     + content[end:]
 )
 
 replace(
     page,
-    '''function Shadow({ detail }) {
-  const { analytics } = detail;''',
-    '''function Shadow({ detail, setTab }) {
+    """function Shadow({ detail }) {
+  const { analytics } = detail;""",
+    """function Shadow({ detail, setTab }) {
   const { analytics } = detail;
 
   const evaluated = analytics.items.filter(
@@ -330,14 +330,14 @@ replace(
   const estimatedReduction = reductions.length
     ? reductions.reduce((sum, value) => sum + value, 0) /
       reductions.length
-    : null;''',
+    : null;""",
 )
 
 replace(
     page,
-    '''          <span>Evaluated runs</span>
-        </div>''',
-    '''          <span>Evaluated runs</span>
+    """          <span>Evaluated runs</span>
+        </div>""",
+    """          <span>Evaluated runs</span>
         </div>
 
         <div>
@@ -365,22 +365,22 @@ replace(
         <div>
           <strong>{percent(estimatedReduction)}</strong>
           <span>Mean estimated runtime reduction</span>
-        </div>''',
+        </div>""",
 )
 
 replace(
     page,
-    '''            Run the trusted CI workflow in shadow mode to begin evaluating
-            recommendations.''',
-    '''            Run the trusted CI workflow in shadow mode.
+    """            Run the trusted CI workflow in shadow mode to begin evaluating
+            recommendations.""",
+    """            Run the trusted CI workflow in shadow mode.
             Imported historical reports and static source analysis
-            cannot substitute for matched execution evidence.''',
+            cannot substitute for matched execution evidence.""",
 )
 
 replace(
     page,
-    '''      {analytics.items.length ? (''',
-    '''      <p className="repository-note">
+    """      {analytics.items.length ? (""",
+    """      <p className="repository-note">
         Estimated runtime reduction is based on test-duration estimates.
         Actual CI wall-clock savings are not measured by shadow execution.
       </p>
@@ -401,15 +401,15 @@ replace(
         </button>
       </div>
 
-      {analytics.items.length ? (''',
+      {analytics.items.length ? (""",
 )
 
 replace(
     page,
-    '''{tab === "Shadow" && <Shadow detail={detail} />}''',
-    '''{tab === "Shadow" && (
+    """{tab === "Shadow" && <Shadow detail={detail} />}""",
+    """{tab === "Shadow" && (
               <Shadow detail={detail} setTab={setTab} />
-            )}''',
+            )}""",
 )
 
 for path, content in changes.items():

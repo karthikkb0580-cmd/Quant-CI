@@ -1,4 +1,4 @@
-﻿from backend.app.intelligence.candidate_pagination import paginate_candidates
+from backend.app.intelligence.candidate_pagination import paginate_candidates
 
 
 def make_report(count=2833):

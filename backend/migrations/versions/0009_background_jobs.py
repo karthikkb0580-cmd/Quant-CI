@@ -1,7 +1,6 @@
-﻿import sqlalchemy as sa
+import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects.postgresql import JSONB
-
 
 revision = "0009_background_jobs"
 down_revision = "0008_source_analysis"

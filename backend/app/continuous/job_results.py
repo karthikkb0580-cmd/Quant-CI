@@ -1,11 +1,10 @@
-﻿from fastapi import HTTPException
-from sqlalchemy import func, select, update
+from fastapi import HTTPException
+from sqlalchemy import func, update
 
 from backend.app.continuous.job_auth import validate_job_credential
 from backend.app.continuous.job_queue import database_now
 from backend.app.continuous.job_tables import background_jobs
 from backend.app.continuous.tables import repositories
-
 
 jobs = background_jobs
 

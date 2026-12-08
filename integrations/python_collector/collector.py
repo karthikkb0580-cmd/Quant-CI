@@ -188,7 +188,9 @@ def collect(engine, principal, repository_id, collection_id, token=None, client=
                         return
                     status, count = "not_a_report", 0
                     if any(
-                        fnmatch(str(artifact.get("name", "")).casefold(), pattern.casefold())
+                        fnmatch(
+                            str(artifact.get("name", "")).casefold(), pattern.casefold()
+                        )
                         for pattern in options["artifact_patterns"]
                     ):
                         if artifact.get("expired"):

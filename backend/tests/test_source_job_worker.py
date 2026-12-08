@@ -1,14 +1,13 @@
-﻿import asyncio
+import asyncio
 from unittest.mock import AsyncMock
 
 from sqlalchemy import select, update
 
 from backend.app.continuous import source_job_worker as worker
+from backend.app.continuous.auth import utcnow
 from backend.app.continuous.job_submission import submit_source_job
 from backend.app.continuous.job_tables import background_jobs
 from backend.app.continuous.tables import credentials, repositories
-from backend.app.continuous.auth import utcnow
-
 
 REPORT = {
     "commit_sha": "b" * 40,
@@ -39,10 +38,10 @@ def read_job(postgres, job_id):
     with postgres.connect() as connection:
         return dict(
             connection.execute(
-                select(background_jobs).where(
-                    background_jobs.c.id == job_id
-                )
-            ).mappings().one()
+                select(background_jobs).where(background_jobs.c.id == job_id)
+            )
+            .mappings()
+            .one()
         )
 
 
@@ -57,9 +56,7 @@ def test_worker_success(postgres, identity, monkeypatch):
         executor,
     )
 
-    assert asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert asyncio.run(worker.process_source_job(postgres, job))
 
     current = read_job(postgres, job["id"])
 
@@ -84,14 +81,10 @@ def test_worker_timeout(postgres, identity, monkeypatch):
     monkeypatch.setattr(
         worker,
         "execute_source_analysis",
-        AsyncMock(
-            side_effect=worker.SourceAnalysisTimeout("Timeout")
-        ),
+        AsyncMock(side_effect=worker.SourceAnalysisTimeout("Timeout")),
     )
 
-    assert not asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert not asyncio.run(worker.process_source_job(postgres, job))
 
     current = read_job(postgres, job["id"])
 
@@ -106,14 +99,10 @@ def test_worker_permanent_failure(postgres, identity, monkeypatch):
     monkeypatch.setattr(
         worker,
         "execute_source_analysis",
-        AsyncMock(
-            side_effect=worker.SourceAnalysisFailure("Failed")
-        ),
+        AsyncMock(side_effect=worker.SourceAnalysisFailure("Failed")),
     )
 
-    assert not asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert not asyncio.run(worker.process_source_job(postgres, job))
 
     current = read_job(postgres, job["id"])
 
@@ -139,9 +128,7 @@ def test_worker_revoked_credential(postgres, identity, monkeypatch):
         executor,
     )
 
-    assert not asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert not asyncio.run(worker.process_source_job(postgres, job))
 
     executor.assert_not_awaited()
 
@@ -160,9 +147,7 @@ def test_worker_unexpected_failure(postgres, identity, monkeypatch):
         AsyncMock(side_effect=RuntimeError("Unexpected failure")),
     )
 
-    assert not asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert not asyncio.run(worker.process_source_job(postgres, job))
 
     current = read_job(postgres, job["id"])
 
@@ -189,9 +174,7 @@ def test_worker_cancelled_publication(postgres, identity, monkeypatch):
         execute,
     )
 
-    assert not asyncio.run(
-        worker.process_source_job(postgres, job)
-    )
+    assert not asyncio.run(worker.process_source_job(postgres, job))
 
     current = read_job(postgres, job["id"])
 

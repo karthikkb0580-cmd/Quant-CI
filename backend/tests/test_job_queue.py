@@ -1,4 +1,4 @@
-﻿from datetime import timedelta
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
@@ -43,9 +43,7 @@ def queued_job(postgres):
         )
 
         credential_id = connection.scalar(
-            select(credentials.c.id).where(
-                credentials.c.owner_id == owner_id
-            )
+            select(credentials.c.id).where(credentials.c.owner_id == owner_id)
         )
 
         connection.execute(
@@ -85,20 +83,20 @@ def queued_job(postgres):
 
 
 def read_job(connection, job_id):
-    return connection.execute(
-        select(background_jobs).where(
-            background_jobs.c.id == job_id
+    return (
+        connection.execute(
+            select(background_jobs).where(background_jobs.c.id == job_id)
         )
-    ).mappings().one()
+        .mappings()
+        .one()
+    )
 
 
 def expire_job(connection, job_id):
     connection.execute(
         update(background_jobs)
         .where(background_jobs.c.id == job_id)
-        .values(
-            lease_expires_at=utcnow() - timedelta(seconds=10)
-        )
+        .values(lease_expires_at=utcnow() - timedelta(seconds=10))
     )
 
 
@@ -284,6 +282,5 @@ def test_expired_lease_cannot_renew(postgres, queued_job):
 
 
 def test_invalid_lease_duration(postgres):
-    with postgres.begin() as connection:
-        with pytest.raises(ValueError):
-            claim_next_job(connection, lease_seconds=0)
+    with postgres.begin() as connection, pytest.raises(ValueError):
+        claim_next_job(connection, lease_seconds=0)

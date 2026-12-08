@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import select, update
+from sqlalchemy import update
 
 from backend.app.continuous.auth import (
     Principal,
@@ -18,20 +18,15 @@ from backend.app.continuous.job_submission import (
 )
 from backend.app.continuous.tables import (
     credentials,
-    owners,
     repositories,
 )
-
-
 
 
 def test_submit_job(postgres, identity):
     principal, repository_id = identity
 
     with postgres.begin() as connection:
-        job, created = submit_source_job(
-            connection, principal, repository_id
-        )
+        job, created = submit_source_job(connection, principal, repository_id)
 
         assert created
         assert job["status"] == "queued"
@@ -42,15 +37,11 @@ def test_duplicate_submission(postgres, identity):
     principal, repository_id = identity
 
     with postgres.begin() as connection:
-        first, created = submit_source_job(
-            connection, principal, repository_id
-        )
+        first, created = submit_source_job(connection, principal, repository_id)
 
         assert created
 
-        second, created = submit_source_job(
-            connection, principal, repository_id
-        )
+        second, created = submit_source_job(connection, principal, repository_id)
 
         assert not created
         assert first["id"] == second["id"]
@@ -60,9 +51,7 @@ def test_read_job(postgres, identity):
     principal, repository_id = identity
 
     with postgres.begin() as connection:
-        job, _ = submit_source_job(
-            connection, principal, repository_id
-        )
+        job, _ = submit_source_job(connection, principal, repository_id)
 
         result = get_source_job(
             connection,
@@ -78,12 +67,15 @@ def test_unknown_job(postgres, identity):
     principal, repository_id = identity
 
     with postgres.begin() as connection:
-        assert get_source_job(
-            connection,
-            principal,
-            repository_id,
-            uuid4(),
-        ) is None
+        assert (
+            get_source_job(
+                connection,
+                principal,
+                repository_id,
+                uuid4(),
+            )
+            is None
+        )
 
 
 def test_revoked_credential(postgres, identity):
@@ -97,9 +89,7 @@ def test_revoked_credential(postgres, identity):
         )
 
         with pytest.raises(HTTPException) as error:
-            submit_source_job(
-                connection, principal, repository_id
-            )
+            submit_source_job(connection, principal, repository_id)
 
         assert error.value.status_code == 403
 
@@ -118,9 +108,7 @@ def test_expired_credential(postgres, identity):
         )
 
         with pytest.raises(HTTPException) as error:
-            submit_source_job(
-                connection, principal, repository_id
-            )
+            submit_source_job(connection, principal, repository_id)
 
         assert error.value.status_code == 403
 
@@ -151,9 +139,7 @@ def test_archived_repository(postgres, identity):
         )
 
         with pytest.raises(HTTPException) as error:
-            submit_source_job(
-                connection, principal, repository_id
-            )
+            submit_source_job(connection, principal, repository_id)
 
         assert error.value.status_code == 409
 
@@ -177,9 +163,7 @@ def test_non_owner_credential(postgres, identity):
         )
 
         with pytest.raises(HTTPException) as error:
-            submit_source_job(
-                connection, reader, repository_id
-            )
+            submit_source_job(connection, reader, repository_id)
 
         assert error.value.status_code == 403
 
@@ -188,9 +172,7 @@ def test_public_response_hides_internal_fields(postgres, identity):
     principal, repository_id = identity
 
     with postgres.begin() as connection:
-        job, _ = submit_source_job(
-            connection, principal, repository_id
-        )
+        job, _ = submit_source_job(connection, principal, repository_id)
 
         response = public_job_view(job)
 

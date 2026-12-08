@@ -8,7 +8,6 @@ from backend.app.continuous.job_queue import database_now
 from backend.app.continuous.job_results import validate_source_repository
 from backend.app.continuous.job_tables import background_jobs
 
-
 jobs = background_jobs
 
 
@@ -46,21 +45,23 @@ def submit_source_job(connection, principal, repository_id):
         .returning(*jobs.c)
     )
 
-    created = connection.execute(
-        statement
-    ).mappings().one_or_none()
+    created = connection.execute(statement).mappings().one_or_none()
 
     if created is not None:
         return dict(created), True
 
-    existing = connection.execute(
-        select(jobs).where(
-            jobs.c.owner_id == principal.owner_id,
-            jobs.c.repository_id == repository_id,
-            jobs.c.job_type == "source_analysis",
-            jobs.c.status.in_(["queued", "running"]),
+    existing = (
+        connection.execute(
+            select(jobs).where(
+                jobs.c.owner_id == principal.owner_id,
+                jobs.c.repository_id == repository_id,
+                jobs.c.job_type == "source_analysis",
+                jobs.c.status.in_(["queued", "running"]),
+            )
         )
-    ).mappings().one_or_none()
+        .mappings()
+        .one_or_none()
+    )
 
     if existing is None:
         raise RuntimeError("Concurrent job state changed; retry submission")
@@ -78,14 +79,18 @@ def get_source_job(connection, principal, repository_id, job_id):
         repository_id,
     )
 
-    record = connection.execute(
-        select(jobs).where(
-            jobs.c.id == job_id,
-            jobs.c.owner_id == principal.owner_id,
-            jobs.c.repository_id == repository_id,
-            jobs.c.job_type == "source_analysis",
+    record = (
+        connection.execute(
+            select(jobs).where(
+                jobs.c.id == job_id,
+                jobs.c.owner_id == principal.owner_id,
+                jobs.c.repository_id == repository_id,
+                jobs.c.job_type == "source_analysis",
+            )
         )
-    ).mappings().one_or_none()
+        .mappings()
+        .one_or_none()
+    )
 
     return dict(record) if record is not None else None
 

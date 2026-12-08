@@ -1,4 +1,4 @@
-﻿def paginate_candidates(report, offset=0, limit=100, search=""):
+def paginate_candidates(report, offset=0, limit=100, search=""):
     candidates = report.get("candidates") or []
     query = search.strip().casefold()
 
@@ -12,7 +12,7 @@
 
     return {
         "commit_sha": report.get("commit_sha"),
-        "items": filtered[offset:offset + limit],
+        "items": filtered[offset : offset + limit],
         "offset": offset,
         "limit": limit,
         "total": total,

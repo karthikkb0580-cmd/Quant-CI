@@ -1,4 +1,4 @@
-﻿from fastapi import HTTPException
+from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from backend.app.continuous.auth import Principal, repository_access
@@ -11,17 +11,21 @@ def validate_job_credential(
     credential_id,
     repository_id,
 ):
-    record = connection.execute(
-        select(credentials)
-        .where(
-            credentials.c.id == credential_id,
-            credentials.c.owner_id == owner_id,
-            credentials.c.repository_id.is_(None),
-            credentials.c.revoked_at.is_(None),
-            credentials.c.expires_at > func.clock_timestamp(),
+    record = (
+        connection.execute(
+            select(credentials)
+            .where(
+                credentials.c.id == credential_id,
+                credentials.c.owner_id == owner_id,
+                credentials.c.repository_id.is_(None),
+                credentials.c.revoked_at.is_(None),
+                credentials.c.expires_at > func.clock_timestamp(),
+            )
+            .with_for_update()
         )
-        .with_for_update()
-    ).mappings().one_or_none()
+        .mappings()
+        .one_or_none()
+    )
 
     if record is None:
         raise HTTPException(403, "Background job authorization failed")

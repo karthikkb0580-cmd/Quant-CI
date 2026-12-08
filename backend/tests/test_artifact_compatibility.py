@@ -1,4 +1,4 @@
-﻿import io
+import io
 from zipfile import ZipFile
 
 import pytest
@@ -25,10 +25,12 @@ VALID_REPORT = """
 
 
 def test_mixed_xml_archive():
-    content = archive({
-        "metadata.xml": "<metadata><version>1</version></metadata>",
-        "junit.xml": VALID_REPORT,
-    })
+    content = archive(
+        {
+            "metadata.xml": "<metadata><version>1</version></metadata>",
+            "junit.xml": VALID_REPORT,
+        }
+    )
 
     result = list(reports(content))
 
@@ -37,35 +39,43 @@ def test_mixed_xml_archive():
 
 
 def test_non_junit_archive():
-    content = archive({
-        "metadata.xml": "<metadata/>",
-    })
+    content = archive(
+        {
+            "metadata.xml": "<metadata/>",
+        }
+    )
 
     assert list(reports(content)) == []
 
 
 def test_malformed_xml_rejected():
-    content = archive({
-        "invalid.xml": "<testsuite>",
-    })
+    content = archive(
+        {
+            "invalid.xml": "<testsuite>",
+        }
+    )
 
     with pytest.raises(CollectionError):
         list(reports(content))
 
 
 def test_unsafe_path_rejected():
-    content = archive({
-        "../junit.xml": VALID_REPORT,
-    })
+    content = archive(
+        {
+            "../junit.xml": VALID_REPORT,
+        }
+    )
 
     with pytest.raises(CollectionError):
         list(reports(content))
 
 
 def test_unsafe_xml_rejected():
-    content = archive({
-        "junit.xml": '<!DOCTYPE testsuite [<!ENTITY x "unsafe">]><testsuite>&x;</testsuite>',
-    })
+    content = archive(
+        {
+            "junit.xml": '<!DOCTYPE testsuite [<!ENTITY x "unsafe">]><testsuite>&x;</testsuite>',
+        }
+    )
 
     with pytest.raises(CollectionError):
         list(reports(content))

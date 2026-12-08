@@ -47,8 +47,13 @@ def get_settings() -> Settings:
     database_url()
     return Settings(
         environment=os.getenv("QUANTCI_ENV", "development"),
-        source_worker_enabled=os.getenv("QUANTCI_SOURCE_WORKER_ENABLED", "false").lower() == "true",
-        source_worker_poll_seconds=int(os.getenv("QUANTCI_SOURCE_WORKER_POLL_SECONDS", "3")),
+        source_worker_enabled=os.getenv(
+            "QUANTCI_SOURCE_WORKER_ENABLED", "false"
+        ).lower()
+        == "true",
+        source_worker_poll_seconds=int(
+            os.getenv("QUANTCI_SOURCE_WORKER_POLL_SECONDS", "3")
+        ),
         max_upload_bytes=int(os.getenv("QUANTCI_MAX_UPLOAD_BYTES", "500000000")),
         max_concurrent_jobs=int(os.getenv("QUANTCI_MAX_CONCURRENT_JOBS", "1")),
         cors_origins=tuple(
