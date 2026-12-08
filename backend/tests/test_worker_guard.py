@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.continuous.worker_guard import source_worker_guard
 
@@ -25,10 +25,9 @@ def test_worker_lock_released(postgres):
 
 
 def test_worker_lock_released_after_failure(postgres):
-    with pytest.raises(RuntimeError):
-        with source_worker_guard(postgres) as acquired:
-            assert acquired
-            raise RuntimeError("Simulated worker failure")
+    with pytest.raises(RuntimeError), source_worker_guard(postgres) as acquired:
+        assert acquired
+        raise RuntimeError("Simulated worker failure")
 
     with source_worker_guard(postgres) as acquired:
         assert acquired

@@ -101,7 +101,9 @@ async def process_source_job(engine, job):
     except asyncio.CancelledError:
         raise
 
-    except Exception as error:
+    # Keep the job boundary resilient to unexpected failures, record them, and
+    # allow the worker loop to continue processing subsequent jobs.
+    except Exception as error:  # noqa: BLE001
         logger.error(
             "Source job failed: %s",
             type(error).__name__,
@@ -119,7 +121,6 @@ async def process_source_job(engine, job):
     )
 
     return False
-
 
 
 async def run_worker_iteration(engine, upload_lock):
@@ -154,7 +155,9 @@ async def source_job_worker(engine, upload_lock, poll_seconds=3):
         except asyncio.CancelledError:
             raise
 
-        except Exception as error:
+        # This is the worker's top-level recovery boundary: log unexpected
+        # failures and keep polling rather than silently terminating the task.
+        except Exception as error:  # noqa: BLE001
             logger.error(
                 "Background worker error: %s",
                 type(error).__name__,
