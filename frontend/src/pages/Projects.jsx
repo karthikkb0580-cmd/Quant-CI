@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FileSpreadsheet, Github, FileCode2 } from "lucide-react";
 import { requestJson } from "../lib/api";
 import ProjectReport from "../components/ProjectReport";
+import { exampleSource } from "../lib/presentationExamples";
 import "./projects.css";
 
 const columns =
@@ -49,6 +50,7 @@ export default function Projects({ optimizer, review }) {
 
   async function importGithub(event) {
     event.preventDefault();
+    review.clear();
     await run(
       "github",
       async (signal) => {
@@ -65,13 +67,14 @@ export default function Projects({ optimizer, review }) {
     );
   }
 
-  async function importFile(event) {
-    event.preventDefault();
-    if (!source) return;
-    const zipped = source.name.toLowerCase().endsWith(".zip");
+  async function importFile(event, input = source) {
+    event?.preventDefault();
+    if (!input) return;
+    review.clear();
+    const zipped = input.name.toLowerCase().endsWith(".zip");
     if (
-      !/\.(zip|py|ipynb)$/i.test(source.name) ||
-      source.size > (zipped ? 500000000 : 2000000)
+      !/\.(zip|py|ipynb)$/i.test(input.name) ||
+      input.size > (zipped ? 500000000 : 2000000)
     ) {
       setError(
         "Choose a Python or notebook file up to 2 MB, or a project ZIP up to 500 MB.",
@@ -91,12 +94,12 @@ export default function Projects({ optimizer, review }) {
               ? { "Content-Type": "application/zip" }
               : {
                   "Content-Type": "application/octet-stream",
-                  "X-Filename": source.name,
+                  "X-Filename": input.name,
                 },
-            body: source,
+            body: input,
           },
         );
-        return review.reviewUpload({ ...upload, label: source.name }, signal);
+        return review.reviewUpload({ ...upload, label: input.name }, signal);
       },
       review.accept,
     );
@@ -237,6 +240,25 @@ export default function Projects({ optimizer, review }) {
           <p className="fine-print" id="source-help">
             Python and notebooks: 2 MB. ZIP: 500 MB maximum, subject to archive
             safety limits. Temporary uploads expire after one hour.
+          </p>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={Boolean(busy)}
+            onClick={() =>
+              importFile(
+                null,
+                new File([exampleSource], "demo_model.py", {
+                  type: "text/x-python",
+                }),
+              )
+            }
+          >
+            Try example analysis
+          </button>
+          <p className="fine-print">
+            Demo Python input. Analyzed by the same API; no model or tests are
+            executed.
           </p>
         </section>
       </div>

@@ -54,6 +54,7 @@ const groups = [
         SlidersHorizontal,
       ],
       ["/app/repositories?tab=Collection", "Historical ingestion", Database],
+      ["/app/repositories?tab=History", "History", Database],
       ["/app/repositories?tab=Readiness", "Readiness", ShieldCheck],
       ["/app/repositories?tab=Shadow", "Shadow evaluation", Workflow],
       ["/app/optimize", "Manual optimizer", SlidersHorizontal],
@@ -202,7 +203,11 @@ export default function Workspace() {
                   onChange={(event) => {
                     if (event.target.value) {
                       repositories.open(event.target.value);
-                      navigate("/app/repositories?tab=Overview");
+                      navigate(
+                        location.pathname === "/app/repositories"
+                          ? `${location.pathname}${location.search}`
+                          : "/app/repositories?tab=Overview",
+                      );
                     } else repositories.back();
                   }}
                 >

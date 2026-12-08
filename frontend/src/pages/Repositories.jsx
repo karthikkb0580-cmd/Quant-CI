@@ -1176,6 +1176,8 @@ export default function Repositories({ model }) {
     : "Overview";
   const setTab = (value) => setParams({ tab: value });
   const detail = model.detail;
+  const evidenceView = ["History", "Shadow"].includes(tab);
+  const sectionTitle = tab === "Shadow" ? "Shadow evaluation" : tab;
   const attemptedAnalysis = useRef(new Set());
   const latest = detail?.collections.items[0];
   const active = latest && ["queued", "collecting"].includes(latest.status);
@@ -1218,7 +1220,9 @@ export default function Repositories({ model }) {
         <h1>
           {detail
             ? `${detail.repository.repository_owner}/${detail.repository.name}`
-            : "Repositories"}
+            : evidenceView
+              ? sectionTitle
+              : "Repositories"}
         </h1>
         <p>
           Learn from every run. Measure recommendations before changing what CI
@@ -1277,23 +1281,46 @@ export default function Repositories({ model }) {
           {model.notice}
         </p>
       )}
+      <nav className="repository-tabs" aria-label="Repository sections">
+        {(detail ? sections : ["History", "Shadow"]).map((name) => (
+          <button
+            key={name}
+            aria-current={tab === name ? "page" : undefined}
+            onClick={() => setTab(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </nav>
+      {!detail && evidenceView && (
+        <section className="panel" aria-label={`${sectionTitle} setup`}>
+          <h2>
+            {!model.connected
+              ? "Connect your workspace"
+              : model.repositories.length
+                ? "Choose a repository"
+                : "Register your first repository"}
+          </h2>
+          <p>
+            {tab === "History"
+              ? "CI runs and test outcomes appear here after reports are collected or received from your workflow."
+              : "Compare recommendations with matching full-suite CI results. Source analysis alone does not produce shadow evaluations."}
+          </p>
+          <p>
+            {!model.connected
+              ? "Sign in below, then select a repository."
+              : model.repositories.length
+                ? "Select a repository below or use the repository selector above."
+                : "Register a repository below, then connect its CI workflow."}
+          </p>
+        </section>
+      )}
       {!model.connected ? (
         <Access model={model} />
       ) : !detail ? (
         <RepositoryList model={model} />
       ) : (
         <>
-          <nav className="repository-tabs" aria-label="Repository sections">
-            {sections.map((name) => (
-              <button
-                key={name}
-                aria-current={tab === name ? "page" : undefined}
-                onClick={() => setTab(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </nav>
           <div className="repository-sections" key={detail.repository.id}>
             {["Overview", "Recommendations", "Readiness"].includes(tab) && (
               <SourceEvidence model={model} tab={tab} />

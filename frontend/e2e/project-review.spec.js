@@ -8,6 +8,50 @@ model = Forest()
 model.fit(X_train, y_train)
 `;
 
+test("presentation example produces a real API review and clears after failed replacement", async ({
+  page,
+}) => {
+  await page.goto("/app/projects");
+  await page.getByRole("button", { name: "Try example analysis" }).click();
+  await expect(page.locator(".report-source")).toContainText("demo_model.py");
+  await page.getByRole("tab", { name: "Models & applications" }).click();
+  await expect(
+    page.getByRole("heading", { name: "LogisticRegression", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Public GitHub URL")
+    .fill("https://example.com/invalid");
+  await page
+    .getByRole("button", { name: "Inspect repository", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator(".project-report")).toHaveCount(0);
+});
+
+test("explicit example optimization uses the API and clears when returning to manual", async ({
+  page,
+}) => {
+  await page.goto("/app/optimize");
+  await page
+    .getByRole("button", { name: "Example inputs", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("synthetic risk scores");
+  await page
+    .getByRole("button", { name: "Run optimization", exact: true })
+    .click();
+  const sequence = page.getByRole("region", {
+    name: "Your selected test sequence",
+  });
+  await expect(sequence).toContainText("demo/test_login");
+  await expect(sequence).toContainText("demo/test_profile");
+  await expect(sequence).not.toContainText("demo/test_checkout");
+  await page.getByRole("button", { name: "Manual tests", exact: true }).click();
+  await expect(sequence).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Run optimization", exact: true }),
+  ).toBeDisabled();
+});
+
 test("ZIP project and notebook uploads use the same review flow", async ({
   page,
 }) => {

@@ -235,7 +235,10 @@ export default function useRepositories() {
         }
       }),
 
-    open: (id) => run((signal) => load(id, signal)),
+    open: (id) => {
+      if (detail?.repository.id !== id) setDetail(null);
+      return run((signal) => load(id, signal));
+    },
 
     back: () => {
       pending.current?.abort();

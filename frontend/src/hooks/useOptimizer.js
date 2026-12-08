@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { requestJson } from "../lib/api";
 import { budgetFor, sumDurations, validateCandidates } from "../lib/optimizer";
+import { exampleCandidates } from "../lib/presentationExamples";
 
 export default function useOptimizer() {
   const [mode, setMode] = useState("manual");
@@ -138,5 +139,17 @@ export default function useOptimizer() {
     updateCandidate,
     loadCsv,
     optimize,
+    loadExample: () => {
+      reset();
+      setMode("example");
+      setCsvName("");
+      setBudgetPercent(50);
+      setCandidates(
+        exampleCandidates.map((item) => ({
+          ...item,
+          key: crypto.randomUUID(),
+        })),
+      );
+    },
   };
 }
