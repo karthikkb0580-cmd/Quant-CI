@@ -138,9 +138,16 @@ def _parse_imports(tree, module, is_package):
     return imports
 
 
-def build_module_graph_from_paths(paths, load_tree):
-    source_roots = _discover_source_roots(paths)
+def build_module_graph_from_paths(
+    paths,
+    load_tree=None,
+    *,
+    load_imports=None,
+):
+    if (load_tree is None) == (load_imports is None):
+        raise ValueError("Exactly one graph loader is required")
 
+    source_roots = _discover_source_roots(paths)
     module_to_path = {}
     path_to_module = {}
     skipped = []
@@ -166,7 +173,7 @@ def build_module_graph_from_paths(paths, load_tree):
             )
             continue
 
-        source_root, module = max(
+        _, module = max(
             candidates,
             key=lambda item: len(item[0]),
         )
@@ -187,8 +194,25 @@ def build_module_graph_from_paths(paths, load_tree):
     dependencies = defaultdict(set)
 
     for module, relative in sorted(module_to_path.items()):
+        is_package = PurePosixPath(relative).name == "__init__.py"
+
         try:
-            tree, reason = load_tree(relative, paths[relative])
+            if load_imports is not None:
+                imports, reason = load_imports(
+                    relative,
+                    paths[relative],
+                    module,
+                    is_package,
+                )
+            else:
+                tree, reason = load_tree(relative, paths[relative])
+
+                imports = (
+                    _parse_imports(tree, module, is_package)
+                    if tree is not None
+                    else None
+                )
+
         except (
             SyntaxError,
             UnicodeError,
@@ -197,10 +221,10 @@ def build_module_graph_from_paths(paths, load_tree):
             RecursionError,
             OverflowError,
         ):
-            tree = None
+            imports = None
             reason = "parse_failed"
 
-        if tree is None:
+        if imports is None:
             skipped.append(
                 {
                     "path": relative,
@@ -209,11 +233,7 @@ def build_module_graph_from_paths(paths, load_tree):
             )
             continue
 
-        for imported in _parse_imports(
-            tree,
-            module,
-            PurePosixPath(relative).name == "__init__.py",
-        ):
+        for imported in imports:
             target = _resolve_import(imported, known_modules)
 
             if target and target != module:

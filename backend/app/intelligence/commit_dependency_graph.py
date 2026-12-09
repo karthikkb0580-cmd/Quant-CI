@@ -1,3 +1,4 @@
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -10,13 +11,62 @@ from backend.app.intelligence.commit_diff import (
 from backend.app.intelligence.commit_semantics import read_blob
 from backend.app.intelligence.module_graph import (
     EXCLUDED,
+    _parse_imports,
     build_module_graph_from_paths,
 )
 from backend.app.intelligence.semantic_diff import parse_source
 
-GRAPH_VERSION = "quantci-commit-graph-v1"
+GRAPH_VERSION = "quantci-commit-graph-v2"
 MAX_GRAPH_FILES = 1000
 MAX_GRAPH_SOURCE_BYTES = 16_000_000
+
+
+@dataclass(frozen=True)
+class CachedImportEvidence:
+    source_size: int
+    imports: tuple[str, ...]
+
+
+class DependencyGraphCache:
+    def __init__(self, root, max_entries=2048):
+        if not 1 <= max_entries <= 4096:
+            raise ValueError("Invalid cache capacity")
+
+        self.root = Path(root).resolve()
+        self.max_entries = max_entries
+        self.entries = OrderedDict()
+        self.hits = 0
+        self.misses = 0
+
+    def lookup(self, key):
+        entry = self.entries.get(key)
+
+        if entry is None:
+            self.misses += 1
+            return None
+
+        self.entries.move_to_end(key)
+        self.hits += 1
+
+        return entry
+
+    def remember(self, key, entry):
+        if len(entry.imports) > 512 or sum(map(len, entry.imports)) > 8192:
+            return
+
+        self.entries[key] = entry
+        self.entries.move_to_end(key)
+
+        while len(self.entries) > self.max_entries:
+            self.entries.popitem(last=False)
+
+    def statistics(self):
+        return {
+            "entries": len(self.entries),
+            "hits": self.hits,
+            "misses": self.misses,
+            "max_entries": self.max_entries,
+        }
 
 
 @dataclass(frozen=True)
@@ -32,8 +82,17 @@ class CommitDependencyGraph:
         return bool(self.paths) and not self.unresolved
 
 
-def build_commit_dependency_graph(root, commit_sha):
+def build_commit_dependency_graph(
+    root,
+    commit_sha,
+    *,
+    cache=None,
+):
     root = Path(root).resolve()
+
+    if cache is not None and cache.root != root:
+        raise ValueError("Dependency graph cache repository mismatch")
+
     sha = verify_commit(root, commit_sha)
 
     raw = run_git(
@@ -59,6 +118,7 @@ def build_commit_dependency_graph(root, commit_sha):
             metadata, raw_path = record.split(b"\t", 1)
             mode, kind, blob = metadata.decode("ascii").split()
             path = validate_path(raw_path.decode("utf-8"))
+
         except ValueError, UnicodeError:
             unresolved.add("invalid_tree_entry")
             continue
@@ -84,10 +144,29 @@ def build_commit_dependency_graph(root, commit_sha):
 
     remaining = MAX_GRAPH_SOURCE_BYTES
 
-    def load_tree(_relative, entry):
+    def load_imports(relative, entry, module, is_package):
         nonlocal remaining
 
         blob, mode = entry
+
+        key = (
+            GRAPH_VERSION,
+            relative,
+            blob,
+            mode,
+            module,
+            is_package,
+        )
+
+        cached = cache.lookup(key) if cache is not None else None
+
+        if cached is not None:
+            if cached.source_size > remaining:
+                raise CommitDiffError("Source acquisition limit exceeded")
+
+            remaining -= cached.source_size
+
+            return cached.imports, None
 
         source = read_blob(
             root,
@@ -99,13 +178,27 @@ def build_commit_dependency_graph(root, commit_sha):
         if source is None:
             return None, "missing_source"
 
-        remaining -= len(source)
+        source_size = len(source)
+        remaining -= source_size
 
-        return parse_source(source), None
+        tree = parse_source(source)
+
+        imports = tuple(sorted(_parse_imports(tree, module, is_package)))
+
+        if cache is not None:
+            cache.remember(
+                key,
+                CachedImportEvidence(
+                    source_size=source_size,
+                    imports=imports,
+                ),
+            )
+
+        return imports, None
 
     graph = build_module_graph_from_paths(
         paths,
-        load_tree,
+        load_imports=load_imports,
     )
 
     for item in graph["skipped"]:
