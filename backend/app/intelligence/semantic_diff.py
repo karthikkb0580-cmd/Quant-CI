@@ -1,7 +1,6 @@
 import ast
 from dataclasses import dataclass
 
-
 DEFINITION_TYPES = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,

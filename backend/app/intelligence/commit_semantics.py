@@ -14,7 +14,6 @@ from backend.app.intelligence.semantic_diff import (
     compare_python,
 )
 
-
 MAX_TOTAL_SOURCE_BYTES = 4_000_000
 MAX_PYTHON_FILES = 100
 
@@ -72,15 +71,9 @@ def read_blob(root, blob, mode, remaining_budget):
 def is_python_change(change):
     previous_path = change.previous_path or change.path
 
-    if change.previous_mode != "000000":
-        if not previous_path.endswith(".py"):
-            return False
-
-    if change.current_mode != "000000":
-        if not change.path.endswith(".py"):
-            return False
-
-    return True
+    return (change.previous_mode == "000000" or previous_path.endswith(".py")) and (
+        change.current_mode == "000000" or change.path.endswith(".py")
+    )
 
 
 def analyze_commit_semantics(root, base_sha, head_sha):
