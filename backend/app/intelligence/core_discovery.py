@@ -1,4 +1,5 @@
 import ast
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -236,8 +237,75 @@ def inspect_python(path, source):
     )
 
 
-def discover_core(root, commit_sha):
+@dataclass(frozen=True)
+class CachedCoreFile:
+    source_size: int
+    evidence: tuple[CoreEvidence, ...]
+
+
+class CoreInventoryCache:
+    def __init__(self, root, max_entries=1024):
+        if max_entries < 1 or max_entries > 4096:
+            raise ValueError("Invalid cache capacity")
+
+        self.root = Path(root).resolve()
+        self.max_entries = max_entries
+        self.entries = OrderedDict()
+        self.hits = 0
+        self.misses = 0
+
+    def key(self, path, blob, mode):
+        return (
+            CORE_DISCOVERY_VERSION,
+            path,
+            blob,
+            mode,
+        )
+
+    def lookup(self, path, blob, mode):
+        key = self.key(path, blob, mode)
+        entry = self.entries.get(key)
+
+        if entry is None:
+            self.misses += 1
+            return None
+
+        self.entries.move_to_end(key)
+        self.hits += 1
+
+        return entry
+
+    def remember(self, path, blob, mode, source_size, evidence):
+        if len(evidence) > 128:
+            return
+
+        key = self.key(path, blob, mode)
+
+        self.entries[key] = CachedCoreFile(
+            source_size=source_size,
+            evidence=evidence,
+        )
+
+        self.entries.move_to_end(key)
+
+        while len(self.entries) > self.max_entries:
+            self.entries.popitem(last=False)
+
+    def statistics(self):
+        return {
+            "entries": len(self.entries),
+            "hits": self.hits,
+            "misses": self.misses,
+            "max_entries": self.max_entries,
+        }
+
+
+def discover_core(root, commit_sha, *, cache=None):
     root = Path(root).resolve()
+
+    if cache is not None and cache.root != root:
+        raise ValueError("Core inventory cache repository mismatch")
+
     sha = verify_commit(root, commit_sha)
 
     raw = run_git(
@@ -287,19 +355,41 @@ def discover_core(root, commit_sha):
             continue
 
         try:
-            source = read_blob(
-                root,
-                blob,
-                mode,
-                remaining,
-            )
+            entry = cache.lookup(path, blob, mode) if cache is not None else None
 
-            if source is None:
-                unresolved.append(f"{path}:missing_source")
-                continue
+            if entry is not None:
+                if entry.source_size > remaining:
+                    raise CommitDiffError("Source acquisition limit exceeded")
 
-            remaining -= len(source)
-            evidence = inspect_python(path, source)
+                remaining -= entry.source_size
+                evidence = entry.evidence
+
+            else:
+                source = read_blob(
+                    root,
+                    blob,
+                    mode,
+                    remaining,
+                )
+
+                if source is None:
+                    unresolved.append(f"{path}:missing_source")
+                    continue
+
+                source_size = len(source)
+                remaining -= source_size
+
+                evidence = inspect_python(path, source)
+
+                if cache is not None:
+                    cache.remember(
+                        path,
+                        blob,
+                        mode,
+                        source_size,
+                        evidence,
+                    )
+
             scanned += 1
 
         except (
