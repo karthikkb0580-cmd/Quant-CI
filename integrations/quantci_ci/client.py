@@ -74,9 +74,57 @@ class Api:
             ) from None
 
 
+def checkout_impact(base_sha, head_sha):
+    reason = "missing_commit_range"
+    if base_sha and head_sha:
+        try:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "integrations.quantci_ci.core_impact",
+                    base_sha,
+                    head_sha,
+                ],
+                capture_output=True,
+                check=True,
+                timeout=90,
+                env={k: v for k, v in os.environ.items() if k != "QUANTCI_API_TOKEN"},
+            )
+            impact = json.loads(result.stdout)
+            if (
+                isinstance(impact, dict)
+                and impact.get("base_sha") == base_sha
+                and impact.get("head_sha") == head_sha
+                and impact.get("state") in ("candidate_detected", "unknown")
+                and isinstance(impact.get("reasons"), list)
+                and all(isinstance(reason, str) for reason in impact["reasons"])
+            ):
+                impact["core_impact"] = (
+                    "yes" if impact["state"] == "candidate_detected" else "unknown"
+                )
+                return impact
+            reason = "invalid_impact_evidence"
+        except subprocess.TimeoutExpired:
+            reason = "impact_analysis_timeout"
+        except OSError, ValueError, subprocess.SubprocessError:
+            reason = "impact_analysis_unavailable"
+    return {
+        "state": "unknown",
+        "core_impact": "unknown",
+        "reasons": [reason],
+        "evidence": [],
+    }
+
+
 def apply_code_safety_policy(args):
     try:
         report = scan_repository(Path.cwd())
+        impact = checkout_impact(args.base_commit, args.commit)
+        report["transitive_core_impact"] = impact
+        report["requires_full_suite"] = (
+            report["requires_full_suite"] or impact["core_impact"] != "no"
+        )
 
         write_report(
             report,
@@ -86,6 +134,7 @@ def apply_code_safety_policy(args):
         print(f"QuantCI scanned {report['files_scanned']} Python files.")
 
         print(f"Security findings: {report['total_findings']}")
+        print(f"Transitive core impact: {', '.join(impact['reasons'])}")
 
         if report["requires_full_suite"]:
             args.allow_selective = False
@@ -124,6 +173,7 @@ def sanitize_report(path: Path) -> str:
 
 
 def run(args: argparse.Namespace) -> int:
+    apply_code_safety_policy(args)
     api = None
     settings = [
         os.getenv(name, "")
@@ -270,6 +320,7 @@ def main() -> None:
         required=not bool(os.getenv("GITHUB_SHA")),
     )
     parser.add_argument("--branch", default=os.getenv("GITHUB_REF_NAME", "local"))
+    parser.add_argument("--base-commit", default=os.getenv("QUANTCI_BASE_SHA"))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", str(uuid4())))
     parser.add_argument(
         "--attempt", type=int, default=int(os.getenv("GITHUB_RUN_ATTEMPT", "1"))
@@ -281,7 +332,6 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=Path(".quantci/report.xml"))
     parser.add_argument("pytest_args", nargs=argparse.REMAINDER)
     args = parser.parse_args()
-    args = apply_code_safety_policy(args)
     sys.exit(run(args))
 
 

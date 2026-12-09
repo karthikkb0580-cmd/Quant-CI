@@ -15,6 +15,8 @@ Owner access is stored in ignored `.quantci/local-access.json`. To connect the r
 
 ## Repeatable checks
 
+To verify the CI checkout veto, run `.venv/Scripts/python.exe -m pytest backend/tests/test_transitive_impact.py backend/tests/test_ci_client.py`. The PostgreSQL scope below also exercises a selective API recommendation followed by full pytest execution and shadow ingestion. See [CI setup](CONTINUOUS_INTELLIGENCE_DELIVERY.md#github-actions-setup) for commit-range inputs and evidence.
+
 Use `.venv/Scripts/python.exe -m scripts.validate_local --scope frontend` for frontend lint, formatting, tests, and build.
 Use `.venv/Scripts/python.exe -m scripts.validate_local --scope backend --postgres` with `DATABASE_URL` configured for real database integration tests in temporary schemas.
 Omit `--postgres` only when database tests are intentionally skipped. `--dry-run` prints the exact commands without executing them. The runner stops at the first failing command.

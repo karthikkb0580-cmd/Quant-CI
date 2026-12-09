@@ -7,9 +7,55 @@ from pathlib import Path
 import pytest
 
 from backend.app.continuous.junit import parse_junit
-from integrations.quantci_ci.client import Api, sanitize_report
+from integrations.quantci_ci.client import Api, checkout_impact, sanitize_report
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_missing_base_keeps_core_impact_unknown():
+    impact = checkout_impact(None, "a" * 40)
+    assert impact["core_impact"] == "unknown"
+    assert impact["reasons"] == ["missing_commit_range"]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        [],
+        {"base_sha": "c" * 40, "head_sha": "b" * 40, "state": "unknown", "reasons": []},
+        {"base_sha": "a" * 40, "head_sha": "b" * 40, "state": "clear", "reasons": []},
+    ],
+)
+def test_invalid_worker_evidence_keeps_core_impact_unknown(monkeypatch, response):
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args, 0, json.dumps(response)
+        ),
+    )
+    impact = checkout_impact("a" * 40, "b" * 40)
+    assert impact["core_impact"] == "unknown"
+    assert impact["reasons"] == ["invalid_impact_evidence"]
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (subprocess.TimeoutExpired("analysis", 90), "impact_analysis_timeout"),
+        (subprocess.CalledProcessError(1, "analysis"), "impact_analysis_unavailable"),
+    ],
+)
+def test_analysis_failure_preserves_full_fallback(monkeypatch, error, reason):
+    def fail(*args, **kwargs):
+        assert "QUANTCI_API_TOKEN" not in kwargs["env"]
+        raise error
+
+    monkeypatch.setenv("QUANTCI_API_TOKEN", "test-token")
+    monkeypatch.setattr(subprocess, "run", fail)
+    impact = checkout_impact("a" * 40, "b" * 40)
+    assert impact["core_impact"] == "unknown"
+    assert impact["reasons"] == [reason]
 
 
 def test_actual_pytest_report_keeps_parameter_ids_and_failure_exit(tmp_path):

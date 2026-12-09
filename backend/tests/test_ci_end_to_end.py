@@ -12,7 +12,9 @@ from backend.tests.test_ci_client import ROOT
 from backend.tests.test_repository_ownership import headers, register
 
 
-def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
+def test_real_ci_client_ingests_and_learns_but_unknown_impact_keeps_full_suite(
+    live, tmp_path
+):
     client, _, tokens = live
     repository = register(client, tokens[0])
     path = f"/api/v1/repositories/{repository['id']}"
@@ -135,15 +137,16 @@ def test_real_ci_client_ingests_and_learns_then_selects(live, tmp_path):
                 )
         history = client.get(path + "/runs", headers=owner).json()["items"]
         assert len(history) == 22
-        assert history[0]["mode"] == "selective"
-        assert history[0]["expected_tests"] == 1
+        assert history[0]["mode"] == "shadow"
+        assert history[0]["expected_tests"] == 2
         assert history[1]["expected_tests"] == 2
         statistics = client.get(path + "/statistics", headers=owner).json()
-        assert statistics["executions"] == 43
+        assert statistics["executions"] == 44
         assert statistics["failures"] == 22
         recommendation = client.get(path + "/optimizations", headers=owner).json()[
             "items"
         ][0]
+        assert recommendation["execution_mode"] == "selective"
         assert recommendation["mandatory_tests"] == ["test_service.py::test_critical"]
         assert recommendation["estimated_duration"] <= 1
         (tmp_path / "summary.json").write_text(json.dumps(statistics))

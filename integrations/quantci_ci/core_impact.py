@@ -1,0 +1,50 @@
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from backend.app.intelligence.change_classifier import classify_commit
+from backend.app.intelligence.commit_dependency_graph import (
+    DependencyGraphCache,
+    build_commit_dependency_graph,
+)
+from backend.app.intelligence.commit_diff import CommitDiffError, run_git
+from backend.app.intelligence.commit_semantics import analyze_commit_semantics
+from backend.app.intelligence.core_discovery import CoreInventoryCache, discover_core
+from backend.app.intelligence.transitive_impact import assess_transitive_core_impact
+
+
+def analyze_checkout(root, base_sha, head_sha):
+    if (
+        run_git(root, "rev-parse", "--verify", "HEAD").decode("ascii").strip()
+        != head_sha
+    ):
+        raise CommitDiffError("Checkout does not match the requested commit")
+
+    classification = classify_commit(analyze_commit_semantics(root, base_sha, head_sha))
+    imports = DependencyGraphCache(root)
+    inventory = CoreInventoryCache(root)
+    impact = assess_transitive_core_impact(
+        classification,
+        build_commit_dependency_graph(root, base_sha, cache=imports),
+        build_commit_dependency_graph(root, head_sha, cache=imports),
+        discover_core(root, base_sha, cache=inventory),
+        discover_core(root, head_sha, cache=inventory),
+    )
+    examples = {}
+    for path in impact.evidence:
+        examples.setdefault((path.snapshot, path.dependency_distance == 0), path)
+    return {
+        "base_sha": impact.base_sha,
+        "head_sha": impact.head_sha,
+        "analyzer_version": impact.analyzer_version,
+        "state": impact.state,
+        "reasons": impact.reasons,
+        "direct_core_count": len(impact.direct_core_paths),
+        "indirect_core_count": len(impact.indirect_core_paths),
+        "evidence": [asdict(path) for path in examples.values()],
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(analyze_checkout(Path.cwd(), *sys.argv[1:])))

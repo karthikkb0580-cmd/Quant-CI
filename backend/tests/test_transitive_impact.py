@@ -1,4 +1,7 @@
+import json
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -21,6 +24,8 @@ from backend.app.intelligence.transitive_impact import (
     assess_transitive_core_impact,
     trace_snapshot,
 )
+from integrations.quantci_ci import client
+from integrations.quantci_ci.core_impact import analyze_checkout
 
 BASE = "a" * 40
 HEAD = "b" * 40
@@ -301,3 +306,83 @@ def test_invalid_python_marks_graph_incomplete(repository):
 
     assert not result.complete
     assert "broken.py:parse_failed" in result.unresolved
+
+
+def test_live_client_vetoes_selective_proposal_for_transitive_change(
+    repository, monkeypatch
+):
+    root, base = repository
+    (root / "utility.py").write_text("def validate(user): return False\n")
+    (root / "test_service.py").write_text(
+        "def test_first(): pass\ndef test_second(): pass\n"
+    )
+    head = commit(root, "Change a transitive dependency")
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("PYTHONPATH", str(Path(client.__file__).resolve().parents[2]))
+    monkeypatch.setenv("QUANTCI_API_URL", "http://localhost")
+    monkeypatch.setenv("QUANTCI_API_TOKEN", "test-token")
+    monkeypatch.setenv("QUANTCI_REPOSITORY_ID", "00000000-0000-0000-0000-000000000001")
+    monkeypatch.setenv("QUANTCI_BASE_SHA", base)
+    monkeypatch.setattr(
+        sys, "argv", ["quantci", "--allow-selective", "--commit", head, "--", "-q"]
+    )
+    reports = []
+    pytest_runs = []
+    run = subprocess.run
+
+    def run_and_record(command, **kwargs):
+        if command[:3] == [sys.executable, "-m", "pytest"]:
+            pytest_runs.append(command)
+        return run(command, **kwargs)
+
+    def post(self, path, payload):
+        if path == "/optimize":
+            return {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "execution_mode": "selective",
+                "feasible": True,
+                "candidates": payload["candidates"],
+                "execution_tests": [payload["candidates"][0]["canonical_id"]],
+            }
+        assert path == "/reports"
+        reports.append(payload)
+        return {"status": "processed", "inserted_executions": 2}
+
+    monkeypatch.setattr(client.Api, "post", post)
+    monkeypatch.setattr(subprocess, "run", run_and_record)
+    with pytest.raises(SystemExit) as result:
+        client.main()
+    assert result.value.code == 0
+    assert len(pytest_runs) == 2
+    assert "--quantci-selection" not in pytest_runs[-1]
+    assert reports[0]["run"]["mode"] == "shadow"
+    assert reports[0]["run"]["expected_tests"] == 2
+    report = json.loads((root / ".quantci/code_findings.json").read_text())
+    assert report["requires_full_suite"] is True
+    impact = report["transitive_core_impact"]
+    assert impact["base_sha"] == base and impact["head_sha"] == head
+    assert "transitive_core_candidate_match" in impact["reasons"]
+    assert any(
+        item["chain"] == ["utility.py", "service.py", "auth.py"]
+        for item in impact["evidence"]
+    )
+
+
+def test_unrelated_change_keeps_core_safety_unknown(repository):
+    root, base = repository
+    (root / "other.py").write_text("VALUE = 2\n")
+    head = commit(root, "Add isolated module")
+    impact = analyze_checkout(root, base, head)
+    assert impact["state"] == "unknown"
+    assert "core_safety_not_proven" in impact["reasons"]
+
+
+def test_impact_rejects_a_different_checkout(repository):
+    root, base = repository
+    (root / "broken.py").write_text("def broken(\n")
+    head = commit(root, "Add incomplete source")
+    with pytest.raises(ValueError, match="Checkout does not match"):
+        analyze_checkout(root, head, base)
+    impact = analyze_checkout(root, base, head)
+    assert impact["state"] == "unknown"
+    assert "dependency_graph_incomplete" in impact["reasons"]
