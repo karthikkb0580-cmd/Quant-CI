@@ -138,18 +138,12 @@ def _parse_imports(tree, module, is_package):
     return imports
 
 
-def build_module_graph(root):
-    root = Path(root).resolve()
-
-    if not root.is_dir():
-        raise ValueError("Project directory does not exist")
-
-    paths = {path.relative_to(root).as_posix(): path for path in _iter_files(root)}
-
+def build_module_graph_from_paths(paths, load_tree):
     source_roots = _discover_source_roots(paths)
 
     module_to_path = {}
     path_to_module = {}
+    skipped = []
 
     for relative in sorted(paths):
         if not relative.endswith(".py"):
@@ -164,6 +158,12 @@ def build_module_graph(root):
                 candidates.append((source_root, module))
 
         if not candidates:
+            skipped.append(
+                {
+                    "path": relative,
+                    "reason": "module_name_unresolved",
+                }
+            )
             continue
 
         source_root, module = max(
@@ -172,7 +172,12 @@ def build_module_graph(root):
         )
 
         if module in module_to_path:
-            # Ambiguous module names are handled conservatively.
+            skipped.append(
+                {
+                    "path": relative,
+                    "reason": "ambiguous_module_name",
+                }
+            )
             continue
 
         module_to_path[module] = relative
@@ -180,27 +185,26 @@ def build_module_graph(root):
 
     known_modules = set(module_to_path)
     dependencies = defaultdict(set)
-    skipped = []
 
     for module, relative in sorted(module_to_path.items()):
-        path = paths[relative]
-
-        if path.stat().st_size > MAX_SOURCE_BYTES:
-            skipped.append(
-                {
-                    "path": relative,
-                    "reason": "file_too_large",
-                }
-            )
-            continue
-
         try:
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-        except SyntaxError, UnicodeError, OSError, ValueError:
+            tree, reason = load_tree(relative, paths[relative])
+        except (
+            SyntaxError,
+            UnicodeError,
+            OSError,
+            ValueError,
+            RecursionError,
+            OverflowError,
+        ):
+            tree = None
+            reason = "parse_failed"
+
+        if tree is None:
             skipped.append(
                 {
                     "path": relative,
-                    "reason": "parse_failed",
+                    "reason": reason or "parse_failed",
                 }
             )
             continue
@@ -208,7 +212,7 @@ def build_module_graph(root):
         for imported in _parse_imports(
             tree,
             module,
-            path.name == "__init__.py",
+            PurePosixPath(relative).name == "__init__.py",
         ):
             target = _resolve_import(imported, known_modules)
 
@@ -223,3 +227,24 @@ def build_module_graph(root):
         "skipped": skipped,
         "source_roots": source_roots,
     }
+
+
+def _load_working_tree(_relative, path):
+    if path.stat().st_size > MAX_SOURCE_BYTES:
+        return None, "file_too_large"
+
+    return ast.parse(path.read_text(encoding="utf-8")), None
+
+
+def build_module_graph(root):
+    root = Path(root).resolve()
+
+    if not root.is_dir():
+        raise ValueError("Project directory does not exist")
+
+    paths = {path.relative_to(root).as_posix(): path for path in _iter_files(root)}
+
+    return build_module_graph_from_paths(
+        paths,
+        _load_working_tree,
+    )
