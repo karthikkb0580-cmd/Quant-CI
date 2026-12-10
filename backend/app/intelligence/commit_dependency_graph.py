@@ -1,5 +1,6 @@
 from collections import OrderedDict
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path, PurePosixPath
 
 from backend.app.intelligence.commit_diff import (
@@ -87,6 +88,7 @@ def build_commit_dependency_graph(
     commit_sha,
     *,
     cache=None,
+    blob_store=None,
 ):
     root = Path(root).resolve()
 
@@ -142,6 +144,10 @@ def build_commit_dependency_graph(
 
         paths[path] = (blob, mode)
 
+    reader = (
+        read_blob if blob_store is None else partial(read_blob, blob_store=blob_store)
+    )
+
     remaining = MAX_GRAPH_SOURCE_BYTES
 
     def load_imports(relative, entry, module, is_package):
@@ -168,7 +174,7 @@ def build_commit_dependency_graph(
 
             return cached.imports, None
 
-        source = read_blob(
+        source = reader(
             root,
             blob,
             mode,

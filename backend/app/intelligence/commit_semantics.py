@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from backend.app.intelligence.commit_diff import (
@@ -39,7 +40,7 @@ class CommitSemanticResult:
     files: tuple[FileSemanticResult, ...]
 
 
-def read_blob(root, blob, mode, remaining_budget):
+def read_blob(root, blob, mode, remaining_budget, *, blob_store=None):
     if not SHA_PATTERN.fullmatch(blob):
         raise CommitDiffError("Invalid blob identity")
 
@@ -51,6 +52,15 @@ def read_blob(root, blob, mode, remaining_budget):
 
     if mode not in REGULAR_FILE_MODES:
         raise CommitDiffError("Unsupported Git file mode")
+
+    if blob_store is not None:
+        content = blob_store.get(root, blob)
+
+        if content is not None:
+            if len(content) > MAX_SOURCE_BYTES or len(content) > remaining_budget:
+                raise CommitDiffError("Source acquisition limit exceeded")
+
+            return content
 
     if run_git(root, "cat-file", "-t", blob).strip() != b"blob":
         raise CommitDiffError("Unexpected Git object type")
@@ -76,13 +86,17 @@ def is_python_change(change):
     )
 
 
-def analyze_commit_semantics(root, base_sha, head_sha):
+def analyze_commit_semantics(root, base_sha, head_sha, *, blob_store=None):
     root = Path(root).resolve()
 
     inventory = acquire_commit_diff(
         root,
         base_sha,
         head_sha,
+    )
+
+    reader = (
+        read_blob if blob_store is None else partial(read_blob, blob_store=blob_store)
     )
 
     reports = []
@@ -115,7 +129,7 @@ def analyze_commit_semantics(root, base_sha, head_sha):
         analyzed_count += 1
 
         try:
-            before = read_blob(
+            before = reader(
                 root,
                 change.previous_blob,
                 change.previous_mode,
@@ -124,7 +138,7 @@ def analyze_commit_semantics(root, base_sha, head_sha):
 
             remaining_budget -= len(before or b"")
 
-            after = read_blob(
+            after = reader(
                 root,
                 change.current_blob,
                 change.current_mode,

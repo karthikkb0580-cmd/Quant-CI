@@ -1,6 +1,7 @@
 import ast
 from collections import OrderedDict
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path, PurePosixPath
 
 from backend.app.intelligence.change_classifier import (
@@ -300,7 +301,7 @@ class CoreInventoryCache:
         }
 
 
-def discover_core(root, commit_sha, *, cache=None):
+def discover_core(root, commit_sha, *, cache=None, blob_store=None):
     root = Path(root).resolve()
 
     if cache is not None and cache.root != root:
@@ -324,6 +325,10 @@ def discover_core(root, commit_sha, *, cache=None):
     unresolved = []
     scanned = 0
     attempted = 0
+    reader = (
+        read_blob if blob_store is None else partial(read_blob, blob_store=blob_store)
+    )
+
     remaining = MAX_SCAN_BYTES
 
     for record in raw.split(b"\x00"):
@@ -365,7 +370,7 @@ def discover_core(root, commit_sha, *, cache=None):
                 evidence = entry.evidence
 
             else:
-                source = read_blob(
+                source = reader(
                     root,
                     blob,
                     mode,

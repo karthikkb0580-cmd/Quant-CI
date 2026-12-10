@@ -11,6 +11,7 @@ from backend.app.intelligence.commit_dependency_graph import (
 from backend.app.intelligence.commit_diff import CommitDiffError, run_git
 from backend.app.intelligence.commit_semantics import analyze_commit_semantics
 from backend.app.intelligence.core_discovery import CoreInventoryCache, discover_core
+from backend.app.intelligence.git_blob_store import GitBlobStore
 from backend.app.intelligence.transitive_impact import assess_transitive_core_impact
 
 
@@ -21,15 +22,25 @@ def analyze_checkout(root, base_sha, head_sha):
     ):
         raise CommitDiffError("Checkout does not match the requested commit")
 
-    classification = classify_commit(analyze_commit_semantics(root, base_sha, head_sha))
+    blobs = GitBlobStore(root)
+    blobs.prefetch_commits(base_sha, head_sha)
+
+    classification = classify_commit(
+        analyze_commit_semantics(
+            root,
+            base_sha,
+            head_sha,
+            blob_store=blobs,
+        )
+    )
     imports = DependencyGraphCache(root)
     inventory = CoreInventoryCache(root)
     impact = assess_transitive_core_impact(
         classification,
-        build_commit_dependency_graph(root, base_sha, cache=imports),
-        build_commit_dependency_graph(root, head_sha, cache=imports),
-        discover_core(root, base_sha, cache=inventory),
-        discover_core(root, head_sha, cache=inventory),
+        build_commit_dependency_graph(root, base_sha, cache=imports, blob_store=blobs),
+        build_commit_dependency_graph(root, head_sha, cache=imports, blob_store=blobs),
+        discover_core(root, base_sha, cache=inventory, blob_store=blobs),
+        discover_core(root, head_sha, cache=inventory, blob_store=blobs),
     )
     examples = {}
     for path in impact.evidence:
