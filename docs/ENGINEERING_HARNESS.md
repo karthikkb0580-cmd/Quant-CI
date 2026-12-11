@@ -1,6 +1,6 @@
 # QuantCI engineering harness
 
-Updated 8 December 2026. This is the current local runbook; older dated validation reports describe earlier revisions.
+Updated 11 December 2026. This is the current local runbook; older dated validation reports describe earlier revisions.
 
 This repository applies the short navigation map, repository-owned knowledge, and executable feedback loop described in [OpenAI's harness engineering article](https://openai.com/index/harness-engineering/). It is not an OpenAI certification or a new runtime dependency.
 
@@ -24,6 +24,25 @@ Omit `--postgres` only when database tests are intentionally skipped. `--dry-run
 For browser checks, set `QUANTCI_TEST_URL` and run `npm run test:e2e` from `frontend`. Repository-writing tests require `QUANTCI_BROWSER_SESSION` from `scripts.validation.serve_continuous_preview`; keep these on that isolated API, not the persistent presentation workspace.
 Hosted checks in `tests/production` are deliberately separate. The existing Verify public deployment workflow compares actual frontend/backend revisions; do not hide mismatches or rewrite revision values to pass it.
 
+### Checkout acquisition benchmark
+
+Run this from QuantCI using the full development environment. The target checkout must be at the requested head. An isolated clone lets the main workspace stay on its development revision.
+
+```powershell
+$bench = '.validation/phase61-b21e189-50a32b8'
+$base = 'b21e1890e16ecd9c3aca7a76feb88334ec5c579a'
+$head = '50a32b8438e4438bc42a7bdf9d1fe84b91808395'
+if (-not (Test-Path -LiteralPath $bench)) {
+    git clone --local --no-checkout . $bench
+    if ($LASTEXITCODE) { throw 'Benchmark clone failed' }
+    git -C $bench switch --detach $head
+    if ($LASTEXITCODE) { throw 'Benchmark checkout failed' }
+}
+.\.venv\Scripts\python.exe -m scripts.validation.benchmark_checkout $bench $base $head
+```
+
+Each sample starts a fresh analyzer process with empty evidence caches. The four samples run in legacy, batched, batched, legacy order. Operating-system file caches can remain warm. The legacy comparison disables prefetch and measures the per-object reader on cache misses. Output includes Git process starts, source bytes, blob store counters, elapsed analysis time and peak resident memory of the Python process. The benchmark checks the complete serialized evidence digest across all four runs. Git child memory, pytest execution and hosted runner billing are outside the measurement.
+
 ## Verified and remaining gaps
 
 - Existing full regression run: 987 passed; one hosted revision mismatch failed. Four new authentication tests passed separately, including real PostgreSQL browser-session validation.
@@ -31,7 +50,7 @@ Hosted checks in `tests/production` are deliberately separate. The existing Veri
 - Final persistent-app browser run: 23 passed. Repository registration, policy, recommendation, and credential revocation passed separately against the isolated API with mocked external discovery.
 - Real public GitHub analysis produced a visible report with 42 files and 14 recommended checks. No fake repository history was inserted.
 - Persistent startup reused the same owner credential; authenticated repository access and the empty workspace were verified.
-- The public frontend and backend currently expose different commit revisions. No hosted deployment was performed. Authenticated GitHub artifact backfill and live GitHub OAuth sign-in were not verified in this session.
+- On 11 December 2026 the public deployment smoke check passed with both services at `e15e8e1` and database readiness reported as ready. Authenticated GitHub artifact backfill and live GitHub OAuth sign-in remain unverified.
 
 ## Maintenance
 

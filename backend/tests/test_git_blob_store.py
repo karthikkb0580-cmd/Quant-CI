@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 import pytest
 
@@ -263,7 +264,7 @@ def test_timeout(repository, monkeypatch):
     def timeout(*args, **kwargs):
         raise subprocess.TimeoutExpired("git", 30)
 
-    monkeypatch.setattr(subprocess, "run", timeout)
+    monkeypatch.setattr(subprocess, "Popen", timeout)
 
     with pytest.raises(CommitDiffError):
         store.prefetch([identity])
@@ -322,9 +323,12 @@ def test_store_byte_limit(repository, monkeypatch):
     assert store.statistics()["bytes"] == 0
 
 
-def test_checkout_impact_parity(repository, monkeypatch):
+@pytest.mark.parametrize("capacity", [1, 2000])
+def test_checkout_impact_parity(repository, monkeypatch, capacity):
+    from backend.app.intelligence import git_blob_store
     from integrations.quantci_ci.core_impact import analyze_checkout
 
+    monkeypatch.setattr(git_blob_store, "MAX_STORE_OBJECTS", capacity)
     source = repository / "service.py"
 
     source.write_text(
@@ -374,3 +378,81 @@ def test_checkout_impact_parity(repository, monkeypatch):
     legacy = analyze_checkout(repository, base, head)
 
     assert batched == legacy
+
+
+def test_sha256_batch_framing(tmp_path):
+    git(tmp_path, "init", "--object-format=sha256")
+    content = b"new\nline\x00"
+    sha = write_blob(tmp_path, content)
+    assert len(sha) == 64
+    store = GitBlobStore(tmp_path)
+    store.prefetch([sha])
+    assert store.get(tmp_path, sha) == content
+
+
+def test_metadata_requires_final_newline(repository, monkeypatch):
+    store = GitBlobStore(repository)
+    identity = "a" * 40
+    monkeypatch.setattr(
+        store, "_run_batch", lambda *args: f"{identity} blob 0".encode()
+    )
+    with pytest.raises(CommitDiffError, match="Incomplete"):
+        store.prefetch([identity])
+
+
+def test_batch_rejects_output_over_limit(repository):
+    identity = write_blob(repository, b"payload")
+    store = GitBlobStore(repository)
+    with pytest.raises(CommitDiffError, match="output limit"):
+        store._run_batch("--batch", [identity], 3)
+    assert store.statistics()["entries"] == 0
+
+
+def test_batch_deadline_reaps_child(repository, monkeypatch):
+    from backend.app.intelligence import git_blob_store
+
+    children = []
+    spawn = subprocess.Popen
+
+    def stalled_git(command, **kwargs):
+        child = spawn([sys.executable, "-c", "import time; time.sleep(30)"], **kwargs)
+        children.append(child)
+        return child
+
+    monkeypatch.setattr(subprocess, "Popen", stalled_git)
+    monkeypatch.setattr(git_blob_store, "GIT_TIMEOUT", 0.1)
+    with pytest.raises(CommitDiffError):
+        GitBlobStore(repository).prefetch(["a" * 40])
+    assert children[0].returncode is not None
+
+
+def test_snapshot_prefetch_skips_excluded_directories(repository):
+    (repository / "build").mkdir()
+    (repository / "build" / "generated.py").write_text("x = 1\n")
+    git(repository, "add", "-f", "build/generated.py")
+    git(repository, "commit", "-m", "Generated source")
+    sha = git(repository, "rev-parse", "HEAD").decode().strip()
+    store = GitBlobStore(repository)
+    store.prefetch_commits(sha, sha)
+    assert store.content_requests == 0
+    blob = git(repository, "rev-parse", "HEAD:build/generated.py").decode().strip()
+    assert (
+        read_blob(repository, blob, "100644", 32, blob_store=store).strip() == b"x = 1"
+    )
+
+
+def test_full_store_avoids_metadata_reads_and_preserves_fallback(
+    repository, monkeypatch
+):
+    from backend.app.intelligence import git_blob_store
+
+    monkeypatch.setattr(git_blob_store, "MAX_STORE_OBJECTS", 1)
+    first = write_blob(repository, b"first")
+    second = write_blob(repository, b"second")
+    store = GitBlobStore(repository)
+    store.prefetch([first])
+    store.prefetch([second])
+    assert store.batch_calls == 2
+    assert read_blob(repository, second, "100644", 6, blob_store=store) == b"second"
+    with pytest.raises(CommitDiffError):
+        read_blob(repository, second, "100644", 5, blob_store=store)

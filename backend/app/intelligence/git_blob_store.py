@@ -1,14 +1,18 @@
 import subprocess
 import tempfile
+from itertools import islice
 from pathlib import Path
+from threading import Timer
 
 from backend.app.intelligence.commit_diff import (
     GIT_TIMEOUT,
     SHA_PATTERN,
     CommitDiffError,
     run_git,
+    validate_path,
     verify_commit,
 )
+from backend.app.intelligence.module_graph import EXCLUDED
 from backend.app.intelligence.semantic_diff import MAX_SOURCE_BYTES
 
 MAX_BATCH_OBJECTS = 128
@@ -43,8 +47,10 @@ class GitBlobStore:
         self.batch_calls += 1
 
         try:
-            with tempfile.TemporaryFile() as output:
-                subprocess.run(
+            with tempfile.TemporaryFile() as request:
+                request.write(payload)
+                request.seek(0)
+                with subprocess.Popen(
                     [
                         "git",
                         "--no-replace-objects",
@@ -53,15 +59,23 @@ class GitBlobStore:
                         "cat-file",
                         argument,
                     ],
-                    input=payload,
-                    stdout=output,
+                    stdin=request,
+                    stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL,
-                    check=True,
-                    timeout=GIT_TIMEOUT,
-                )
-
-                output.seek(0)
-                result = output.read(output_limit + 1)
+                ) as process:
+                    deadline = Timer(GIT_TIMEOUT, process.kill)
+                    deadline.start()
+                    try:
+                        result = process.stdout.read(output_limit + 1)
+                        if len(result) > output_limit:
+                            raise CommitDiffError("Git batch output limit exceeded")
+                        if process.wait() != 0:
+                            raise CommitDiffError("Git batch acquisition failed")
+                    finally:
+                        deadline.cancel()
+                        if process.poll() is None:
+                            process.kill()
+                        deadline.join()
 
         except (
             OSError,
@@ -69,9 +83,6 @@ class GitBlobStore:
             subprocess.TimeoutExpired,
         ):
             raise CommitDiffError("Git batch acquisition failed") from None
-
-        if len(result) > output_limit:
-            raise CommitDiffError("Git batch output limit exceeded")
 
         return result
 
@@ -82,7 +93,9 @@ class GitBlobStore:
             len(identities) * 160,
         )
 
-        records = raw.splitlines()
+        if not raw.endswith(b"\n"):
+            raise CommitDiffError("Incomplete Git batch metadata")
+        records = raw[:-1].split(b"\n")
 
         if len(records) != len(identities):
             raise CommitDiffError("Incomplete Git batch metadata")
@@ -90,7 +103,7 @@ class GitBlobStore:
         metadata = {}
 
         for expected, record in zip(identities, records, strict=True):
-            parts = record.split()
+            parts = record.split(b" ")
             expected_bytes = expected.encode("ascii")
 
             if parts == [expected_bytes, b"missing"]:
@@ -173,19 +186,17 @@ class GitBlobStore:
         self.content_requests += len(acquired)
 
     def prefetch(self, identities):
-        requested = []
-
-        for identity in identities:
+        if len(self.entries) >= MAX_STORE_OBJECTS:
+            return
+        requested = {}
+        for identity in islice(identities, MAX_STORE_OBJECTS):
             if not SHA_PATTERN.fullmatch(identity):
                 raise CommitDiffError("Invalid blob identity")
 
             if identity not in self.entries:
-                requested.append(identity)
+                requested[identity] = None
 
-            if len(requested) >= MAX_STORE_OBJECTS:
-                break
-
-        pending = list(dict.fromkeys(requested))
+        pending = list(requested)
 
         for offset in range(0, len(pending), MAX_BATCH_OBJECTS):
             group = pending[offset : offset + MAX_BATCH_OBJECTS]
@@ -229,7 +240,7 @@ class GitBlobStore:
         if raw and not raw.endswith(b"\x00"):
             raise CommitDiffError("Incomplete Git tree")
 
-        identities = []
+        identities = {}
 
         for record in raw.split(b"\x00"):
             if not record:
@@ -244,13 +255,20 @@ class GitBlobStore:
             if not path.endswith(b".py"):
                 continue
 
+            try:
+                name = validate_path(path.decode("utf-8"))
+            except ValueError, UnicodeError:
+                continue
+            if any(directory in EXCLUDED for directory in name.split("/")[:-1]):
+                continue
+
             if kind != "blob" or mode not in {"100644", "100755"}:
                 continue
 
             if not SHA_PATTERN.fullmatch(blob):
                 continue
 
-            identities.append(blob)
+            identities[blob] = None
 
             if len(identities) >= MAX_SNAPSHOT_OBJECTS:
                 break
