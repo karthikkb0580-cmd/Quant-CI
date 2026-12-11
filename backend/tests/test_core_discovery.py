@@ -268,3 +268,187 @@ def test_source_is_not_executed():
     )
 
     assert result == ()
+
+
+def test_persistent_core_inventory_roundtrip(repository):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+    expected = discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+    actual = discover_core(root, base, cache=second)
+
+    assert actual == expected
+    assert second.statistics()["persistent_hits"] == 2
+    assert second.statistics()["misses"] == 0
+
+
+def test_persistent_core_avoids_reparsing(repository, monkeypatch):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+    expected = discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Cached source parsed again")
+
+    monkeypatch.setattr(
+        "backend.app.intelligence.core_discovery.inspect_python",
+        forbidden,
+    )
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+
+    assert discover_core(root, base, cache=second) == expected
+    assert second.statistics()["persistent_hits"] == 2
+
+
+def test_persistent_core_changed_blob(repository):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+    discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    (root / "formatter.py").write_text(
+        "def authenticate(user): return True\n",
+        encoding="utf-8",
+    )
+
+    head = commit(root, "Modify formatter")
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+
+    assert discover_core(root, head, cache=second) == discover_core(
+        root,
+        head,
+    )
+
+    assert second.statistics()["persistent_hits"] == 1
+    assert second.statistics()["misses"] == 1
+
+
+def test_persistent_core_corruption(repository):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+    expected = discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    path.write_bytes(b"corrupted-cache")
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+
+    assert discover_core(root, base, cache=second) == expected
+    assert second.statistics()["persistent_hits"] == 0
+
+
+def test_persistent_core_invalid_typed_evidence(repository):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+
+    blob = git(root, "rev-parse", f"{base}:auth.py")
+
+    identity = first.store.make_key(*first.key("auth.py", blob, "100644"))
+
+    first.store.save(
+        {
+            identity: {
+                "source_size": -1,
+                "evidence": [],
+            },
+        }
+    )
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+
+    assert discover_core(root, base, cache=second) == discover_core(
+        root,
+        base,
+    )
+
+    assert second.statistics()["invalid_entries"] == 1
+
+
+def test_persistent_core_wrong_secret(repository):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+
+    first = PersistentCoreInventoryCache(root, path, b"a" * 32)
+    expected = discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    second = PersistentCoreInventoryCache(root, path, b"b" * 32)
+
+    assert discover_core(root, base, cache=second) == expected
+    assert second.statistics()["persistent_hits"] == 0
+
+
+def test_persistent_core_preserves_source_budget(repository, monkeypatch):
+    from backend.app.intelligence.persistent_core_cache import (
+        PersistentCoreInventoryCache,
+    )
+
+    root, base = repository
+    path = root / ".git" / "core.cache"
+    secret = b"a" * 32
+
+    first = PersistentCoreInventoryCache(root, path, secret)
+    discover_core(root, base, cache=first)
+
+    assert first.flush()
+
+    monkeypatch.setattr(
+        "backend.app.intelligence.core_discovery.MAX_SCAN_BYTES",
+        1,
+    )
+
+    second = PersistentCoreInventoryCache(root, path, secret)
+    actual = discover_core(root, base, cache=second)
+    expected = discover_core(root, base)
+
+    assert actual == expected
+    assert not actual.python_scan_complete
