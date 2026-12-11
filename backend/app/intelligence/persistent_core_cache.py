@@ -1,6 +1,7 @@
 import sys
 from dataclasses import asdict
 
+from backend.app.intelligence.cache_identity import analyzer_fingerprint
 from backend.app.intelligence.core_discovery import (
     CORE_DISCOVERY_VERSION,
     CachedCoreFile,
@@ -110,6 +111,7 @@ class PersistentCoreInventoryCache(CoreInventoryCache):
             str(self.root),
             sys.implementation.name,
             tuple(sys.version_info),
+            analyzer_fingerprint(),
         )
 
         self.store = PersistentEvidenceStore(
@@ -158,12 +160,7 @@ class PersistentCoreInventoryCache(CoreInventoryCache):
             for key, entry in self.entries.items()
         }
 
-        try:
-            self.store.save(entries)
-        except OSError, ValueError:
-            return False
-
-        return True
+        return self.store.merge_save(entries)
 
     def statistics(self):
         return {

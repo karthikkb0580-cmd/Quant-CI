@@ -3,6 +3,7 @@ import hmac
 import json
 import os
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 FORMAT_VERSION = 1
@@ -124,6 +125,49 @@ class PersistentEvidenceStore:
 
         finally:
             Path(temporary).unlink(missing_ok=True)
+
+    def merge_save(self, entries):
+        if not isinstance(entries, dict):
+            raise TypeError("Invalid cache entries")
+
+        if not all(isinstance(key, str) for key in entries):
+            raise ValueError("Invalid cache key")
+
+        lock = self.path.with_name(f"{self.path.name}.lock")
+
+        try:
+            self.path.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+
+            with lock.open("xb"):
+                pass
+
+        except OSError:
+            return False
+
+        try:
+            previous = self.load()
+
+            merged = {
+                key: value for key, value in previous.items() if key not in entries
+            }
+
+            merged.update(entries)
+
+            bounded = dict(list(merged.items())[-MAX_CACHE_ENTRIES:])
+
+            self.save(bounded)
+
+        except OSError, ValueError:
+            return False
+
+        finally:
+            with suppress(OSError):
+                lock.unlink(missing_ok=True)
+
+        return True
 
     @staticmethod
     def make_key(*parts):
