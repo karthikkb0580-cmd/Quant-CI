@@ -22,6 +22,7 @@ def analyze_checkout(
     *,
     core_cache=None,
     dependency_cache=None,
+    prefetch_blobs=True,
 ):
     if (
         run_git(root, "rev-parse", "--verify", "HEAD").decode("ascii").strip()
@@ -30,7 +31,8 @@ def analyze_checkout(
         raise CommitDiffError("Checkout does not match the requested commit")
 
     blobs = GitBlobStore(root)
-    blobs.prefetch_commits(base_sha, head_sha)
+    if prefetch_blobs:
+        blobs.prefetch_commits(base_sha, head_sha)
 
     classification = classify_commit(
         analyze_commit_semantics(

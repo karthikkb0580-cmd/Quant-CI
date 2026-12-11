@@ -31,7 +31,7 @@ def peak_memory():
     return peak if sys.platform == "darwin" else peak * 1024
 
 
-def measure(root, base, head, mode, directory, key_file):
+def measure(root, base, head, mode, directory, key_file, *, lazy_blobs=False):
     counts = {
         "git_processes": 0,
         "core_inspections": 0,
@@ -88,6 +88,7 @@ def measure(root, base, head, mode, directory, key_file):
                 head,
                 cache_directory=directory,
                 secret=key_file.read_bytes(),
+                lazy_blobs=lazy_blobs,
             )
 
         elapsed = time.perf_counter() - started
@@ -114,7 +115,7 @@ def measure(root, base, head, mode, directory, key_file):
     }
 
 
-def run_sample(root, base, head, mode, directory, key_file):
+def run_sample(root, base, head, mode, directory, key_file, *, lazy_blobs=False):
     output = subprocess.check_output(
         [
             sys.executable,
@@ -129,6 +130,7 @@ def run_sample(root, base, head, mode, directory, key_file):
             str(directory),
             "--key-file",
             str(key_file),
+            *(["--lazy-blobs"] if lazy_blobs else []),
         ],
         text=True,
         timeout=300,
@@ -178,7 +180,7 @@ def reduction(before, after):
     return round((1 - after / before) * 100, 2)
 
 
-def benchmark(root, base, head, rounds):
+def benchmark(root, base, head, rounds, *, lazy_blobs=False):
     samples = []
 
     with tempfile.TemporaryDirectory(
@@ -206,6 +208,7 @@ def benchmark(root, base, head, rounds):
                     mode,
                     cache_directory,
                     key_file,
+                    lazy_blobs=lazy_blobs,
                 )
 
                 sample["round"] = index + 1
@@ -251,6 +254,7 @@ def benchmark(root, base, head, rounds):
 
     return {
         "rounds": rounds,
+        "lazy_blobs": lazy_blobs,
         "evidence_parity": True,
         "evidence_sha256": next(iter(digests)),
         "summary": summary,
@@ -259,9 +263,8 @@ def benchmark(root, base, head, rounds):
                 baseline["seconds"],
                 warm["seconds"],
             ),
-            "cold_overhead_percent": reduction(
-                cold["seconds"],
-                baseline["seconds"],
+            "cold_overhead_percent": round(
+                (cold["seconds"] / baseline["seconds"] - 1) * 100, 2
             ),
             "warm_python_cpu_reduction_percent": reduction(
                 baseline["python_cpu_seconds"],
@@ -308,6 +311,8 @@ def main():
     parser.add_argument("--cache-directory", type=Path)
     parser.add_argument("--key-file", type=Path)
 
+    parser.add_argument("--lazy-blobs", action="store_true")
+
     args = parser.parse_args()
 
     if args.mode:
@@ -321,6 +326,7 @@ def main():
             args.mode,
             args.cache_directory,
             args.key_file,
+            lazy_blobs=args.lazy_blobs,
         )
     else:
         if not 1 <= args.rounds <= 10:
@@ -331,6 +337,7 @@ def main():
             args.base,
             args.head,
             args.rounds,
+            lazy_blobs=args.lazy_blobs,
         )
 
     print(json.dumps(result, sort_keys=True, indent=None))

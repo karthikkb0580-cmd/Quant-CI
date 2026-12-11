@@ -186,3 +186,111 @@ def test_repository_cache_isolation(tmp_path):
     second = cache_location(tmp_path / "second", cache)
 
     assert first != second
+
+
+def run_lazy(repository):
+    root, base, head, directory = repository
+
+    return analyze_cached_checkout(
+        root,
+        base,
+        head,
+        cache_directory=directory,
+        secret=SECRET,
+        lazy_blobs=True,
+    )
+
+
+def test_lazy_cold_checkout(repository):
+    root, base, head, _ = repository
+
+    result = run_lazy(repository)
+
+    assert result["report"] == analyze_checkout(root, base, head)
+    assert result["cache"]["blob_acquisition"] == "batched"
+
+
+def test_lazy_warm_checkout(repository, monkeypatch):
+    first = run_cached(repository)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Warm checkout performed bulk prefetch")
+
+    monkeypatch.setattr(
+        "backend.app.intelligence.git_blob_store.GitBlobStore.prefetch_commits",
+        forbidden,
+    )
+
+    second = run_lazy(repository)
+
+    assert second["report"] == first["report"]
+    assert second["cache"]["blob_acquisition"] == "lazy"
+    assert second["cache"]["core"]["persistent_hits"] > 0
+    assert second["cache"]["dependency"]["persistent_hits"] > 0
+
+
+def test_lazy_mode_is_opt_in(repository):
+    run_cached(repository)
+
+    second = run_cached(repository)
+
+    assert second["cache"]["blob_acquisition"] == "batched"
+
+
+def test_lazy_corrupted_cache_fallback(repository):
+    root, _, _, directory = repository
+
+    first = run_cached(repository)
+
+    location = cache_location(root, directory)
+
+    (location / "core.cache").write_bytes(b"corrupted")
+
+    second = run_lazy(repository)
+
+    assert second["report"] == first["report"]
+    assert second["cache"]["blob_acquisition"] == "batched"
+
+
+def test_lazy_new_commit_retrieves_missing_evidence(repository):
+    root, _, head, directory = repository
+
+    run_cached(repository)
+
+    (root / "utility.py").write_text(
+        "def validate(user): return user is not None and bool(user)\n",
+        encoding="utf-8",
+    )
+
+    new_head = commit(root, "Modify utility again")
+
+    actual = run_lazy((root, head, new_head, directory))
+
+    expected = analyze_checkout(
+        root,
+        head,
+        new_head,
+    )
+
+    assert actual["report"] == expected
+    assert actual["cache"]["blob_acquisition"] == "lazy"
+    assert actual["cache"]["core"]["misses"] > 0
+    assert actual["cache"]["dependency"]["misses"] > 0
+
+
+def test_lazy_wrong_secret_fallback(repository):
+    first = run_cached(repository)
+
+    root, base, head, directory = repository
+
+    second = analyze_cached_checkout(
+        root,
+        base,
+        head,
+        cache_directory=directory,
+        secret=b"b" * 32,
+        lazy_blobs=True,
+    )
+
+    assert second["report"] == first["report"]
+    assert second["cache"]["blob_acquisition"] == "batched"

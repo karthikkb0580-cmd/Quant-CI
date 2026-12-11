@@ -34,6 +34,7 @@ def analyze_cached_checkout(
     *,
     cache_directory,
     secret,
+    lazy_blobs=False,
 ):
     root = Path(root).resolve()
 
@@ -68,12 +69,15 @@ def analyze_cached_checkout(
             },
         }
 
+    use_lazy = lazy_blobs and bool(core.restored) and bool(dependency.restored)
+
     report = analyze_checkout(
         root,
         base_sha,
         head_sha,
         core_cache=core,
         dependency_cache=dependency,
+        prefetch_blobs=not use_lazy,
     )
 
     core_saved = core.flush()
@@ -83,6 +87,7 @@ def analyze_cached_checkout(
         "report": report,
         "cache": {
             "enabled": True,
+            "blob_acquisition": "lazy" if use_lazy else "batched",
             "core": {
                 **core.statistics(),
                 "saved": core_saved,
@@ -112,6 +117,8 @@ def main():
         required=True,
     )
 
+    parser.add_argument("--lazy-blobs", action="store_true")
+
     args = parser.parse_args()
 
     root = args.root.resolve()
@@ -136,6 +143,7 @@ def main():
         args.head,
         cache_directory=cache_directory,
         secret=secret,
+        lazy_blobs=args.lazy_blobs,
     )
 
     print(json.dumps(result, sort_keys=True))
