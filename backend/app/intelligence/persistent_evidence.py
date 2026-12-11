@@ -83,7 +83,7 @@ class PersistentEvidenceStore:
 
     def save(self, entries):
         if not isinstance(entries, dict):
-            raise ValueError("Invalid cache entries")
+            raise TypeError("Invalid cache entries")
 
         if len(entries) > MAX_CACHE_ENTRIES:
             raise ValueError("Cache entry limit exceeded")
