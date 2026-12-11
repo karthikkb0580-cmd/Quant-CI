@@ -1,0 +1,188 @@
+import subprocess
+
+import pytest
+
+from integrations.quantci_ci.core_impact import analyze_checkout
+from integrations.quantci_ci.trusted_checkout import (
+    analyze_cached_checkout,
+    cache_location,
+)
+
+SECRET = b"a" * 32
+
+
+def git(root, *arguments):
+    return subprocess.run(
+        ["git", "-C", str(root), *arguments],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    ).stdout.strip()
+
+
+def commit(root, message):
+    git(root, "add", "--all")
+    git(root, "commit", "--no-gpg-sign", "-m", message)
+    return git(root, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def repository(tmp_path):
+    root = tmp_path / "repository"
+    root.mkdir()
+
+    git(root, "init")
+    git(root, "config", "user.name", "QuantCI Tests")
+    git(root, "config", "user.email", "tests@example.invalid")
+
+    (root / "auth.py").write_text(
+        "import utility\ndef authenticate(user):\n    return utility.validate(user)\n",
+        encoding="utf-8",
+    )
+
+    (root / "utility.py").write_text(
+        "def validate(user): return user is not None\n",
+        encoding="utf-8",
+    )
+
+    base = commit(root, "Initial repository")
+
+    (root / "utility.py").write_text(
+        "def validate(user): return bool(user)\n",
+        encoding="utf-8",
+    )
+
+    head = commit(root, "Modify dependency")
+
+    return root, base, head, tmp_path / "cache"
+
+
+def run_cached(repository, secret=SECRET):
+    root, base, head, directory = repository
+
+    return analyze_cached_checkout(
+        root,
+        base,
+        head,
+        cache_directory=directory,
+        secret=secret,
+    )
+
+
+def test_cold_cache_report_parity(repository):
+    root, base, head, _ = repository
+
+    expected = analyze_checkout(root, base, head)
+    result = run_cached(repository)
+
+    assert result["report"] == expected
+    assert result["cache"]["enabled"]
+    assert result["cache"]["core"]["saved"]
+    assert result["cache"]["dependency"]["saved"]
+
+
+def test_warm_cache_report_parity(repository):
+    cold = run_cached(repository)
+    warm = run_cached(repository)
+
+    assert warm["report"] == cold["report"]
+    assert warm["cache"]["core"]["persistent_hits"] > 0
+    assert warm["cache"]["dependency"]["persistent_hits"] > 0
+
+
+def test_cache_does_not_change_safety_state(repository):
+    root, base, head, _ = repository
+
+    expected = analyze_checkout(root, base, head)
+    result = run_cached(repository)
+
+    assert expected["state"] == "candidate_detected"
+    assert result["report"]["state"] == expected["state"]
+
+
+def test_corrupted_cache_rebuilds_evidence(repository):
+    root, _, _, directory = repository
+
+    first = run_cached(repository)
+    location = cache_location(root, directory)
+
+    (location / "core.cache").write_bytes(b"corrupted")
+    (location / "dependency.cache").write_bytes(b"corrupted")
+
+    second = run_cached(repository)
+
+    assert second["report"] == first["report"]
+    assert second["cache"]["core"]["persistent_hits"] == 0
+    assert second["cache"]["dependency"]["persistent_hits"] == 0
+
+
+def test_wrong_signing_key_rebuilds_evidence(repository):
+    first = run_cached(repository)
+    second = run_cached(repository, secret=b"b" * 32)
+
+    assert first["report"] == second["report"]
+    assert second["cache"]["core"]["persistent_hits"] == 0
+    assert second["cache"]["dependency"]["persistent_hits"] == 0
+
+
+def test_cache_initialization_failure(repository, monkeypatch):
+    root, base, head, _ = repository
+
+    expected = analyze_checkout(root, base, head)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("Cache unavailable")
+
+    monkeypatch.setattr(
+        "integrations.quantci_ci.trusted_checkout.PersistentCoreInventoryCache",
+        unavailable,
+    )
+
+    actual = run_cached(repository)
+
+    assert actual["report"] == expected
+    assert not actual["cache"]["enabled"]
+
+
+def test_cache_write_failure_preserves_report(repository, monkeypatch):
+    root, base, head, _ = repository
+
+    expected = analyze_checkout(root, base, head)
+
+    monkeypatch.setattr(
+        "integrations.quantci_ci.trusted_checkout.PersistentCoreInventoryCache.flush",
+        lambda self: False,
+    )
+
+    actual = run_cached(repository)
+
+    assert actual["report"] == expected
+    assert not actual["cache"]["core"]["saved"]
+
+
+def test_cache_inside_repository_rejected(repository):
+    root, base, head, _ = repository
+
+    with pytest.raises(ValueError, match="outside"):
+        analyze_cached_checkout(
+            root,
+            base,
+            head,
+            cache_directory=root / "cache",
+            secret=SECRET,
+        )
+
+
+def test_invalid_secret_rejected(repository):
+    with pytest.raises(ValueError, match="secret"):
+        run_cached(repository, secret=b"invalid")
+
+
+def test_repository_cache_isolation(tmp_path):
+    cache = tmp_path / "cache"
+
+    first = cache_location(tmp_path / "first", cache)
+    second = cache_location(tmp_path / "second", cache)
+
+    assert first != second

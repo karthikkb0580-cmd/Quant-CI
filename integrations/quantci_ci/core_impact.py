@@ -15,7 +15,14 @@ from backend.app.intelligence.git_blob_store import GitBlobStore
 from backend.app.intelligence.transitive_impact import assess_transitive_core_impact
 
 
-def analyze_checkout(root, base_sha, head_sha):
+def analyze_checkout(
+    root,
+    base_sha,
+    head_sha,
+    *,
+    core_cache=None,
+    dependency_cache=None,
+):
     if (
         run_git(root, "rev-parse", "--verify", "HEAD").decode("ascii").strip()
         != head_sha
@@ -33,8 +40,10 @@ def analyze_checkout(root, base_sha, head_sha):
             blob_store=blobs,
         )
     )
-    imports = DependencyGraphCache(root)
-    inventory = CoreInventoryCache(root)
+    imports = (
+        DependencyGraphCache(root) if dependency_cache is None else dependency_cache
+    )
+    inventory = CoreInventoryCache(root) if core_cache is None else core_cache
     impact = assess_transitive_core_impact(
         classification,
         build_commit_dependency_graph(root, base_sha, cache=imports, blob_store=blobs),
