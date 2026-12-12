@@ -6,6 +6,46 @@ import Repositories from "./Repositories";
 
 afterEach(() => vi.unstubAllGlobals());
 
+test("settings save exact documentation approvals alongside mandatory tests", async () => {
+  const change = vi.fn();
+  renderAccess(false, "/app/repositories?tab=Settings", {
+    connected: true,
+    change,
+    detail: {
+      repository: {
+        id: "repo",
+        name: "example",
+        repository_owner: "owner",
+        status: "active",
+        mode: "shadow",
+        policy: {
+          full_suite_every: 10,
+          mandatory_test_ids: ["test_core"],
+          approved_documentation_paths: ["README.md"],
+        },
+      },
+      readiness: { selective_ready: false },
+      collections: { items: [] },
+    },
+  });
+  const user = userEvent.setup();
+  const field = screen.getByLabelText(/Approved Markdown paths/);
+  expect(field).toHaveValue("README.md");
+  await user.clear(field);
+  await user.type(field, "docs/guide.md");
+  await user.click(
+    screen.getByRole("button", { name: "Save execution policy" }),
+  );
+  expect(change).toHaveBeenCalledWith({
+    mode: "shadow",
+    policy: {
+      full_suite_every: 10,
+      mandatory_test_ids: ["test_core"],
+      approved_documentation_paths: ["docs/guide.md"],
+    },
+  });
+});
+
 function renderAccess(enabled, route = "/app/repositories", model = {}) {
   vi.stubGlobal(
     "fetch",

@@ -57,6 +57,34 @@ def test_repository_ownership_and_default_mode(live):
     assert register(client, tokens[1])["id"] != repository["id"]
 
 
+def test_documentation_approvals_require_repository_owner(live):
+    client, _, tokens = live
+    owner = headers(tokens[0])
+    repo = register(client, tokens[0])
+    path = f"/api/v1/repositories/{repo['id']}"
+    approved = {"policy": {"approved_documentation_paths": ["docs/guide.md"]}}
+    assert (
+        client.patch(
+            path, headers=owner, json={"policy": {"mandatory_test_ids": ["test_core"]}}
+        ).status_code
+        == 200
+    )
+    reader = client.post(
+        path + "/integrations", headers=owner, json={"name": "CI"}
+    ).json()
+    assert (
+        client.patch(path, headers=headers(reader["token"]), json=approved).status_code
+        == 403
+    )
+    assert (
+        client.patch(path, headers=headers(tokens[1]), json=approved).status_code == 404
+    )
+    assert client.patch(path, headers=owner, json=approved).status_code == 200
+    record = client.get(path, headers=headers(reader["token"])).json()
+    assert record["policy"]["approved_documentation_paths"] == ["docs/guide.md"]
+    assert record["policy"]["mandatory_test_ids"] == ["test_core"]
+
+
 def test_scoped_tokens_are_hashed_revocable_and_repository_bound(live):
     client, engine, tokens = live
     first = register(client, tokens[0])

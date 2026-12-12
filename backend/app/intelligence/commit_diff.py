@@ -195,6 +195,8 @@ def acquire_commit_diff(
         "--no-abbrev",
         "--no-ext-diff",
         "--no-textconv",
+        "--no-relative",
+        "--ignore-submodules=none",
         "--find-renames",
         "-l1000",
         base,

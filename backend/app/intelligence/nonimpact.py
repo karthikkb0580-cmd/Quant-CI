@@ -50,7 +50,25 @@ def assess_static_nonimpact(
         base_inventory,
         head_inventory,
     )
+    return classify_static_nonimpact(
+        classification, base_graph, head_graph, base_inventory, head_inventory, impact
+    )
 
+
+def classify_static_nonimpact(
+    classification, base_graph, head_graph, base_inventory, head_inventory, impact
+):
+    if not (
+        classification.base_sha
+        == base_graph.commit_sha
+        == base_inventory.commit_sha
+        == impact.base_sha
+        and classification.head_sha
+        == head_graph.commit_sha
+        == head_inventory.commit_sha
+        == impact.head_sha
+    ):
+        raise ValueError("Static impact evidence commit mismatch")
     changed = tuple(sorted({item.path for item in classification.files}))
 
     reasons = set()

@@ -12,6 +12,7 @@ from pydantic import (
 )
 
 from backend.app.continuous.junit import relative_path
+from backend.app.intelligence.documentation import approved_path
 from backend.app.intelligence.github import validate_github_url
 
 Name = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_.-]+$")]
@@ -24,6 +25,21 @@ class Input(BaseModel):
 
 
 class Policy(Input):
+    approved_documentation_paths: list[str] = Field(
+        default_factory=list, max_length=100
+    )
+
+    @field_validator("approved_documentation_paths", mode="before")
+    @classmethod
+    def validate_documentation_paths(cls, paths):
+        if (
+            not isinstance(paths, list)
+            or len(paths) > 100
+            or not all(isinstance(path, str) for path in paths)
+        ):
+            raise ValueError("Expected up to 100 exact Markdown paths")
+        return sorted({approved_path(path) for path in paths})
+
     alpha: float = Field(default=1, gt=0, le=100)
     beta: float = Field(default=1, gt=0, le=100)
     minimum_full_runs: int = Field(default=5, ge=2, le=1000)

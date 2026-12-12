@@ -278,7 +278,10 @@ def assess_dynamic_nonimpact(
         base_inventory,
         head_inventory,
     )
+    return refine_dynamic_nonimpact(root, assessment, blob_store=blob_store)
 
+
+def refine_dynamic_nonimpact(root, assessment, *, blob_store=None):
     assessment = replace(
         assessment,
         analyzer_version=DYNAMIC_VERSION,
@@ -292,13 +295,13 @@ def assess_dynamic_nonimpact(
     try:
         base = scan_dynamic_snapshot(
             root,
-            classification.base_sha,
+            assessment.base_sha,
             blob_store=blob_store,
         )
 
         head = scan_dynamic_snapshot(
             root,
-            classification.head_sha,
+            assessment.head_sha,
             blob_store=blob_store,
         )
 

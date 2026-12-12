@@ -482,6 +482,10 @@ def patch_repository(
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     with live_engine(request).begin() as connection:
         repository = repository_access(connection, user, repository_id, lock=True)
+        if "policy" in changes:
+            changes["policy"] = Policy.model_validate(
+                {**repository["policy"], **changes["policy"]}
+            ).model_dump()
         if (
             changes.get("mode") == "selective"
             and not readiness(connection, {**repository, **changes}, utcnow())[

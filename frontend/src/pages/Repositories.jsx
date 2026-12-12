@@ -1053,6 +1053,12 @@ function Settings({ model }) {
     repository.policy.mandatory_test_ids.join("\n"),
   );
   const [interval, setInterval] = useState(repository.policy.full_suite_every);
+  const supportsDocumentation = Array.isArray(
+    repository.policy.approved_documentation_paths,
+  );
+  const [docPaths, setDocPaths] = useState(
+    repository.policy.approved_documentation_paths?.join("\n") ?? "",
+  );
   return (
     <section className="panel">
       <h2>Execution policy</h2>
@@ -1062,7 +1068,13 @@ function Settings({ model }) {
           model.change({
             mode,
             policy: {
-              ...repository.policy,
+              ...(supportsDocumentation
+                ? {
+                    approved_documentation_paths: docPaths
+                      .split("\n")
+                      .filter(Boolean),
+                  }
+                : repository.policy),
               full_suite_every: Number(interval),
               mandatory_test_ids: mandatory
                 .split("\n")
@@ -1111,6 +1123,20 @@ function Settings({ model }) {
           current policy. Unresolved mandatory tests or unknown durations
           trigger full-suite fallback.
         </p>
+        {supportsDocumentation && (
+          <label>
+            Approved Markdown paths for shadow analysis, one per line
+            <textarea
+              rows={3}
+              value={docPaths}
+              onChange={(event) => setDocPaths(event.target.value)}
+              placeholder="docs/guide.md"
+            />
+            <span>
+              Use exact repository paths. CI still runs the full suite.
+            </span>
+          </label>
+        )}
         <button className="button primary" disabled={model.busy}>
           Save execution policy
         </button>

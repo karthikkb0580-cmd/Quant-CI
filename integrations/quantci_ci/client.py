@@ -46,18 +46,22 @@ class Api:
             raise ValueError("Remote ingestion requires HTTPS")
         if not parsed.hostname or not token:
             raise ValueError("API URL and credential are required")
-        self.base = f"{url.rstrip('/')}/api/v1/repositories/{UUID(repository_id)}"
+        self.repository_id = str(UUID(repository_id))
+        self.base = f"{url.rstrip('/')}/api/v1/repositories/{self.repository_id}"
         self.token = token
 
     def post(self, path: str, payload: dict) -> dict:
+        return self.request(path, payload)
+
+    def request(self, path: str, payload: dict | None = None) -> dict:
         request = Request(
             self.base + path,
-            data=json.dumps(payload).encode(),
+            data=json.dumps(payload).encode() if payload is not None else None,
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.token}",
             },
-            method="POST",
+            method="POST" if payload is not None else "GET",
         )
         try:
             with build_opener(NoRedirect).open(request, timeout=30) as response:
@@ -74,7 +78,43 @@ class Api:
             ) from None
 
 
-def checkout_impact(base_sha, head_sha):
+def repository_documentation_policy(api, head_sha):
+    external_id = os.getenv("GITHUB_REPOSITORY_ID")
+    if (
+        api is None
+        or not external_id
+        or head_sha != os.getenv("GITHUB_SHA")
+        or os.getenv("GITHUB_EVENT_NAME") not in {"push", "workflow_dispatch"}
+    ):
+        return None
+    try:
+        record = api.request("")
+        if (
+            record["id"] != api.repository_id
+            or record["external_id"] != external_id
+            or record["provider"] != "github"
+            or record["status"] != "active"
+            or f"{record['repository_owner']}/{record['name']}".casefold()
+            != os.getenv("GITHUB_REPOSITORY", "").casefold()
+        ):
+            return None
+        paths = record["policy"]["approved_documentation_paths"]
+        if (
+            not isinstance(paths, list)
+            or len(paths) > 100
+            or not all(isinstance(path, str) and len(path) <= 256 for path in paths)
+        ):
+            return None
+        return {
+            "repository_id": api.repository_id,
+            "github_repository_id": external_id,
+            "paths": paths,
+        }
+    except KeyError, OSError, ValueError, TypeError:
+        return None
+
+
+def checkout_impact(base_sha, head_sha, policy=None):
     reason = "missing_commit_range"
     if base_sha and head_sha:
         try:
@@ -85,7 +125,9 @@ def checkout_impact(base_sha, head_sha):
                     "integrations.quantci_ci.core_impact",
                     base_sha,
                     head_sha,
+                    *(["--policy-stdin"] if policy is not None else []),
                 ],
+                input=json.dumps(policy).encode() if policy is not None else None,
                 capture_output=True,
                 check=True,
                 timeout=90,
@@ -117,10 +159,11 @@ def checkout_impact(base_sha, head_sha):
     }
 
 
-def apply_code_safety_policy(args):
+def apply_code_safety_policy(args, api=None):
     try:
         report = scan_repository(Path.cwd())
-        impact = checkout_impact(args.base_commit, args.commit)
+        policy = repository_documentation_policy(api, args.commit)
+        impact = checkout_impact(args.base_commit, args.commit, policy)
         report["transitive_core_impact"] = impact
         report["requires_full_suite"] = (
             report["requires_full_suite"] or impact["core_impact"] != "no"
@@ -173,7 +216,6 @@ def sanitize_report(path: Path) -> str:
 
 
 def run(args: argparse.Namespace) -> int:
-    apply_code_safety_policy(args)
     api = None
     settings = [
         os.getenv(name, "")
@@ -184,6 +226,7 @@ def run(args: argparse.Namespace) -> int:
             api = Api(*settings)
         except ValueError:
             print("Quant Ci configuration is invalid; executing the full suite.")
+    apply_code_safety_policy(args, api)
     token_free_env = {
         key: value for key, value in os.environ.items() if key != "QUANTCI_API_TOKEN"
     }
