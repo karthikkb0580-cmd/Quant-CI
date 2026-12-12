@@ -99,7 +99,11 @@ def test_missing_mandatory_and_unknown_duration_fall_back(live):
     assert result["status"] == "unresolved_mandatory"
     assert "not_discovered" in result["mandatory_tests"]
     assert (
-        client.patch(path, headers=headers(tokens[0]), json={"policy": {}}).status_code
+        client.patch(
+            path,
+            headers=headers(tokens[0]),
+            json={"policy": {"mandatory_test_ids": []}},
+        ).status_code
         == 200
     )
     result = client.post(
