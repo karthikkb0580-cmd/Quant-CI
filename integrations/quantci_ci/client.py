@@ -15,6 +15,10 @@ from xml.etree.ElementTree import ParseError, tostring
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
+from backend.app.intelligence.unified_evidence import (
+    EvidenceValidationError,
+    validate_worker_evidence,
+)
 from integrations.quantci_ci.code_scan import (
     scan_repository,
     write_report,
@@ -116,6 +120,7 @@ def repository_documentation_policy(api, head_sha):
 
 def checkout_impact(base_sha, head_sha, policy=None):
     reason = "missing_commit_range"
+
     if base_sha and head_sha:
         try:
             result = subprocess.run(
@@ -131,31 +136,45 @@ def checkout_impact(base_sha, head_sha, policy=None):
                 capture_output=True,
                 check=True,
                 timeout=90,
-                env={k: v for k, v in os.environ.items() if k != "QUANTCI_API_TOKEN"},
+                env={
+                    key: value
+                    for key, value in os.environ.items()
+                    if key != "QUANTCI_API_TOKEN"
+                },
             )
-            impact = json.loads(result.stdout)
-            if (
-                isinstance(impact, dict)
-                and impact.get("base_sha") == base_sha
-                and impact.get("head_sha") == head_sha
-                and impact.get("state") in ("candidate_detected", "unknown")
-                and isinstance(impact.get("reasons"), list)
-                and all(isinstance(reason, str) for reason in impact["reasons"])
-            ):
-                impact["core_impact"] = (
-                    "yes" if impact["state"] == "candidate_detected" else "unknown"
-                )
-                return impact
+
+            impact = validate_worker_evidence(
+                result.stdout,
+                base_sha,
+                head_sha,
+                policy,
+            )
+
+            impact["core_impact"] = (
+                "yes" if impact["state"] == "candidate_detected" else "unknown"
+            )
+
+            impact["evidence_validation"] = "schema_validated"
+            impact["full_suite_required"] = True
+
+            return impact
+
+        except EvidenceValidationError:
             reason = "invalid_impact_evidence"
+
         except subprocess.TimeoutExpired:
             reason = "impact_analysis_timeout"
+
         except OSError, ValueError, subprocess.SubprocessError:
             reason = "impact_analysis_unavailable"
+
     return {
         "state": "unknown",
         "core_impact": "unknown",
         "reasons": [reason],
         "evidence": [],
+        "evidence_validation": "unverified",
+        "full_suite_required": True,
     }
 
 

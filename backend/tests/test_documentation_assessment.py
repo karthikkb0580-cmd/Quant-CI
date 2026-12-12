@@ -157,3 +157,39 @@ def test_ci_policy_bound_to_registered_repository_and_event(monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY_ID", "42")
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     assert client.repository_documentation_policy(api, "a" * 40) is None
+
+
+def test_real_documentation_evidence_validation(project):
+    import json
+
+    from backend.app.intelligence.unified_evidence import validate_worker_evidence
+
+    root, base, policy = project
+
+    (root / "docs/guide.md").write_bytes(b"Updated documentation")
+
+    head = commit(root, "Validate documentation evidence")
+
+    report = analyze_checkout(
+        root,
+        base,
+        head,
+        documentation_policy=policy,
+    )
+
+    expected = {
+        "repository_id": str(policy.repository_id),
+        "github_repository_id": policy.github_repository_id,
+        "paths": sorted(policy.paths),
+    }
+
+    validated = validate_worker_evidence(
+        json.dumps(report),
+        base,
+        head,
+        expected,
+    )
+
+    assert validated["unified_impact"]["state"] == "documentation_only_candidate"
+    assert validated["unified_impact"]["full_suite_required"] is True
+    assert validated["state"] == "unknown"
