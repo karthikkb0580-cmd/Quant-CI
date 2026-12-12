@@ -158,7 +158,7 @@ def test_identical_commits(repository):
 
 
 def test_missing_commit(repository):
-    root, base = repository
+    root, _base = repository
     head = update_readme(root)
 
     result = documentation_preflight(
