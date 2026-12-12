@@ -22,7 +22,7 @@ jobs:
       - name: Checkout revision-pinned analyzer
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 742280c67948d02eb765b837757260505bccb3e0
+          ref: b5e46ee5f85298732f7156b9948d248ec906dc23
           path: trusted-analyzer
           persist-credentials: false
           fetch-depth: 1
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git -C trusted-analyzer rev-parse HEAD)"
-          test "$actual" = "742280c67948d02eb765b837757260505bccb3e0"
+          test "$actual" = "b5e46ee5f85298732f7156b9948d248ec906dc23"
 
       - name: Retrieve authenticated repository policy
         env:
